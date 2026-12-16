@@ -1,4 +1,4 @@
-# TIPwars · Classic V0.1
+# TIPwars · Classic V0.2
 
 A standalone, mobile-first, 30-day virtual golf strategy game for The Irish Par.
 
@@ -21,14 +21,24 @@ Run `npm test` (Node 20+) or serve the root using `python3 -m http.server 8000`.
 ## Provisional balance rules
 
 - Starting cash $280–$420; 8 hours every day, 75 starting energy.
-- Actions use 2–4 hours and may use cash and energy. A four-hour work shift earns $100. Two-hour recovery restores 31 energy and reduces fatigue by 23.
+- Actions use 2–5 hours and may use cash and energy. A four-hour work shift earns a variable wage around $100. Two-hour recovery restores 31 energy and reduces fatigue by 23.
 - Daily automatic regeneration gives 34 energy and removes 13 fatigue. Random events create additional gain/loss and market opportunities.
 - Repeat gains diminish as skills approach 99. Fatigue reduces training efficiency and tournament readiness.
 - Golf rating combines Stretch 14%, Strength 21%, Swing 35%, Skill 30%; plus balance, form, confidence and equipment, minus fatigue and low energy.
 - Championship scoring simulates 36 holes with seeded outcomes whose distribution depends on the final rating.
 
-## V0.1 limitations and questions to test
+## V0.2 limitations and questions to test
 
 All constants and probabilities are provisional. Compare whether rest, work, golf practice or lessons dominate. Check if 30 days take 10–15 minutes, whether decisions feel meaningful, and whether tournament score distributions reward development enough. Events are currently automatic rather than multi-option dilemmas. Only one local game is saved; there are no accounts, backend, real-money transactions, real-world activity data or ranked challenges. Reproducibility is not anti-cheat security; Weekly Challenge will require a server-verifiable shared seed and action-log rules.
 
 No other Irish Par repositories or applications are used.
+
+## V0.2 market rules
+
+- The seeded day market quotes a normal price versus today's price; occasional discounts and demand spikes range wider than V0.1. Positive-cost deals and premium cash earnings of 15% or more appear in Offers.
+- Paid activities and shifts have finite daily spots. Each booking consumes one spot, and the next day resets stock. Free mobility and recovery remain limited by time/energy rather than booking stock. Event discounts ensure at least one available spot.
+- One rotating special development opportunity is guaranteed on day 1, then appears on ~58% of days; rotating special work opportunities appear on ~32% of days. These are one-slot opportunities and expire at the end of the day.
+- Work shifts pay variable virtual wages. Special caddie/demo shifts trade training time for higher pay and modest development. No real transactions or competitive cash prizes.
+- The offer list includes today's special opportunities and above-average value, whether or not the player can afford/book them right now. Inactive specials are hidden.
+- V0.1 active campaigns migrate without reapplying events, preserving current resources, prior actions and today's original regular prices. V0.1 saves and personal bests remain separate; V0.2 tracks its own personal best. Market changes are provisional. Tournament scoring remains unchanged.
+- The shared Weekly Challenge is not implemented. Before ranked competition, version-specific canonical rules, shared seeded tournament randomness and server-validated action logs will be needed.
