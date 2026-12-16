@@ -69,3 +69,11 @@ The 30-day market, choices, recovery and training economics are unchanged. Both 
 - V0.5 personal best and last 20 campaign records are local to this device; replay the same seed and golfer, compare with a previous best for that seed/profile, or start a fresh campaign. Reloading completed results does not duplicate records.
 - Active V0.4 saves migrate without losing resources or previous actions; new rules apply from migration onward. Older personal bests remain separate.
 - Run `npm run balance -- 40` for a reproducible offline playtest with eight heuristic strategies across starting profiles. The policies are not optimal players; their results guide tuning but do not establish perfect balance. Test on mobile and compare human choices before weekly competition.
+
+## V0.6 — Gameplay Experience
+Based on a human mobile playtest (~10 minutes, 142 strokes / -2 on seed mxqppt85-71228).
+- Presentation only: engine.js, scoring, market, event schedules and economic constants remain exactly V0.5. Continue using the existing V0.5 save, personal best and history keys; completed scores remain comparable and active campaigns resume.
+- Decision panels open by default on decision days; unavailable options retain their consequence descriptions and have a separate affordability explanation. Changes from the last action are calculated from actual before/after state, not estimated gains.
+- Compact campaign progress in the golfer card: original profile versus current dimensions, rating history and readiness hints. End-of-day history is taken from the engine's existing logs.
+- At day 30, the engine runs the same 36-hole simulation once. The UI reveals the first 18 holes, then the remaining round and full result; reload preserves the reveal stage. No new resources, choices or RNG between rounds. Previously completed campaigns show their full result immediately.
+- Scoring breakdown reconciles par and actual strokes from the stored holes; mobile replay controls are more compact. This is not a new rules version or scoring reset. No weekly leaderboard or backend.

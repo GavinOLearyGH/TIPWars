@@ -159,3 +159,40 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .history-list button{min-height:44px;padding:7px 12px;font-size:12px}.history-list strong{color:#e4c57b}
 .replay-comparison{padding:10px;border:1px solid #8b7442;border-radius:8px;color:#efcb82;font-size:13px}
 .finalactions{display:flex;flex-wrap:wrap;gap:8px}.finalactions #same-seed{flex-basis:100%}.finalactions #replay,.finalactions #share{flex:1}
+
+/* V0.6 presentation only: keep the existing sticky resources and market. */
+.play .progress-detail,.play .last-change{background:transparent;border-top:1px solid #47634d;border-radius:0;margin:7px 0 0;padding:6px 0 0}
+.progress-detail summary,.last-change summary{font-weight:650;font-size:12px;color:#d8e3d8;cursor:pointer;line-height:1.4;min-height:28px}
+.progress-gain{float:right;color:#e4c57b;font-weight:750;margin-left:6px}
+.progress-phase,.progress-detail p,.last-change p{font-size:12px;line-height:1.4;color:#b4c9b5;margin:6px 0}
+.development-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left}
+.development-grid>div{display:grid;grid-template-columns:1fr auto;gap:3px 6px;padding:7px;background:#21372a;border-radius:6px;min-width:0}
+.development-grid span{font-size:11px;font-weight:650;color:#cbdacb}.development-grid b{font-size:12px;grid-row:2;grid-column:1}.development-grid small{font-size:11px;color:#a5d5aa;grid-row:2;grid-column:2}
+.development-bar{display:flex;grid-column:1/-1;height:5px;background:#364c3a;border-radius:4px;overflow:hidden}
+.development-bar i:first-child{background:#829d87}.development-bar i:last-child{background:#d9b569}
+.trend-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:#b4c9b5;margin:8px 0 4px}
+.rating-trend{display:flex;align-items:flex-end;gap:2px;height:48px;padding:2px;border-bottom:1px solid #58745d;background:#16291e;border-radius:5px}
+.rating-trend i{flex:1;min-width:0;background:#8cba98;border-radius:2px 2px 0 0}.rating-trend i:last-child{background:#e1bd70}
+.condition-hint{font-size:12px;line-height:1.35;color:#f0c6a1;margin:7px 0 0}
+.play .decision{padding:8px 0 0;border-radius:0;background:transparent}
+.decision-unavailable{color:#efb9a2;font-weight:650!important}
+.play .actionlog{white-space:normal;overflow-wrap:anywhere;display:block;line-height:1.2}
+.play .actionlog .last-action{font-size:11px;color:#d9e6d9;margin:0 0 2px;line-height:1.2;display:block}
+.play .actionlog span{display:block;font-size:10px;color:#b5caba}
+.championship-reveal .performance-grid{margin:18px 0}
+.reveal-note{font-size:16px;line-height:1.45;margin:16px 0;color:#d3e2d1}
+.reveal-button{width:100%;max-width:400px;min-height:48px;margin:6px auto 10px}
+.scoring-story{margin:18px 0;text-align:left}
+.scoring-story h2{text-align:center}
+.score-arithmetic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.score-arithmetic>span{display:flex;flex-direction:column;align-items:center;gap:4px;background:#203a2a;border:1px solid #405c46;border-radius:8px;padding:8px 3px;font-size:11px;text-align:center;color:#adc2b0}
+.score-arithmetic b{font-size:22px;color:#e8eee7}
+.scoring-groups{margin-top:7px;border:1px solid #405c46;border-radius:8px;padding:6px 10px;background:#172a1f}
+.scoring-groups>div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid #314b38}.scoring-groups>div:last-child{border-bottom:0}
+.score-under{color:#9ee0ad}.score-over{color:#efb9a2}
+.scoring-story p{font-size:12px;color:#b4c9b5;line-height:1.4}
+.final .progress-detail{background:#172a1f;border:1px solid #405c46;text-align:left;padding:12px;border-radius:10px;margin:10px 0}
+.final .finalactions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.final .finalactions #same-seed{grid-column:1/-1;width:100%;min-height:48px}
+.final .finalactions button{width:100%;min-height:48px;font-size:13px;padding:10px 6px}
+@media(max-width:350px){.play .actionlog .last-action,.play .actionlog span{font-size:10px}.score-arithmetic>span{font-size:10px}}
