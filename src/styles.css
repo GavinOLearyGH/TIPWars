@@ -118,3 +118,19 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .availability.last-spot{color:#efc67a}
 .empty-market{padding:14px 10px;color:#b3c3b3;text-align:center;font-size:13px}
 @media(max-width:350px){.market-switch .all-locations{padding:6px 7px;font-size:11px}.market .sectionhead h2{font-size:14px}.market-price{font-size:10px}}
+
+/* V0.3: additions inside the existing golfer and event cards only. */
+.load-status{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:12px;color:#b4c9b5}
+.load-status b{color:#e0e9df}.load-status.high,.load-status.high b,.setback-note{color:#efb9a2}
+.setback-note{font-size:12px;line-height:1.35;margin:6px 0 0}
+.decision,.decision-result{border-top:1px solid #47634d;margin-top:10px;padding-top:10px}
+.decision summary{font-weight:800;color:#efcb82;cursor:pointer;min-height:28px}
+.decision>p,.decision-result p{font-size:12px;line-height:1.4;margin:5px 0 8px}
+.decision-options{display:grid;gap:6px}
+.decision-option{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:4px;border:1px solid #8b7442;background:#304632;color:#e1ebe0;min-height:44px;padding:8px 10px;border-radius:8px;width:100%;white-space:normal}
+.decision-option strong{font-size:13px;color:#efcb82}.decision-option span{font-size:12px;line-height:1.3;font-weight:400}
+.decision-option.pass{background:transparent;border-color:#47634d}.decision-option.pass strong{color:#c7d6c7}
+.decision-option:disabled{opacity:.55;cursor:not-allowed}.decision .decision-note{font-size:11px;color:#b4c9b5;margin:8px 0 0}
+.decision-result strong{font-size:13px;color:#efcb82}.decision-history p{font-size:13px;line-height:1.4;padding:6px 0;border-bottom:1px solid #47634d}
+
+.decision-prompt{color:#b4c9b5;font-size:11px;float:right;font-weight:650;margin-left:6px}.decision[open] .decision-prompt{display:none}

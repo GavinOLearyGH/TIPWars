@@ -1,4 +1,4 @@
-export const VERSION='0.2.0',DAYS=30;
+export const VERSION='0.3.0',DAYS=30;
 export const LOCATIONS={course:'Course',range:'Range',short:'Short Game Area',academy:'Academy',shop:'Pro Shop',home:'Home'};
 export const DIMENSIONS=['stretch','strength','swing','skill'];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -72,7 +72,50 @@ export function dailyMarket(seed,day){
 }
 const copy=s=>structuredClone(s);
 function applyEvent(s){if(s.eventApplied)return s;s=copy(s);const e=s.market.event;s.money=Math.max(0,s.money+(e.money||0));s.energy=clamp(s.energy+(e.energy||0),0,100);s.fatigue=clamp(s.fatigue+(e.fatigue||0),0,100);s.confidence=clamp(s.confidence+(e.confidence||0),0,100);s.eventApplied=true;return s}
-export function newCampaign(seed='classic',profile='balanced'){const p=STARTING_PROFILES.find(p=>p.id===profile)||STARTING_PROFILES[0],s={version:VERSION,seed:String(seed),profile:p.id,day:1,phase:'playing',money:p.money,time:8,energy:75,fatigue:10,confidence:p.confidence,form:45,stats:{...p.stats},equipment:0,purchased:[],actions:[],history:[],eventApplied:false,market:dailyMarket(seed,1),tournament:null};return applyEvent(s)}
+export function newCampaign(seed='classic',profile='balanced'){const p=STARTING_PROFILES.find(p=>p.id===profile)||STARTING_PROFILES[0],s={version:VERSION,seed:String(seed),profile:p.id,day:1,phase:'playing',money:p.money,time:8,energy:75,fatigue:10,confidence:p.confidence,form:45,stats:{...p.stats},equipment:0,purchased:[],actions:[],history:[],trainingLoad:0,setbackDays:0,decisions:[],consequences:[],eventApplied:false,market:dailyMarket(seed,1),tournament:null};return applyEvent(s)}
+
+// Independent seeded schedule: choices never consume or change market inventory.
+const decisionRoll=(seed,day,key)=>randomNext(hashSeed([seed,'decisions-v3',day,key].join('|'))).value;
+const decline={id:'decline',label:'Pass',description:'Keep your resources and continue your day.',time:0,cost:0,energy:0};
+const DILEMMAS=[
+ {id:'sponsor',title:'Sponsor request',description:'A local sponsor needs help at a promotional event.',options:[{id:'help',label:'Help the sponsor',description:'Earn $85 · 3h · 16 energy · +5 fatigue, +7 load.',time:3,cost:-85,energy:16,fatigue:5,load:7},{id:'practice',label:'Protect practice time',description:'Keep your schedule; gain 3 confidence.',time:0,cost:0,energy:0,confidence:3}]},
+ {id:'recovery',title:'A chance to recharge',description:'A friend offers a quiet afternoon away from golf.',options:[{id:'recover',label:'Take the afternoon',description:'2h · restore 20 energy, relieve 15 fatigue and 18 training load.',time:2,cost:0,energy:0,restore:20,fatigue:-15,load:-18},{id:'push',label:'Keep pushing',description:'+4 form · +9 training load.',time:0,cost:0,energy:0,form:4,load:9}]},
+ {id:'mentor',title:'A mentor calls',description:'An experienced golfer offers a one-to-one strategy session.',options:[{id:'meet',label:'Meet the mentor',description:'$35 · 2h · 8 energy. Base skill +2.5 · +3 form · +5 confidence.',time:2,cost:35,energy:8,gains:{skill:2.5},form:3,confidence:5},{id:'independent',label:'Practise independently',description:'Keep the money and time; gain 2 confidence.',time:0,cost:0,energy:0,confidence:2}]},
+ {id:'commitment',title:'A conflicting commitment',description:'A friend asks for help today. Your training plans are at risk.',options:[{id:'help',label:'Make time for them',description:'2h · 10 energy. −6 fatigue · −4 load · +5 confidence.',time:2,cost:0,energy:10,fatigue:-6,confidence:5,load:-4},{id:'train',label:'Stick to the plan',description:'Keep your training time, but lose 4 confidence.',time:0,cost:0,energy:0,confidence:-4}]}
+];
+const INVITATION={id:'competition',title:'Nine-hole club competition',description:'Test your game under pressure. A strong result earns virtual prizes; a poor one may hurt confidence.',options:[{id:'enter',label:'Enter competition',description:'$45 · 5h · 30 energy. Up to $180 virtual prizes · +12 fatigue, +15 load; form and confidence depend on score.',time:5,cost:45,energy:30,fatigue:12,load:15,competition:true}]};
+export function decisionForDay(seed,day){
+ if(day<1||day>DAYS)return null;
+ const first=int(decisionRoll(seed,0,'invite-1'),6,10),second=int(decisionRoll(seed,0,'invite-2'),18,22);
+ let d=day===1?DILEMMAS[0]:day===first||day===second?INVITATION:decisionRoll(seed,day,'offer')<.32?DILEMMAS[int(decisionRoll(seed,day,'type'),0,DILEMMAS.length-1)]:null;
+ return d?copy({...d,options:[...d.options,decline]}):null;
+}
+export function currentDecision(s){if(s.phase!=='playing')return null;const offer=decisionForDay(s.seed,s.day);return offer?{...offer,result:s.decisions.find(d=>d.day===s.day)||null}:null}
+export function decisionAvailability(s,id){
+ const d=currentDecision(s);if(!d)return 'No decision today';if(d.result)return 'Already decided';
+ const o=d.options.find(o=>o.id===id);if(!o)return 'Unknown option';
+ if(s.money<o.cost)return 'Not enough cash';if(s.time<o.time)return 'Not enough time';if(s.energy<o.energy)return 'Not enough energy';return null;
+}
+export function simulateCompetition(s){
+ const rating=performanceRating(s);let rng=hashSeed([s.seed,'club-competition',s.day].join('|'));
+ const pars=[4,5,3,4,4,3,5,4,4];let score=0;
+ for(const par of pars){const r=randomNext(rng);rng=r.seed;const skill=clamp((rating-40)/65,0,.85),u=r.value,eagle=par===5?.006+skill*.026:.002+skill*.002,birdie=eagle+.11+skill*.24,parLine=birdie+.42+skill*.16,bogeyLine=parLine+.30-skill*.19,doubleLine=bogeyLine+.13-skill*.13;score+=Math.max(1,par+(u<eagle?-2:u<birdie?-1:u<parLine?0:u<bogeyLine?1:u<doubleLine?2:3))}
+ const par=pars.reduce((n,p)=>n+p,0),relative=score-par,prize=relative<=0?180:relative<=3?110:relative<=6?55:0;
+ return {score,par,relative,prize,rating,confidence:relative<=3?8:relative<=6?2:-5,form:relative<=3?6:relative<=6?3:-2};
+}
+export function resolveDecision(state,id){
+ const reason=decisionAvailability(state,id);if(reason)throw new Error(reason);
+ const s=copy(state),d=currentDecision(s),o=d.options.find(o=>o.id===id),result=o.competition?simulateCompetition(s):null;
+ s.money-=o.cost;s.time-=o.time;s.energy=clamp(s.energy-o.energy+(o.restore||0),0,100);
+ s.fatigue=clamp(s.fatigue+(o.fatigue||0),0,100);s.trainingLoad=clamp(s.trainingLoad+(o.load||0),0,100);
+ s.confidence=clamp(s.confidence+(o.confidence||0)+(result?.confidence||0),0,100);s.form=clamp(s.form+(o.form||0)+(result?.form||0),0,100);
+ for(const [stat,value] of Object.entries(o.gains||{}))s.stats[stat]=round(clamp(s.stats[stat]+value*clamp((102-s.stats[stat])/60,.12,1.1)*trainingEfficiency(state),0,99));
+ if(result)s.money+=result.prize;
+ s.decisions.push({day:s.day,id:d.id,title:d.title,option:id,label:o.label,cost:o.cost,time:o.time,energy:o.energy,result});return s;
+}
+function trainingEfficiency(s){return clamp(1-s.fatigue/175,.45,1)*clamp(1-(s.trainingLoad||0)/250,.6,1)*(s.setbackDays>0?.8:1)}
+function activityLoad(a){return a.id==='rest'?-22:a.id==='mobility'?-4:Math.max(0,a.energy-8)*.4+Math.max(0,a.fatigue)*.5}
+
 export function getActivity(s,id){
  const a=ACTIVITY_CATALOG.find(a=>a.id===id);
  if(!a||!Object.hasOwn(s.market.rates,id))return null;
@@ -98,8 +141,10 @@ export function marketOffers(s){
 }
 // Resume an old active campaign without replaying today's event or charging for past actions.
 export function migrateSave(old){
- if(!old||old.version!=='0.1.0'||old.phase!=='playing'||!old.market||!Array.isArray(old.actions))return null;
- const next=copy(old),market=dailyMarket(next.seed,next.day);
+ if(!old||!['0.1.0','0.2.0'].includes(old.version)||old.phase!=='playing'||!old.market||!Array.isArray(old.actions))return null;
+ const next=copy(old);Object.assign(next,{version:VERSION,trainingLoad:0,setbackDays:0,decisions:[],consequences:[],migrated:true});
+ if(old.version==='0.2.0')return validateSave(next)?next:null;
+ const market=dailyMarket(next.seed,next.day);
  for(const a of ACTIVITY_CATALOG){
   if(a.special||!Object.hasOwn(old.market.rates,a.id))continue;
   market.rates[a.id]=old.market.rates[a.id];
@@ -112,13 +157,22 @@ export function migrateSave(old){
  return validateSave(next)?next:null;
 }
 export function performActivity(state,id){const reason=activityAvailability(state,id);if(reason)throw new Error(reason);const s=copy(state),a=getActivity(s,id);s.money-=a.cost;s.time-=a.time;s.energy-=a.energy;
-for(const [stat,value]of Object.entries(a.gains)){const diminishing=clamp((102-s.stats[stat])/60,.12,1.1),boost=s.market.event.boost===stat?1+s.market.event.bonus:1,multiplier=clamp(1-s.fatigue/175,.45,1);s.stats[stat]=round(clamp(s.stats[stat]+value*diminishing*multiplier*boost,0,99))}
+for(const [stat,value]of Object.entries(a.gains)){const diminishing=clamp((102-s.stats[stat])/60,.12,1.1),boost=s.market.event.boost===stat?1+s.market.event.bonus:1,multiplier=trainingEfficiency(s);s.stats[stat]=round(clamp(s.stats[stat]+value*diminishing*multiplier*boost,0,99))}
 s.fatigue=clamp(s.fatigue+a.fatigue,0,100);s.energy=clamp(s.energy+(a.energyRestore||0),0,100);s.confidence=clamp(s.confidence+a.confidence,0,100);s.form=clamp(s.form+a.form,0,100);
+s.trainingLoad=round(clamp(s.trainingLoad+activityLoad(a),0,100));
 if(a.once){s.purchased.push(id);s.equipment+=a.equipment||0}s.actions.push({day:s.day,id,cost:a.cost,time:a.time});return s}
-export function performanceRating(s){const x=s.stats,development=x.stretch*.14+x.strength*.21+x.swing*.35+x.skill*.30,balancedBonus=(Math.min(...Object.values(x))-40)*.05;return round(development+balancedBonus+s.equipment+s.form*.10+s.confidence*.055-s.fatigue*.16+(s.energy-50)*.045)}
+export function performanceRating(s){const x=s.stats,development=x.stretch*.14+x.strength*.21+x.swing*.35+x.skill*.30,balancedBonus=(Math.min(...Object.values(x))-40)*.05;return round(development+balancedBonus+s.equipment+s.form*.10+s.confidence*.055-s.fatigue*.16+(s.energy-50)*.045-Math.max(0,(s.trainingLoad||0)-40)*.10-(s.setbackDays>0?2:0))}
 export function simulateTournament(s){const rating=performanceRating(s);let rng=hashSeed([s.seed,'final',s.day,JSON.stringify(s.stats),s.fatigue,s.form,s.confidence,s.equipment].join('|'));const holes=[];const pars=Array.from({length:36},(_,i)=>[4,5,3,4,4,3,5,4,4][i%9]);for(let i=0;i<36;i++){const r=randomNext(rng);rng=r.seed;const par=pars[i],skill=clamp((rating-40)/65,0,.85),u=r.value,eagle=par===5?.006+skill*.026:.002+skill*.002,birdie=eagle+.11+skill*.24,parLine=birdie+.42+skill*.16,bogeyLine=parLine+.30-skill*.19,doubleLine=bogeyLine+.13-skill*.13,score=Math.max(1,par+(u<eagle?-2:u<birdie?-1:u<parLine?0:u<bogeyLine?1:u<doubleLine?2:3));holes.push({hole:i+1,par,score,relative:score-par})}
 const total=holes.reduce((n,h)=>n+h.score,0),par=pars.reduce((n,p)=>n+p,0);return {holes,score:total,par,relative:total-par,rating,first:holes.slice(0,18).reduce((n,h)=>n+h.score,0),second:holes.slice(18).reduce((n,h)=>n+h.score,0)}}
-export function endDay(state){if(state.phase!=='playing')throw new Error('Campaign complete');let s=copy(state),actions=s.actions.filter(a=>a.day===s.day);if(!actions.length)s.confidence=clamp(s.confidence-2,0,100);s.history.push({day:s.day,actions:actions.map(a=>a.id),market:{rates:{...s.market.rates},stock:{...s.market.stock},specials:[...s.market.specials]},money:s.money,stats:{...s.stats},fatigue:s.fatigue,rating:performanceRating(s)});
+export function endDay(state){if(state.phase!=='playing')throw new Error('Campaign complete');let s=copy(state),actions=s.actions.filter(a=>a.day===s.day);const decision=currentDecision(s);if(decision&&!decision.result){s.decisions.push({day:s.day,id:decision.id,title:decision.title,option:'expired',label:'Expired',cost:0,time:0,energy:0,result:null})}const chosen=s.decisions.find(d=>d.day===s.day);if(!actions.length&&(!chosen||['decline','expired'].includes(chosen.option)))s.confidence=clamp(s.confidence-2,0,100);s.history.push({day:s.day,actions:actions.map(a=>a.id),market:{rates:{...s.market.rates},stock:{...s.market.stock},specials:[...s.market.specials]},money:s.money,stats:{...s.stats},fatigue:s.fatigue,trainingLoad:s.trainingLoad,decision:chosen?.option||null,rating:performanceRating(s)});
 if(s.day===DAYS){s.tournament=simulateTournament(s);s.phase='complete';s.time=0;return s}
-s.day++;s.time=8;s.energy=clamp(s.energy+34,0,100);s.fatigue=clamp(s.fatigue-13,0,100);s.form=clamp(s.form-1,0,100);s.confidence=clamp(s.confidence-.4,0,100);s.market=dailyMarket(s.seed,s.day);s.eventApplied=false;return applyEvent(s)}
-export function validateSave(s){return !!(s&&s.version===VERSION&&typeof s.seed==='string'&&Number.isInteger(s.day)&&s.day>=1&&s.day<=30&&['playing','complete'].includes(s.phase)&&Array.isArray(s.history)&&Array.isArray(s.actions)&&s.market&&s.market.stock&&s.market.rates&&Array.isArray(s.market.specials)&&Array.isArray(s.purchased)&&DIMENSIONS.every(d=>Number.isFinite(s.stats?.[d]))&&['money','time','energy','fatigue','confidence','form'].every(k=>Number.isFinite(s[k])))}
+const wasLimited=s.setbackDays>0;
+ s.setbackDays=Math.max(0,s.setbackDays-1);
+ s.trainingLoad=round(clamp(s.trainingLoad-6-(s.time>=2?4:0),0,100));
+ s.day++;s.time=8;
+ if(!wasLimited&&s.trainingLoad>=65&&decisionRoll(s.seed,s.day,'setback')<.30+(s.trainingLoad-65)/50){
+  s.setbackDays=2;
+  s.consequences.push({day:s.day,id:'overload',title:'Training setback',load:s.trainingLoad,duration:2});
+ }
+ if(s.setbackDays>0)s.time=6;s.energy=clamp(s.energy+34,0,100);s.fatigue=clamp(s.fatigue-13,0,100);if(s.consequences.at(-1)?.day===s.day){s.fatigue=clamp(s.fatigue+8,0,100);s.energy=clamp(s.energy-10,0,100)}s.form=clamp(s.form-1,0,100);s.confidence=clamp(s.confidence-.4,0,100);s.market=dailyMarket(s.seed,s.day);s.eventApplied=false;return applyEvent(s)}
+export function validateSave(s){return !!(s&&s.version===VERSION&&typeof s.seed==='string'&&Number.isInteger(s.day)&&s.day>=1&&s.day<=30&&['playing','complete'].includes(s.phase)&&Array.isArray(s.history)&&Array.isArray(s.actions)&&s.market&&s.market.stock&&s.market.rates&&Array.isArray(s.market.specials)&&Array.isArray(s.purchased)&&Array.isArray(s.decisions)&&Array.isArray(s.consequences)&&Number.isFinite(s.trainingLoad)&&s.trainingLoad>=0&&s.trainingLoad<=100&&Number.isInteger(s.setbackDays)&&s.setbackDays>=0&&s.setbackDays<=2&&DIMENSIONS.every(d=>Number.isFinite(s.stats?.[d]))&&['money','time','energy','fatigue','confidence','form'].every(k=>Number.isFinite(s[k])))}

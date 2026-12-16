@@ -1,4 +1,4 @@
-# TIPwars · Classic V0.2
+# TIPwars · Classic V0.3
 
 A standalone, mobile-first, 30-day virtual golf strategy game for The Irish Par.
 
@@ -29,7 +29,7 @@ Run `npm test` (Node 20+) or serve the root using `python3 -m http.server 8000`.
 
 ## V0.2 limitations and questions to test
 
-All constants and probabilities are provisional. Compare whether rest, work, golf practice or lessons dominate. Check if 30 days take 10–15 minutes, whether decisions feel meaningful, and whether tournament score distributions reward development enough. Events are currently automatic rather than multi-option dilemmas. Only one local game is saved; there are no accounts, backend, real-money transactions, real-world activity data or ranked challenges. Reproducibility is not anti-cheat security; Weekly Challenge will require a server-verifiable shared seed and action-log rules.
+All constants and probabilities are provisional. Compare whether rest, work, golf practice or lessons dominate. Check if 30 days take 10–15 minutes, whether decisions feel meaningful, and whether tournament score distributions reward development enough. V0.2 automatic events remain; V0.3 adds independent multi-option dilemmas. Only one local game is saved; there are no accounts, backend, real-money transactions, real-world activity data or ranked challenges. Reproducibility is not anti-cheat security; Weekly Challenge will require a server-verifiable shared seed and action-log rules.
 
 No other Irish Par repositories or applications are used.
 
@@ -38,7 +38,15 @@ No other Irish Par repositories or applications are used.
 - The seeded day market quotes a normal price versus today's price; occasional discounts and demand spikes range wider than V0.1. Positive-cost deals and premium cash earnings of 15% or more appear in Offers.
 - Paid activities and shifts have finite daily spots. Each booking consumes one spot, and the next day resets stock. Free mobility and recovery remain limited by time/energy rather than booking stock. Event discounts ensure at least one available spot.
 - One rotating special development opportunity is guaranteed on day 1, then appears on ~58% of days; rotating special work opportunities appear on ~32% of days. These are one-slot opportunities and expire at the end of the day.
-- Work shifts pay variable virtual wages. Special caddie/demo shifts trade training time for higher pay and modest development. No real transactions or competitive cash prizes.
+- Work shifts pay variable virtual wages. Special caddie/demo shifts trade training time for higher pay and modest development. No real transactions; V0.3 competition prizes are virtual campaign cash only.
 - The offer list includes today's special opportunities and above-average value, whether or not the player can afford/book them right now. Inactive specials are hidden.
 - V0.1 active campaigns migrate without reapplying events, preserving current resources, prior actions and today's original regular prices. V0.1 saves and personal bests remain separate; V0.2 tracks its own personal best. Market changes are provisional. Tournament scoring remains unchanged.
 - The shared Weekly Challenge is not implemented. Before ranked competition, version-specific canonical rules, shared seeded tournament randomness and server-validated action logs will be needed.
+
+## V0.3 — Decisions and Consequences
+
+- The existing market schedule, prices, stock, activity catalogue and automatic events are unchanged. Independent seeded decisions are guaranteed on day 1, at two competition windows (days 6–10 and 18–22), and on about 32% of remaining days. Each decision resolves once or expires on End Day. Options may use resources and affect confidence, form, load or skill.
+- Nine-hole competitions cost $45, 5h and 30 energy. Seeded scores depend on current rating; virtual prizes are $180 at par or better, $110 at +1 to +3, $55 at +4 to +6, otherwise zero. Results affect form and confidence. These are risk/reward opportunities, not a leaderboard.
+- Training load builds from activity and decisions; recovery and mobility reduce it. Overnight recovery removes 6 load, plus 4 with 2+ unused hours. High load (65+) after overnight recovery creates a seeded risk of a two-day setback (6h/day instead of 8, lower gains, initial fatigue and energy penalty). Load above 40 reduces readiness; all load reduces training gains. Recovery can mitigate exposure, not immediately cancel a setback.
+- Final tournament format and score distribution remain unchanged; rating now accounts for load and setbacks. Recap records choices, competition outcomes and setbacks. V0.3 has distinct personal bests; active V0.2 saves migrate with unchanged resources and market, starting with zero load and no decision history.
+- Playtest whether invitations are tempting but not mandatory, whether workload and recovery feel meaningful, and whether the decision pacing remains suitable for a 10–15 minute campaign. All numbers are placeholders for tuning. Weekly Challenge remains future work.

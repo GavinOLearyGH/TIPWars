@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,performActivity,endDay,dailyMarket,performanceRating,simulateTournament,activityAvailability,validateSave,DAYS,getActivity,marketOffers,migrateSave,ACTIVITY_CATALOG} from '../src/engine.js';
+import {newCampaign,performActivity,endDay,dailyMarket,performanceRating,simulateTournament,activityAvailability,validateSave,DAYS,getActivity,marketOffers,migrateSave,ACTIVITY_CATALOG,currentDecision,decisionForDay,decisionAvailability,resolveDecision,simulateCompetition} from '../src/engine.js';
 test('new campaign has valid resources and four dimensions',()=>{const s=newCampaign('test');assert.equal(s.day,1);assert.equal(s.time,8);assert.ok(validateSave(s));assert.deepEqual(Object.keys(s.stats),['stretch','strength','swing','skill'])});
 test('resource accounting, overspending and overbooking',()=>{let s=newCampaign('accounting');let a=performActivity(s,'range');assert.equal(a.money,s.money-s.market.rates.range);assert.equal(a.time,s.time-3);assert.equal(a.energy,s.energy-20);assert.equal(s.time,8);assert.throws(()=>performActivity(performActivity(a,'nine'),'range'),/Not enough time/);assert.ok(activityAvailability({...s,money:0},'lesson'))});
 test('job pays cash and consumes resources',()=>{let s=newCampaign('job'),a=performActivity(s,'job');assert.equal(a.money,s.money-s.market.rates.job);assert.equal(a.time,s.time-4);assert.equal(a.energy,s.energy-23)});
@@ -18,3 +18,38 @@ test('discounts and premium earnings are relative to normal catalogue prices',()
 test('all 30 daily markets are deterministic, legal and refresh prices and offers',()=>{const seen=new Set(),rates=new Set();for(let d=1;d<=30;d++){const m=dailyMarket('week',d);assert.deepEqual(m,dailyMarket('week',d));for(const id of Object.keys(m.rates)){assert.ok(Number.isInteger(m.rates[id]));assert.ok(m.stock[id]===null||Number.isInteger(m.stock[id])&&m.stock[id]>=0)}for(const id of m.specials){seen.add(id);assert.equal(m.stock[id],1)}rates.add(m.rates.job);if(m.event.discount)assert.ok(m.stock[m.event.discount]>0)}assert.ok(seen.size>=3);assert.ok(rates.size>5)});
 test('legacy active save preserves resources, event, prices and purchased actions',()=>{let s=performActivity(newCampaign('old'),'range');const old={...s,version:'0.1.0',market:{rates:Object.fromEntries(ACTIVITY_CATALOG.filter(a=>!a.special).map(a=>[a.id,s.market.rates[a.id]])),event:s.market.event,slots:{lesson:false}}};const m=migrateSave(old);assert.ok(validateSave(m));assert.equal(m.money,old.money);assert.equal(m.energy,old.energy);assert.equal(m.day,old.day);assert.deepEqual(m.actions,old.actions);assert.deepEqual(m.market.event,old.market.event);assert.equal(m.market.rates.range,old.market.rates.range);assert.equal(getActivity(m,'lesson').remaining,0);assert.equal(m.eventApplied,true);assert.equal(m.migrated,true);assert.equal(migrateSave({...old,phase:'complete'}),null)});
 test('full mixed campaign cannot overspend resources and keeps all market actions replayable',()=>{for(let seed=0;seed<30;seed++){let s=newCampaign('mixed-'+seed);while(s.phase==='playing'){for(let i=0;i<4;i++){const options=ACTIVITY_CATALOG.filter(a=>!activityAvailability(s,a.id));if(!options.length)break;s=performActivity(s,options[(seed+s.day+i)%options.length].id);assert.ok(s.money>=0&&s.time>=0&&s.energy>=0&&s.energy<=100);for(const a of ACTIVITY_CATALOG){const v=getActivity(s,a.id);if(v&&v.remaining!==null)assert.ok(v.remaining>=0)}}s=endDay(s)}assert.equal(s.history.length,30);assert.equal(s.tournament.holes.length,36)}});
+
+test('decision costs and effects are applied once, without changing market or actions',()=>{
+ const s=newCampaign('decision'),d=currentDecision(s);assert.equal(d.id,'sponsor');
+ const n=resolveDecision(s,'help');assert.equal(n.money,s.money+85);assert.equal(n.time,s.time-3);assert.equal(n.energy,s.energy-16);assert.equal(n.trainingLoad,7);
+ assert.deepEqual(n.market,s.market);assert.deepEqual(n.actions,s.actions);assert.equal(n.decisions.length,1);assert.equal(s.decisions.length,0);
+ assert.throws(()=>resolveDecision(n,'help'),/Already decided/);assert.throws(()=>resolveDecision({...s,time:2},'help'),/Not enough time/);assert.throws(()=>resolveDecision({...s,energy:0},'help'),/Not enough energy/);
+});
+test('ignored decisions expire, pass has no cost and both are logged',()=>{
+ const s=newCampaign('decision');const n=endDay(s);assert.equal(n.decisions[0].option,'expired');
+ const passed=resolveDecision(s,'decline');assert.equal(passed.money,s.money);assert.equal(passed.time,s.time);assert.equal(passed.energy,s.energy);assert.equal(endDay(passed).decisions.length,1);
+});
+test('invitation windows reproducible and competitions reconcile prizes and entry cost',()=>{
+ for(let j=0;j<25;j++){const seed='competition-'+j,days=Array.from({length:30},(_,i)=>i+1).filter(d=>decisionForDay(seed,d)?.id==='competition');assert.equal(days.length,2);assert.ok(days[0]>=6&&days[0]<=10&&days[1]>=18&&days[1]<=22);assert.deepEqual(decisionForDay(seed,days[0]),decisionForDay(seed,days[0]));
+ const s={...newCampaign(seed),day:days[0],money:500},r=simulateCompetition(s),n=resolveDecision(s,'enter');assert.deepEqual(n.decisions[0].result,r);assert.equal(n.money,s.money-45+r.prize);assert.equal(n.time,s.time-5);assert.equal(n.energy,s.energy-30);assert.equal(r.score-r.par,r.relative);assert.ok([0,55,110,180].includes(r.prize));
+ assert.throws(()=>resolveDecision({...s,money:44},'enter'),/Not enough cash/);const better={...s,stats:Object.fromEntries(Object.keys(s.stats).map(k=>[k,95]))};assert.ok(simulateCompetition(better).score<=r.score);
+ }
+});
+test('load builds with intensive activity, recovery lowers load and high load reduces development and readiness',()=>{
+ const s=newCampaign('load'),hard=performActivity(s,'range');assert.ok(hard.trainingLoad>0);const loaded={...s,trainingLoad:80};assert.ok(performActivity(loaded,'range').stats.swing<hard.stats.swing);assert.ok(performActivity(loaded,'rest').trainingLoad<loaded.trainingLoad);assert.ok(performanceRating(loaded)<performanceRating(s));
+ const idle=endDay({...s,trainingLoad:30});assert.equal(idle.trainingLoad,20);
+});
+test('seeded overload setback is deterministic, limits two days, and recovery helps prevent it',()=>{
+ let found=false;for(let i=0;i<100;i++){let s={...newCampaign('overload-'+i),trainingLoad:100,time:0};const n=endDay(s);if(!n.setbackDays)continue;found=true;assert.deepEqual(n,endDay(s));assert.equal(n.setbackDays,2);assert.equal(n.time,6);assert.equal(n.consequences.length,1);
+ let next=endDay({...n,trainingLoad:0});assert.equal(next.setbackDays,1);assert.equal(next.time,6);next=endDay(next);assert.equal(next.setbackDays,0);assert.equal(next.time,8);
+ const recovered=endDay(performActivity({...s,time:4,trainingLoad:80},'rest'));assert.equal(recovered.setbackDays,0);break}assert.ok(found);
+});
+test('V0.2 active save migration preserves exact existing market, resources and history',()=>{
+ const s=performActivity(newCampaign('migrate-v2'),'range');const old={...s,version:'0.2.0'};delete old.trainingLoad;delete old.setbackDays;delete old.decisions;delete old.consequences;
+ const next=migrateSave(old);assert.ok(validateSave(next));for(const k of ['market','money','time','energy','fatigue','stats','history','actions','eventApplied'])assert.deepEqual(next[k],old[k]);assert.equal(next.trainingLoad,0);assert.equal(next.decisions.length,0);
+});
+test('mixed decisions and market actions remain deterministic and solvent over 30 days',()=>{
+ function run(seed){let s=newCampaign(seed);while(s.phase==='playing'){const d=currentDecision(s);if(d){const o=d.options.find(o=>o.id!=='decline'&&!decisionAvailability(s,o.id));if(o)s=resolveDecision(s,o.id)}for(let i=0;i<3;i++){const a=ACTIVITY_CATALOG.find(a=>a.id!=='mobility'&&a.id!=='rest'&&!activityAvailability(s,a.id));if(!a)break;s=performActivity(s,a.id)}
+ assert.ok(s.money>=0&&s.time>=0&&s.energy>=0&&s.energy<=100&&s.trainingLoad>=0&&s.trainingLoad<=100);s=endDay(s);assert.ok(validateSave(s))}return s}
+ for(let i=0;i<15;i++){const s=run('mixed-v3-'+i);assert.equal(s.history.length,30);assert.deepEqual(s,run('mixed-v3-'+i))}
+});
