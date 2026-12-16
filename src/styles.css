@@ -218,3 +218,9 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .dimension-context .all-locations{flex-shrink:0;min-height:36px}
 @media(min-width:700px){.golfer-tile{padding:8px;gap:5px}.tile-name,.tile-strength{font-size:13px}.tile-value{font-size:24px}.tile-gain{font-size:12px}.tile-boost{font-size:11px}}
 @media(max-width:350px){.tile-name{font-size:10px}.tile-strength{font-size:9px}.tile-value{font-size:17px}.tile-gain{font-size:9px}}
+
+/* V0.6.2: retain the rating delta without a duplicate daily progress panel. */
+.stats .sectionhead .rating-readout{display:flex;align-items:baseline;gap:4px;flex-shrink:0;white-space:nowrap}
+.rating-change{font-size:11px;font-weight:750;color:#b4c9b5}
+.rating-change.positive{color:#9ee0ad}.rating-change.negative{color:#efb9a2}
+@media(min-width:700px){.rating-change{font-size:13px}}

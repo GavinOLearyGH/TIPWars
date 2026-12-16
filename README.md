@@ -80,3 +80,6 @@ Based on a human mobile playtest (~10 minutes, 142 strokes / -2 on seed mxqppt85
 
 ### V0.6.1 — Development clarity
 The four golfer tiles now show cumulative growth and their primary playing strength (not an exclusive relationship). Tap a dimension to filter the existing market across all locations. On a seeded development-boost day, the event links to the qualifying activities and the market explicitly labels the boosted dimension; projected gains already include that bonus. The market, simulator, existing offers filter and save keys remain unchanged. Separate playing-strength and last-action menus were removed from the daily screen; progress history remains optional and the footer still reports the most recent action.
+
+### V0.6.2 — Compact golfer card
+Removed the duplicate daily campaign-progress accordion. Rating now displays the signed change since campaign start beside its current value; the four tiles retain dimension gains. The full development timeline stays in the championship recap. No engine or market changes, no save reset.
