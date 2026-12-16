@@ -1,5 +1,5 @@
 // Presentation-only helpers. Never mutate or advance the game, never draw RNG.
-export const UI_VERSION='0.6.0';
+export const UI_VERSION='0.6.1';
 const rounded=n=>Math.round(n*10)/10;
 const names={stretch:'Stretch',strength:'Strength',swing:'Swing',skill:'Skill',money:'Cash',time:'Time',energy:'Energy',fatigue:'Fatigue',confidence:'Confidence',form:'Form',trainingLoad:'Load'};
 export function stateChanges(before,after){
@@ -24,3 +24,7 @@ export function scoreBreakdown(holes){
  result.groups=[...groups.values()].sort((a,b)=>a.order-b.order);return result;
 }
 export function revealStage(g){return g.phase==='complete'&&g.uiReveal==='round1'?'round1':'final'}
+
+export const DEVELOPMENT_LINKS=Object.freeze({stretch:{label:'Stretch',strength:'Stability',key:'stability'},strength:{label:'Strength',strength:'Power',key:'drive'},swing:{label:'Swing',strength:'Accuracy',key:'accuracy'},skill:{label:'Skill',strength:'Touch',key:'touch'}});
+export function developsDimension(activity,dimension){return Object.hasOwn(DEVELOPMENT_LINKS,dimension)&&Number(activity?.gains?.[dimension])>0}
+export function activityBoost(event,activity){return event?.bonus>0&&developsDimension(activity,event.boost)?{dimension:event.boost,percent:Math.round(event.bonus*100)}:null}

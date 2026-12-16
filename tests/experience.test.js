@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {stateChanges,campaignProgress,scoreBreakdown,revealStage} from '../src/experience.js';
-import {newCampaign,performActivity,endDay,performanceRating,simulateTournament} from '../src/engine.js';
+import {stateChanges,campaignProgress,scoreBreakdown,revealStage,developsDimension,activityBoost,DEVELOPMENT_LINKS} from '../src/experience.js';
+import {newCampaign,performActivity,endDay,performanceRating,simulateTournament,ACTIVITY_CATALOG,getActivity,projectedGains} from '../src/engine.js';
 test('activity feedback reports actual deltas, not estimates',()=>{
  const a=newCampaign('feedback'),b=performActivity(a,'mobility'),changes=stateChanges(a,b);
  assert.equal(changes.find(c=>c.key==='stretch').delta,Math.round((b.stats.stretch-a.stats.stretch)*10)/10);
@@ -19,4 +19,19 @@ test('scoring explanation reconciles every stroke and separate round totals',()=
 });
 test('reveal stage survives serialization; old complete saves still show final',()=>{
  const s=newCampaign('stage');assert.equal(revealStage(s),'final');const c={...s,phase:'complete',uiReveal:'round1'};assert.equal(revealStage(JSON.parse(JSON.stringify(c))),'round1');assert.equal(revealStage({...c,uiReveal:'final'}),'final');assert.equal(revealStage({...s,phase:'complete'}),'final');
+});
+
+test('development filters use catalogue gains, including secondary dimensions and work shifts',()=>{
+ const a=id=>ACTIVITY_CATALOG.find(a=>a.id===id);
+ assert.equal(developsDimension(a('range'),'swing'),true);assert.equal(developsDimension(a('range'),'skill'),false);
+ assert.equal(developsDimension(a('nine'),'swing'),true);assert.equal(developsDimension(a('nine'),'skill'),true);
+ assert.equal(developsDimension(a('demo'),'swing'),true);assert.equal(developsDimension(a('rest'),'stretch'),false);
+ assert.equal(developsDimension(a('range'),'unknown'),false);assert.equal(DEVELOPMENT_LINKS.skill.key,'touch');
+});
+test('event boosts only match the affected dimension and projected gain includes the same boost',()=>{
+ let s=newCampaign('boost-ui');s.market.event={boost:'swing',bonus:.35};
+ const nine=getActivity(s,'nine'),gym=getActivity(s,'gym');assert.deepEqual(activityBoost(s.market.event,nine),{dimension:'swing',percent:35});assert.equal(activityBoost(s.market.event,gym),null);
+ const boosted=projectedGains(s,'nine'),plain=projectedGains({...s,market:{...s.market,event:{}}},'nine');
+ assert.ok(boosted.swing>plain.swing);assert.equal(boosted.skill,plain.skill);
+ const a=performActivity(s,'nine');assert.equal(Math.round((a.stats.swing-s.stats.swing)*10)/10,boosted.swing);
 });
