@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,performActivity,endDay,dailyMarket,performanceRating,simulateTournament,activityAvailability,validateSave,DAYS,getActivity,marketOffers,migrateSave,ACTIVITY_CATALOG,currentDecision,decisionForDay,decisionAvailability,resolveDecision,simulateCompetition,golfProfile,GOLF_HOLES} from '../src/engine.js';
+import {newCampaign,performActivity,endDay,dailyMarket,performanceRating,simulateTournament,activityAvailability,validateSave,DAYS,getActivity,marketOffers,migrateSave,ACTIVITY_CATALOG,currentDecision,decisionForDay,decisionAvailability,resolveDecision,simulateCompetition,golfProfile,GOLF_HOLES,projectedGains,courseExperience,VERSION} from '../src/engine.js';
 test('new campaign has valid resources and four dimensions',()=>{const s=newCampaign('test');assert.equal(s.day,1);assert.equal(s.time,8);assert.ok(validateSave(s));assert.deepEqual(Object.keys(s.stats),['stretch','strength','swing','skill'])});
 test('resource accounting, overspending and overbooking',()=>{let s=newCampaign('accounting');let a=performActivity(s,'range');assert.equal(a.money,s.money-s.market.rates.range);assert.equal(a.time,s.time-3);assert.equal(a.energy,s.energy-20);assert.equal(s.time,8);assert.throws(()=>performActivity(performActivity(a,'nine'),'range'),/Not enough time/);assert.ok(activityAvailability({...s,money:0},'lesson'))});
 test('job pays cash and consumes resources',()=>{let s=newCampaign('job'),a=performActivity(s,'job');assert.equal(a.money,s.money-s.market.rates.job);assert.equal(a.time,s.time-4);assert.equal(a.energy,s.energy-23)});
@@ -78,9 +78,28 @@ test('paired-seed simulations reward all four dimensions and good condition in a
 });
 test('V0.3 active migration retains decisions, load, market and prior competition results',()=>{
  let s=resolveDecision(newCampaign('v3'),'help');s=endDay(s);const old={...s,version:'0.3.0',trainingLoad:68,setbackDays:1,consequences:[{day:2,id:'overload',duration:2}]};const next=migrateSave(old);
- assert.ok(validateSave(next));assert.deepEqual(next,{...old,version:'0.4.0',migrated:true});assert.deepEqual(old.decisions,next.decisions);
+ assert.ok(validateSave(next));assert.deepEqual(next,{...old,version:VERSION,migrated:true});assert.deepEqual(old.decisions,next.decisions);
 });
 test('simulation does not mutate state and tournament is independent of competition runs',()=>{
  const s=newCampaign('immutable'),snapshot=structuredClone(s),first=simulateTournament(s);
  const c=simulateCompetition(s);assert.equal(c.holes.length,9);assert.equal(c.par,36);assert.equal(c.score,c.holes.reduce((n,h)=>n+h.score,0));assert.deepEqual(s,snapshot);assert.deepEqual(simulateTournament(s),first);
+});
+
+test('projected gains reconcile exactly and repeated daily development is less efficient',()=>{
+ const s=newCampaign('preview'),a={...s,energy:100};const g1=projectedGains(a,'range').swing,n=performActivity(a,'range');assert.equal(Math.round((n.stats.swing-a.stats.swing)*10)/10,g1);
+ const g2=projectedGains(n,'range').swing;assert.ok(g2<g1);
+ const fresh={...n,day:n.day+1};assert.ok(projectedGains(fresh,'range').swing>g2);
+ const second=performActivity(n,'range');assert.equal(Math.round((second.stats.swing-n.stats.swing)*10)/10,g2);
+});
+test('repeated recovery keeps restoration but confidence only rises on first session',()=>{
+ const s={...newCampaign('rest-test'),energy:10,fatigue:70,confidence:50};const a=performActivity(s,'rest'),b=performActivity(a,'rest');
+ assert.equal(a.confidence,52);assert.equal(b.confidence,52);assert.ok(b.fatigue<a.fatigue&&b.energy>a.energy);
+});
+test('course experience rewards play and competitive exposure, with a hard cap',()=>{
+ const s=newCampaign('course-xp'),a=performActivity(s,'nine');assert.equal(courseExperience(s),0);assert.equal(courseExperience(a),1);
+ const d={...s,decisions:[{id:'competition',result:{score:36}}]};assert.equal(courseExperience(d),1.5);assert.ok(golfProfile(d).accuracy>golfProfile(s).accuracy);
+ const max={...s,actions:Array.from({length:25},()=>({id:'nine'}))};assert.equal(courseExperience(max),12);
+});
+test('V0.4 migration preserves active campaign unchanged except version and migration flag',()=>{
+ const s=performActivity(newCampaign('legacy-v4'),'mobility'),old={...s,version:'0.4.0'};assert.deepEqual(migrateSave(old),{...old,version:VERSION,migrated:true});
 });

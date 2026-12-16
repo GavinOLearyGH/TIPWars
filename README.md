@@ -1,4 +1,4 @@
-# TIPwars · Classic V0.4
+# TIPwars · Classic V0.5
 
 A standalone, mobile-first, 30-day virtual golf strategy game for The Irish Par.
 
@@ -61,3 +61,11 @@ The 30-day market, choices, recovery and training economics are unchanged. Both 
 - Each fictional hole has a par and difficulty. Seven independent random values per hole are derived from seed, event, day and hole, never from attributes or decisions. The same seed faces the same luck; different development alters the threshold outcomes. Score is the sum of long-game strokes, recovery shots, penalty strokes and putts; par-5 reach, chip-ins and scoring variation are modeled.
 - Results include fairways, greens in regulation, scrambling, putts, penalties and detailed hole scores; the existing rating remains a summary rather than the sole score driver.
 - V0.3 active campaigns migrate unchanged (including prior competition results, decisions and setbacks); new competitions and the final use V0.4. Old personal bests remain stored separately. All probabilities and scoring balance are provisional; this is a fictional strategy model, not a real-life handicap estimate.
+
+## V0.5 — Balance and replayability
+- Keep V0.4 market prices, offers, events, decision schedules and 30-day format. Repeated training of an individual dimension in the same day now gives diminishing returns, including mentor sessions. Actual projected rounded gains are shown in the market. Repeated rest still restores energy and removes fatigue/load but earns confidence only once per day.
+- Course experience accumulates from nine-hole practice and competitive rounds (1.5 for competition), capped at 12. It modestly improves championship accuracy and touch independently of training attributes. Experience is derived from existing logs, including migrated saves.
+- Recalibrated GIR, putting, penalties and mental effects. Seeded hole random draws remain fixed; the thresholds have changed. Scores are not comparable with earlier versions.
+- V0.5 personal best and last 20 campaign records are local to this device; replay the same seed and golfer, compare with a previous best for that seed/profile, or start a fresh campaign. Reloading completed results does not duplicate records.
+- Active V0.4 saves migrate without losing resources or previous actions; new rules apply from migration onward. Older personal bests remain separate.
+- Run `npm run balance -- 40` for a reproducible offline playtest with eight heuristic strategies across starting profiles. The policies are not optimal players; their results guide tuning but do not establish perfect balance. Test on mobile and compare human choices before weekly competition.

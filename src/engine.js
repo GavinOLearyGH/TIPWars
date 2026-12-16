@@ -1,4 +1,4 @@
-export const VERSION='0.4.0',DAYS=30;
+export const VERSION='0.5.0',DAYS=30;
 export const LOCATIONS={course:'Course',range:'Range',short:'Short Game Area',academy:'Academy',shop:'Pro Shop',home:'Home'};
 export const DIMENSIONS=['stretch','strength','swing','skill'];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -106,7 +106,7 @@ export function resolveDecision(state,id){
  s.money-=o.cost;s.time-=o.time;s.energy=clamp(s.energy-o.energy+(o.restore||0),0,100);
  s.fatigue=clamp(s.fatigue+(o.fatigue||0),0,100);s.trainingLoad=clamp(s.trainingLoad+(o.load||0),0,100);
  s.confidence=clamp(s.confidence+(o.confidence||0)+(result?.confidence||0),0,100);s.form=clamp(s.form+(o.form||0)+(result?.form||0),0,100);
- for(const [stat,value] of Object.entries(o.gains||{}))s.stats[stat]=round(clamp(s.stats[stat]+value*clamp((102-s.stats[stat])/60,.12,1.1)*trainingEfficiency(state),0,99));
+ for(const [stat,value] of Object.entries(o.gains||{}))s.stats[stat]=round(clamp(s.stats[stat]+value*clamp((102-s.stats[stat])/60,.12,1.1)*trainingEfficiency(state)*repeatFactor(state,stat),0,99));
  if(result)s.money+=result.prize;
  s.decisions.push({day:s.day,id:d.id,title:d.title,option:id,label:o.label,cost:o.cost,time:o.time,energy:o.energy,result});return s;
 }
@@ -138,8 +138,8 @@ export function marketOffers(s){
 }
 // Resume an old active campaign without replaying today's event or charging for past actions.
 export function migrateSave(old){
- if(!old||!['0.1.0','0.2.0','0.3.0'].includes(old.version)||old.phase!=='playing'||!old.market||!Array.isArray(old.actions))return null;
- const next=copy(old);if(old.version==='0.3.0'){next.version=VERSION;next.migrated=true;return validateSave(next)?next:null}Object.assign(next,{version:VERSION,trainingLoad:0,setbackDays:0,decisions:[],consequences:[],migrated:true});
+ if(!old||!['0.1.0','0.2.0','0.3.0','0.4.0'].includes(old.version)||old.phase!=='playing'||!old.market||!Array.isArray(old.actions))return null;
+ const next=copy(old);if(['0.3.0','0.4.0'].includes(old.version)){next.version=VERSION;next.migrated=true;return validateSave(next)?next:null}Object.assign(next,{version:VERSION,trainingLoad:0,setbackDays:0,decisions:[],consequences:[],migrated:true});
  if(old.version==='0.2.0')return validateSave(next)?next:null;
  const market=dailyMarket(next.seed,next.day);
  for(const a of ACTIVITY_CATALOG){
@@ -153,9 +153,28 @@ export function migrateSave(old){
  next.eventApplied=true;next.migrated=true;
  return validateSave(next)?next:null;
 }
+// Repeating development of the same dimension on one day has diminishing returns.
+function repeatFactor(s,stat){
+ const count=s.actions.filter(x=>x.day===s.day&&ACTIVITY_CATALOG.find(a=>a.id===x.id)?.gains[stat]>0).length+
+  s.decisions.filter(d=>d.day===s.day&&d.id==='mentor'&&d.option==='meet'&&stat==='skill').length;
+ return 1/(1+.40*count);
+}
+// Preview the actual rounded gain, using exactly the same rule as the action.
+export function projectedGains(s,id){
+ const a=getActivity(s,id);if(!a)return {};
+ return Object.fromEntries(Object.entries(a.gains).map(([stat,value])=>{
+  const diminishing=clamp((102-s.stats[stat])/60,.12,1.1),boost=s.market.event.boost===stat?1+s.market.event.bonus:1;
+  const next=round(clamp(s.stats[stat]+value*diminishing*trainingEfficiency(s)*repeatFactor(s,stat)*boost,0,99));
+  return [stat,round(next-s.stats[stat])];
+ }));
+}
+export function courseExperience(s){
+ return Math.min(12,s.actions.filter(a=>['nine','twilight'].includes(a.id)).length+
+  s.decisions.filter(d=>d.id==='competition'&&d.result).length*1.5);
+}
 export function performActivity(state,id){const reason=activityAvailability(state,id);if(reason)throw new Error(reason);const s=copy(state),a=getActivity(s,id);s.money-=a.cost;s.time-=a.time;s.energy-=a.energy;
-for(const [stat,value]of Object.entries(a.gains)){const diminishing=clamp((102-s.stats[stat])/60,.12,1.1),boost=s.market.event.boost===stat?1+s.market.event.bonus:1,multiplier=trainingEfficiency(s);s.stats[stat]=round(clamp(s.stats[stat]+value*diminishing*multiplier*boost,0,99))}
-s.fatigue=clamp(s.fatigue+a.fatigue,0,100);s.energy=clamp(s.energy+(a.energyRestore||0),0,100);s.confidence=clamp(s.confidence+a.confidence,0,100);s.form=clamp(s.form+a.form,0,100);
+for(const [stat,gain] of Object.entries(projectedGains(state,id)))s.stats[stat]=round(s.stats[stat]+gain);
+s.fatigue=clamp(s.fatigue+a.fatigue,0,100);s.energy=clamp(s.energy+(a.energyRestore||0),0,100);s.confidence=clamp(s.confidence+(a.id==='rest'&&s.actions.some(x=>x.day===s.day&&x.id==='rest')?0:a.confidence),0,100);s.form=clamp(s.form+a.form,0,100);
 s.trainingLoad=round(clamp(s.trainingLoad+activityLoad(a),0,100));
 if(a.once){s.purchased.push(id);s.equipment+=a.equipment||0}s.actions.push({day:s.day,id,cost:a.cost,time:a.time});return s}
 export function performanceRating(s){const x=s.stats,development=x.stretch*.14+x.strength*.21+x.swing*.35+x.skill*.30,balancedBonus=(Math.min(...Object.values(x))-40)*.05;return round(development+balancedBonus+s.equipment+s.form*.10+s.confidence*.055-s.fatigue*.16+(s.energy-50)*.045-Math.max(0,(s.trainingLoad||0)-40)*.10-(s.setbackDays>0?2:0))}
@@ -175,10 +194,10 @@ export function golfProfile(s,hole=1){
  const inRound=(hole-1)%18,second=hole>18?1:0;
  const strain=Math.max(0,s.fatigue*.38+(100-s.energy)*.21+Math.max(0,s.trainingLoad-40)*.25+(s.setbackDays>0?8:0)
   +inRound*(.85-fitness*.006)+second*(5-fitness*.045));
- const mental=(s.confidence-50)*.16+(s.form-50)*.23;
+ const experience=courseExperience(s),mental=(s.confidence-50)*.12+(s.form-50)*.16;
  return {strain:round(strain),drive:round(clamp(x.strength+.18*(x.stretch-50)-strain*.65,0,100)),
-  accuracy:round(clamp(x.swing+.27*(x.stretch-50)+mental+s.equipment-strain,0,100)),
-  touch:round(clamp(x.skill+mental-strain*.60,0,100)),
+  accuracy:round(clamp(x.swing+.27*(x.stretch-50)+mental+s.equipment+experience*.28-strain,0,100)),
+  touch:round(clamp(x.skill+mental+experience*.22-strain*.60,0,100)),
   stability:round(clamp(x.stretch+mental-strain*.80,0,100))};
 }
 // Draw exactly seven values per hole, keyed only to the campaign, event and hole.
@@ -190,15 +209,15 @@ function simulateGolf(s,count,scope){
   let rng=hashSeed([s.seed,'golf-v4',scope,s.day,hole].join('|'));
   const u=Array.from({length:7},()=>{const r=randomNext(rng);rng=r.seed;return r.value});
   const fairway=par===3?null:u[0]<chance(.29+p.accuracy*.006+p.stability*.0015-difficulty);
-  const penalty=u[1]<chance(.115-p.accuracy*.0008-p.stability*.0004+difficulty*.25,.005,.25)?1:0;
-  const green=u[2]<chance(.17+p.accuracy*.005+p.drive*.0015+(fairway===true?.10:fairway===false?-.07:0)-difficulty-penalty*.10);
-  const reachable=par===5&&green&&fairway&&!penalty&&u[3]<chance((p.drive-35)*.009+p.accuracy*.001,.00,.65);
+  const penalty=u[1]<chance(.13-p.accuracy*.0008-p.stability*.0004+difficulty*.25,.005,.25)?1:0;
+  const green=u[2]<chance(.145+p.accuracy*.0044+p.drive*.0018+(fairway===true?.10:fairway===false?-.07:0)-difficulty-penalty*.10);
+  const reachable=par===5&&green&&fairway&&!penalty&&u[3]<chance((p.drive-35)*.010+p.accuracy*.001,.00,.65);
   const approachStrokes=par-2-(reachable?1:0);
-  const recoveryStrokes=green?0:1+(u[4]<chance(.32-p.touch*.003,.02,.35)?1:0);
+  const recoveryStrokes=green?0:1+(u[4]<chance(.34-p.touch*.0028,.02,.35)?1:0);
   // A missed green makes the first putt shorter on average; one-putt thresholds
   // never overlap the three-putt range, preserving the scoring benefit of GIR.
-  const onePutt=chance(.085+p.touch*.0045+(green?0:.18)+(reachable?-.035:0)-difficulty*.25,.04,.78);
-  const threePutt=chance(.21-p.touch*.002+difficulty*.18,.025,.30);
+  const onePutt=chance(.06+p.touch*.00365+(green?0:.18)+(reachable?-.035:0)-difficulty*.25,.04,.78);
+  const threePutt=chance(.235-p.touch*.0019+difficulty*.18,.025,.30);
   const putts=u[5]<onePutt?1:u[5]>1-threePutt?3:2;
   // Rare short-game hole-out: only on a clean one-stroke recovery and would-be one putt.
   const chipIn=!green&&recoveryStrokes===1&&putts===1&&u[6]<chance(p.touch*.0007,0,.07);
