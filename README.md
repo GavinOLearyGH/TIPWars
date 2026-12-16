@@ -1,4 +1,4 @@
-# TIPwars · Classic V0.3
+# TIPwars · Classic V0.4
 
 A standalone, mobile-first, 30-day virtual golf strategy game for The Irish Par.
 
@@ -50,3 +50,14 @@ No other Irish Par repositories or applications are used.
 - Training load builds from activity and decisions; recovery and mobility reduce it. Overnight recovery removes 6 load, plus 4 with 2+ unused hours. High load (65+) after overnight recovery creates a seeded risk of a two-day setback (6h/day instead of 8, lower gains, initial fatigue and energy penalty). Load above 40 reduces readiness; all load reduces training gains. Recovery can mitigate exposure, not immediately cancel a setback.
 - Final tournament format and score distribution remain unchanged; rating now accounts for load and setbacks. Recap records choices, competition outcomes and setbacks. V0.3 has distinct personal bests; active V0.2 saves migrate with unchanged resources and market, starting with zero load and no decision history.
 - Playtest whether invitations are tempting but not mandatory, whether workload and recovery feel meaningful, and whether the decision pacing remains suitable for a 10–15 minute campaign. All numbers are placeholders for tuning. Weekly Challenge remains future work.
+
+## V0.4 — Golf Performance Engine
+
+The 30-day market, choices, recovery and training economics are unchanged. Both competitive invitations (9 holes) and the final 36-hole championship use one staged golf model instead of relying on a single rating:
+
+- Stretch contributes to swing stability and accuracy and reduces accumulated round strain; Strength contributes to driving distance, par-5 reach and endurance.
+- Swing primarily improves fairways, approaches and penalty avoidance; Skill affects recovery shots, putting and scrambling.
+- Confidence/form improve execution. Energy, fatigue, load and setbacks affect current playing strengths; simulated strain grows through the round and carries modestly into the second round. This does not mutate campaign resources.
+- Each fictional hole has a par and difficulty. Seven independent random values per hole are derived from seed, event, day and hole, never from attributes or decisions. The same seed faces the same luck; different development alters the threshold outcomes. Score is the sum of long-game strokes, recovery shots, penalty strokes and putts; par-5 reach, chip-ins and scoring variation are modeled.
+- Results include fairways, greens in regulation, scrambling, putts, penalties and detailed hole scores; the existing rating remains a summary rather than the sole score driver.
+- V0.3 active campaigns migrate unchanged (including prior competition results, decisions and setbacks); new competitions and the final use V0.4. Old personal bests remain stored separately. All probabilities and scoring balance are provisional; this is a fictional strategy model, not a real-life handicap estimate.

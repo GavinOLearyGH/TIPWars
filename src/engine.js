@@ -1,4 +1,4 @@
-export const VERSION='0.3.0',DAYS=30;
+export const VERSION='0.4.0',DAYS=30;
 export const LOCATIONS={course:'Course',range:'Range',short:'Short Game Area',academy:'Academy',shop:'Pro Shop',home:'Home'};
 export const DIMENSIONS=['stretch','strength','swing','skill'];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -97,11 +97,8 @@ export function decisionAvailability(s,id){
  if(s.money<o.cost)return 'Not enough cash';if(s.time<o.time)return 'Not enough time';if(s.energy<o.energy)return 'Not enough energy';return null;
 }
 export function simulateCompetition(s){
- const rating=performanceRating(s);let rng=hashSeed([s.seed,'club-competition',s.day].join('|'));
- const pars=[4,5,3,4,4,3,5,4,4];let score=0;
- for(const par of pars){const r=randomNext(rng);rng=r.seed;const skill=clamp((rating-40)/65,0,.85),u=r.value,eagle=par===5?.006+skill*.026:.002+skill*.002,birdie=eagle+.11+skill*.24,parLine=birdie+.42+skill*.16,bogeyLine=parLine+.30-skill*.19,doubleLine=bogeyLine+.13-skill*.13;score+=Math.max(1,par+(u<eagle?-2:u<birdie?-1:u<parLine?0:u<bogeyLine?1:u<doubleLine?2:3))}
- const par=pars.reduce((n,p)=>n+p,0),relative=score-par,prize=relative<=0?180:relative<=3?110:relative<=6?55:0;
- return {score,par,relative,prize,rating,confidence:relative<=3?8:relative<=6?2:-5,form:relative<=3?6:relative<=6?3:-2};
+ const round=simulateGolf(s,9,'club-competition'),relative=round.relative,prize=relative<=0?180:relative<=3?110:relative<=6?55:0;
+ return {...round,prize,confidence:relative<=3?8:relative<=6?2:-5,form:relative<=3?6:relative<=6?3:-2};
 }
 export function resolveDecision(state,id){
  const reason=decisionAvailability(state,id);if(reason)throw new Error(reason);
@@ -141,8 +138,8 @@ export function marketOffers(s){
 }
 // Resume an old active campaign without replaying today's event or charging for past actions.
 export function migrateSave(old){
- if(!old||!['0.1.0','0.2.0'].includes(old.version)||old.phase!=='playing'||!old.market||!Array.isArray(old.actions))return null;
- const next=copy(old);Object.assign(next,{version:VERSION,trainingLoad:0,setbackDays:0,decisions:[],consequences:[],migrated:true});
+ if(!old||!['0.1.0','0.2.0','0.3.0'].includes(old.version)||old.phase!=='playing'||!old.market||!Array.isArray(old.actions))return null;
+ const next=copy(old);if(old.version==='0.3.0'){next.version=VERSION;next.migrated=true;return validateSave(next)?next:null}Object.assign(next,{version:VERSION,trainingLoad:0,setbackDays:0,decisions:[],consequences:[],migrated:true});
  if(old.version==='0.2.0')return validateSave(next)?next:null;
  const market=dailyMarket(next.seed,next.day);
  for(const a of ACTIVITY_CATALOG){
@@ -162,8 +159,64 @@ s.fatigue=clamp(s.fatigue+a.fatigue,0,100);s.energy=clamp(s.energy+(a.energyRest
 s.trainingLoad=round(clamp(s.trainingLoad+activityLoad(a),0,100));
 if(a.once){s.purchased.push(id);s.equipment+=a.equipment||0}s.actions.push({day:s.day,id,cost:a.cost,time:a.time});return s}
 export function performanceRating(s){const x=s.stats,development=x.stretch*.14+x.strength*.21+x.swing*.35+x.skill*.30,balancedBonus=(Math.min(...Object.values(x))-40)*.05;return round(development+balancedBonus+s.equipment+s.form*.10+s.confidence*.055-s.fatigue*.16+(s.energy-50)*.045-Math.max(0,(s.trainingLoad||0)-40)*.10-(s.setbackDays>0?2:0))}
-export function simulateTournament(s){const rating=performanceRating(s);let rng=hashSeed([s.seed,'final',s.day,JSON.stringify(s.stats),s.fatigue,s.form,s.confidence,s.equipment].join('|'));const holes=[];const pars=Array.from({length:36},(_,i)=>[4,5,3,4,4,3,5,4,4][i%9]);for(let i=0;i<36;i++){const r=randomNext(rng);rng=r.seed;const par=pars[i],skill=clamp((rating-40)/65,0,.85),u=r.value,eagle=par===5?.006+skill*.026:.002+skill*.002,birdie=eagle+.11+skill*.24,parLine=birdie+.42+skill*.16,bogeyLine=parLine+.30-skill*.19,doubleLine=bogeyLine+.13-skill*.13,score=Math.max(1,par+(u<eagle?-2:u<birdie?-1:u<parLine?0:u<bogeyLine?1:u<doubleLine?2:3));holes.push({hole:i+1,par,score,relative:score-par})}
-const total=holes.reduce((n,h)=>n+h.score,0),par=pars.reduce((n,p)=>n+p,0);return {holes,score:total,par,relative:total-par,rating,first:holes.slice(0,18).reduce((n,h)=>n+h.score,0),second:holes.slice(18).reduce((n,h)=>n+h.score,0)}}
+
+ // Fixed fictional nine-hole loops; the championship plays four loops over two rounds.
+ // Difficulty affects approach and tee accuracy; no real course data or shot inputs.
+export const GOLF_HOLES=Object.freeze([
+ {par:4,difficulty:0},{par:5,difficulty:.02},{par:3,difficulty:.04},
+ {par:4,difficulty:-.03},{par:4,difficulty:.06},{par:3,difficulty:-.02},
+ {par:5,difficulty:-.04},{par:4,difficulty:.03},{par:4,difficulty:0}
+].map(Object.freeze));
+const chance=(n,lo=.01,hi=.98)=>clamp(n,lo,hi);
+// Readiness is evaluated per hole, with simulated fatigue accumulating during a round.
+// This does not alter the campaign state or charge resources again.
+export function golfProfile(s,hole=1){
+ const x=s.stats,fitness=(x.stretch+x.strength)/2;
+ const inRound=(hole-1)%18,second=hole>18?1:0;
+ const strain=Math.max(0,s.fatigue*.38+(100-s.energy)*.21+Math.max(0,s.trainingLoad-40)*.25+(s.setbackDays>0?8:0)
+  +inRound*(.85-fitness*.006)+second*(5-fitness*.045));
+ const mental=(s.confidence-50)*.16+(s.form-50)*.23;
+ return {strain:round(strain),drive:round(clamp(x.strength+.18*(x.stretch-50)-strain*.65,0,100)),
+  accuracy:round(clamp(x.swing+.27*(x.stretch-50)+mental+s.equipment-strain,0,100)),
+  touch:round(clamp(x.skill+mental-strain*.60,0,100)),
+  stability:round(clamp(x.stretch+mental-strain*.80,0,100))};
+}
+// Draw exactly seven values per hole, keyed only to the campaign, event and hole.
+// Changing training choices never changes which random draws the golfer faces.
+function simulateGolf(s,count,scope){
+ const holes=[];
+ for(let i=0;i<count;i++){
+  const hole=i+1,{par,difficulty}=GOLF_HOLES[i%9],p=golfProfile(s,hole);
+  let rng=hashSeed([s.seed,'golf-v4',scope,s.day,hole].join('|'));
+  const u=Array.from({length:7},()=>{const r=randomNext(rng);rng=r.seed;return r.value});
+  const fairway=par===3?null:u[0]<chance(.29+p.accuracy*.006+p.stability*.0015-difficulty);
+  const penalty=u[1]<chance(.115-p.accuracy*.0008-p.stability*.0004+difficulty*.25,.005,.25)?1:0;
+  const green=u[2]<chance(.17+p.accuracy*.005+p.drive*.0015+(fairway===true?.10:fairway===false?-.07:0)-difficulty-penalty*.10);
+  const reachable=par===5&&green&&fairway&&!penalty&&u[3]<chance((p.drive-35)*.009+p.accuracy*.001,.00,.65);
+  const approachStrokes=par-2-(reachable?1:0);
+  const recoveryStrokes=green?0:1+(u[4]<chance(.32-p.touch*.003,.02,.35)?1:0);
+  // A missed green makes the first putt shorter on average; one-putt thresholds
+  // never overlap the three-putt range, preserving the scoring benefit of GIR.
+  const onePutt=chance(.085+p.touch*.0045+(green?0:.18)+(reachable?-.035:0)-difficulty*.25,.04,.78);
+  const threePutt=chance(.21-p.touch*.002+difficulty*.18,.025,.30);
+  const putts=u[5]<onePutt?1:u[5]>1-threePutt?3:2;
+  // Rare short-game hole-out: only on a clean one-stroke recovery and would-be one putt.
+  const chipIn=!green&&recoveryStrokes===1&&putts===1&&u[6]<chance(p.touch*.0007,0,.07);
+  const actualPutts=chipIn?0:putts;
+  const score=approachStrokes+penalty+recoveryStrokes+actualPutts;
+  // A penalty stroke can mean GIR is lost even if the approach reached the green.
+  const greens=green&&approachStrokes+penalty<=par-2;
+  holes.push({hole,par,score,relative:score-par,fairway,green:greens,approachStrokes,recoveryStrokes,putts:actualPutts,penalties:penalty,
+   scramble:!greens&&score<=par,reachable,strain:p.strain});
+ }
+ const score=holes.reduce((n,h)=>n+h.score,0),par=holes.reduce((n,h)=>n+h.par,0);
+ const summary=holes.reduce((a,h)=>{a.fairways+=Number(h.fairway===true);a.fairwayChances+=Number(h.fairway!==null);a.greens+=Number(h.green);a.scrambles+=Number(h.scramble);a.scrambleChances+=Number(!h.green);a.putts+=h.putts;a.penalties+=h.penalties;a.birdies+=Number(h.relative===-1);a.eagles+=Number(h.relative<=-2);a.bogeys+=Number(h.relative===1);a.doublePlus+=Number(h.relative>=2);return a},{fairways:0,fairwayChances:0,greens:0,scrambles:0,scrambleChances:0,putts:0,penalties:0,birdies:0,eagles:0,bogeys:0,doublePlus:0});
+ return {holes,score,par,relative:score-par,rating:performanceRating(s),summary};
+}
+export function simulateTournament(s){
+ const t=simulateGolf(s,36,'championship');
+ return {...t,first:t.holes.slice(0,18).reduce((n,h)=>n+h.score,0),second:t.holes.slice(18).reduce((n,h)=>n+h.score,0)};
+}
 export function endDay(state){if(state.phase!=='playing')throw new Error('Campaign complete');let s=copy(state),actions=s.actions.filter(a=>a.day===s.day);const decision=currentDecision(s);if(decision&&!decision.result){s.decisions.push({day:s.day,id:decision.id,title:decision.title,option:'expired',label:'Expired',cost:0,time:0,energy:0,result:null})}const chosen=s.decisions.find(d=>d.day===s.day);if(!actions.length&&(!chosen||['decline','expired'].includes(chosen.option)))s.confidence=clamp(s.confidence-2,0,100);s.history.push({day:s.day,actions:actions.map(a=>a.id),market:{rates:{...s.market.rates},stock:{...s.market.stock},specials:[...s.market.specials]},money:s.money,stats:{...s.stats},fatigue:s.fatigue,trainingLoad:s.trainingLoad,decision:chosen?.option||null,rating:performanceRating(s)});
 if(s.day===DAYS){s.tournament=simulateTournament(s);s.phase='complete';s.time=0;return s}
 const wasLimited=s.setbackDays>0;

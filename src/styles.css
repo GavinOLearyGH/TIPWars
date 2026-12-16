@@ -134,3 +134,19 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .decision-result strong{font-size:13px;color:#efcb82}.decision-history p{font-size:13px;line-height:1.4;padding:6px 0;border-bottom:1px solid #47634d}
 
 .decision-prompt{color:#b4c9b5;font-size:11px;float:right;font-weight:650;margin-left:6px}.decision[open] .decision-prompt{display:none}
+
+/* V0.4: compact optional live readout; championship results only. */
+.performance-detail{margin-top:8px;border-top:1px solid #47634d;padding-top:7px;font-size:12px;color:#b4c9b5}
+.performance-detail summary{cursor:pointer;min-height:28px;line-height:28px;font-weight:650;color:#d8e3d8}
+.performance-detail p{font-size:12px;line-height:1.4;margin:8px 0 0}
+.performance-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.performance-mini .meter{min-width:0;grid-template-columns:1fr auto;gap:4px}
+.performance-mini .meter .track{grid-column:1/-1;grid-row:2}
+.performance-mini .meter b{grid-column:2;grid-row:1}
+.performance-recap{margin:16px 0}
+.performance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.performance-grid>div{padding:10px;background:#203a2a;border:1px solid #405c46;border-radius:8px}
+.performance-grid small{display:block;color:#adc2b0;font-size:11px}
+.performance-grid strong{display:block;color:#e8eee7;font-size:23px;margin-top:4px}
+.performance-recap p{font-size:12px;color:#b4c9b5;margin:8px 0}
+.scoregrid strong small{display:inline;font-weight:500;font-size:11px}.scoregrid>div>small{line-height:1.3}

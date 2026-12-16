@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,performActivity,endDay,dailyMarket,performanceRating,simulateTournament,activityAvailability,validateSave,DAYS,getActivity,marketOffers,migrateSave,ACTIVITY_CATALOG,currentDecision,decisionForDay,decisionAvailability,resolveDecision,simulateCompetition} from '../src/engine.js';
+import {newCampaign,performActivity,endDay,dailyMarket,performanceRating,simulateTournament,activityAvailability,validateSave,DAYS,getActivity,marketOffers,migrateSave,ACTIVITY_CATALOG,currentDecision,decisionForDay,decisionAvailability,resolveDecision,simulateCompetition,golfProfile,GOLF_HOLES} from '../src/engine.js';
 test('new campaign has valid resources and four dimensions',()=>{const s=newCampaign('test');assert.equal(s.day,1);assert.equal(s.time,8);assert.ok(validateSave(s));assert.deepEqual(Object.keys(s.stats),['stretch','strength','swing','skill'])});
 test('resource accounting, overspending and overbooking',()=>{let s=newCampaign('accounting');let a=performActivity(s,'range');assert.equal(a.money,s.money-s.market.rates.range);assert.equal(a.time,s.time-3);assert.equal(a.energy,s.energy-20);assert.equal(s.time,8);assert.throws(()=>performActivity(performActivity(a,'nine'),'range'),/Not enough time/);assert.ok(activityAvailability({...s,money:0},'lesson'))});
 test('job pays cash and consumes resources',()=>{let s=newCampaign('job'),a=performActivity(s,'job');assert.equal(a.money,s.money-s.market.rates.job);assert.equal(a.time,s.time-4);assert.equal(a.energy,s.energy-23)});
@@ -52,4 +52,35 @@ test('mixed decisions and market actions remain deterministic and solvent over 3
  function run(seed){let s=newCampaign(seed);while(s.phase==='playing'){const d=currentDecision(s);if(d){const o=d.options.find(o=>o.id!=='decline'&&!decisionAvailability(s,o.id));if(o)s=resolveDecision(s,o.id)}for(let i=0;i<3;i++){const a=ACTIVITY_CATALOG.find(a=>a.id!=='mobility'&&a.id!=='rest'&&!activityAvailability(s,a.id));if(!a)break;s=performActivity(s,a.id)}
  assert.ok(s.money>=0&&s.time>=0&&s.energy>=0&&s.energy<=100&&s.trainingLoad>=0&&s.trainingLoad<=100);s=endDay(s);assert.ok(validateSave(s))}return s}
  for(let i=0;i<15;i++){const s=run('mixed-v3-'+i);assert.equal(s.history.length,30);assert.deepEqual(s,run('mixed-v3-'+i))}
+});
+
+test('golf scoring stages, statistics and both rounds reconcile',()=>{
+ for(let i=0;i<100;i++){const s=newCampaign('stages-'+i),t=simulateTournament(s);assert.deepEqual(t,simulateTournament(s));
+ assert.equal(t.par,144);assert.equal(t.summary.fairwayChances,28);assert.equal(t.holes.length,36);
+ for(const h of t.holes){assert.equal(h.score,h.approachStrokes+h.recoveryStrokes+h.putts+h.penalties);assert.equal(h.relative,h.score-h.par);assert.ok(h.score>=1&&h.putts>=0&&h.putts<=3);assert.equal(h.fairway===null,h.par===3);}
+ for(const [key,predicate] of [['fairways',h=>h.fairway===true],['greens',h=>h.green],['scrambles',h=>h.scramble],['scrambleChances',h=>!h.green],['birdies',h=>h.relative===-1],['eagles',h=>h.relative<=-2],['bogeys',h=>h.relative===1],['doublePlus',h=>h.relative>=2]])assert.equal(t.summary[key],t.holes.filter(predicate).length);
+ assert.equal(t.summary.putts,t.holes.reduce((n,h)=>n+h.putts,0));assert.equal(t.summary.penalties,t.holes.reduce((n,h)=>n+h.penalties,0));assert.equal(t.first+t.second,t.score);
+ }
+});
+test('each dimension improves its intended playing strength and high fitness reduces late-round strain',()=>{
+ const s=newCampaign('profile'),p=golfProfile(s);for(const [dimension,key] of [['stretch','stability'],['strength','drive'],['swing','accuracy'],['skill','touch']])assert.ok(golfProfile({...s,stats:{...s.stats,[dimension]:90}})[key]>p[key]);
+ const fit={...s,stats:{...s.stats,stretch:90,strength:90}};
+ assert.ok(golfProfile(fit,36).strain<golfProfile(s,36).strain);assert.ok(golfProfile(s,18).strain>golfProfile(s,1).strain);
+ const bad={...s,energy:0,fatigue:90,trainingLoad:95,setbackDays:2};assert.ok(golfProfile(bad).accuracy<p.accuracy);assert.ok(golfProfile(bad).touch<p.touch);
+});
+test('paired-seed simulations reward all four dimensions and good condition in aggregate',()=>{
+ const scores={baseline:0,stretch:0,strength:0,swing:0,skill:0,tired:0,ready:0},stats={};
+ for(let i=0;i<250;i++){const s=newCampaign('balance-'+i);const b=simulateTournament(s);scores.baseline+=b.score;
+ for(const d of ['stretch','strength','swing','skill']){const t=simulateTournament({...s,stats:{...s.stats,[d]:85}});scores[d]+=t.score;stats[d]??={fairways:0,greens:0,putts:0,reach:0};stats[d].fairways+=t.summary.fairways;stats[d].greens+=t.summary.greens;stats[d].putts+=t.summary.putts;stats[d].reach+=t.holes.filter(h=>h.reachable).length}
+ scores.tired+=simulateTournament({...s,fatigue:85,energy:10,trainingLoad:90,setbackDays:2}).score;scores.ready+=simulateTournament({...s,fatigue:0,energy:100,trainingLoad:0}).score;}
+ for(const d of ['stretch','strength','swing','skill'])assert.ok(scores[d]<scores.baseline,d);
+ assert.ok(scores.tired>scores.baseline&&scores.ready<scores.baseline);assert.ok(stats.swing.fairways>stats.skill.fairways);assert.ok(stats.swing.greens>stats.skill.greens);assert.ok(stats.skill.putts<stats.swing.putts);assert.ok(stats.strength.reach>stats.skill.reach);
+});
+test('V0.3 active migration retains decisions, load, market and prior competition results',()=>{
+ let s=resolveDecision(newCampaign('v3'),'help');s=endDay(s);const old={...s,version:'0.3.0',trainingLoad:68,setbackDays:1,consequences:[{day:2,id:'overload',duration:2}]};const next=migrateSave(old);
+ assert.ok(validateSave(next));assert.deepEqual(next,{...old,version:'0.4.0',migrated:true});assert.deepEqual(old.decisions,next.decisions);
+});
+test('simulation does not mutate state and tournament is independent of competition runs',()=>{
+ const s=newCampaign('immutable'),snapshot=structuredClone(s),first=simulateTournament(s);
+ const c=simulateCompetition(s);assert.equal(c.holes.length,9);assert.equal(c.par,36);assert.equal(c.score,c.holes.reduce((n,h)=>n+h.score,0));assert.deepEqual(s,snapshot);assert.deepEqual(simulateTournament(s),first);
 });
