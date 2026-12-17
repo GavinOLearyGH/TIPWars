@@ -367,3 +367,13 @@ that mismatched specialists are beneficial. All strategies are heuristics,
 not optimized play; cross-policy differences include resource allocation.
 The actual implementation applies the multiplier before rounding/clamping,
 unlike the earlier approximate rescoring exercise.
+
+## V0.23.1 — Homepage navigation
+
+Classic Mode is the primary landing-page card and gold action, with the
+current campaign or personal best visible. Weekly Challenge follows as
+the secondary competitive mode; entry remains unrestricted and its lobby,
+deadline, official and practice flows are unchanged. My Campaigns and
+How to Play remain available. This is a UI-only release; Classic rules
+remain V0.23, Weekly rules remain V0.17, and existing saves retain their
+original rules.
