@@ -489,3 +489,30 @@ The taper beats the ordinary sequence by 2.97 strokes on average in V0.25
 five course averages. These are heuristic playtest policies, not optimal
 strategies. The extreme push result is primarily existing condition/strain, not
 a new direct penalty. All 113 regression tests passed.
+
+## V0.25.1 — TIP 2027 Competition design alignment
+
+Presentation-only patch against the 2027 Strategic Product Plan, Brand &
+Product Design System, Visual Brand Guide, Technical Design Reference and
+Design Compliance Checklist. The home endorsement uses the original TIP
+Crest on a white field, TIP Games positioning and the approved TIPwars
+descriptor. Classic remains the primary entry. The Competition theme's
+semantic tokens live in `src/tip-design-v1.0.0.css` and are used by the
+existing styles, with a shared control treatment, focus states and minimum
+48px button targets. Help distinguishes device-local Classic/practice from
+server-verified official play and explains simulated development/readiness.
+
+Documented incremental decisions: keep the TIPwars wordmark, existing
+scorecard and dense mobile profile/market/stat labels (including smaller
+numeric labels), rather than imposing a portfolio-wide layout. Preserve
+horizontal scorecard scrolling and allow vertical scrolling when a short
+viewport or larger text requires it. Keep legacy secondary surface/track
+colours where they distinguish data and controls. Inter is preferred when
+available, with a system-font fallback; no external font dependency added.
+
+Rules remain V0.25 for Classic and the existing pinned V0.17 for Weekly;
+no engine, random draws, save keys, weekly API, or scoring changes. Local
+regression suite: 113/113. The 1,000-campaign matched readiness study
+(`node scripts/readiness-balance.mjs 5`) produced byte-identical output
+before and after. Browser layout and assistive-technology validation are
+separate checks; the local browser binary was not available for this release.
