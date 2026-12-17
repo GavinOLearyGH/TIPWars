@@ -298,3 +298,8 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .shared-board th:nth-child(2),.shared-board td:nth-child(2){text-align:left;overflow-wrap:anywhere;width:46%}
 .shared-board th:first-child{width:14%;text-align:left}.shared-board td:first-child{text-align:left}
 #shared-entry .setup{margin:0}
+
+/* Homepage wording only; existing palette and card layout retained. */
+.home-brand .home-tagline{margin:0 0 4px;font-size:15px;line-height:1.35}
+.home-brand .home-tagline+p{margin:0 0 3px;font-size:13px;color:#bdcbbc;line-height:1.35}
+.home-brand p.home-duration,.menu-card p.weekly-challenge-line{color:#e5c681;font-weight:650}

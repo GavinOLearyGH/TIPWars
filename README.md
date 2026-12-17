@@ -171,10 +171,17 @@ Until it is deployed and reachable, Pages displays an unavailable status and per
    Check pause/resume, duplicate prevention, and practice exclusion.
 
 The service creates one official attempt per browser-generated guest identity per week,
-records each action and computes the score from the unchanged rules. Server UTC controls
-the Monday rollover and deadline. Scores are ranked lowest first with shared positions for ties.
+records each action and computes the score from the unchanged rules. Server time controls the weekly rollover and deadline. See V0.12.1 below. Scores are ranked lowest first with shared positions for ties.
 Last week's board remains readable. No emails or passwords are collected. Names are public.
 This guest prototype does **not** prevent a person from creating multiple browser identities,
 using automation or inspecting deterministic rules. Strong person-level eligibility would require
 authentication and a stronger abuse-control strategy. The JSON single-process store is for
 limited testing; move to a transactional database and add rate limits before public promotion.
+
+## V0.12.1 — Weekly Challenge Identity & Timing
+
+- Homepage explains the 30 virtual days and approximately 15-minute play time.
+- Weekly Challenge emphasizes equal starting conditions, one official campaign and one shared leaderboard.
+- Official competition runs Sunday 6 PM to Sunday 6 PM in America/New_York; the exact cutoff is exclusive and automatically adjusts to EST or EDT. New challenges open immediately at the cutoff.
+- Monday-date challenge IDs and deterministic seeds are unchanged. The display labels the Monday–Sunday competition week. Earlier local prototype scores remain unranked.
+- Deploy the V0.12.1 server files (including src/weekly.js) before testing the shared board. The client rejects older server schedules. Classic, market, scoring rules and saved campaigns are unchanged.

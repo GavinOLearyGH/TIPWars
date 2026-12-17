@@ -3,16 +3,33 @@
 import {newCampaign,performActivity,resolveDecision,endDay,validateSave,VERSION} from './rules.js?v=0.10';
 export const WEEKLY_RULES='0.10.0', WEEKLY_PROFILE='balanced', WEEKLY_PREFIX='tipwars.v11.week.', VIEW_KEY='tipwars.v11.view';
 const DAY=86400000;
-export function weeklyDefinition(now=new Date()){
- const d=new Date(now);if(!Number.isFinite(d.getTime()))throw new Error('Invalid date');
- d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
- const week=d.toISOString().slice(0,10),endsAt=new Date(d.getTime()+7*DAY).toISOString();
- return {week,seed:'tipwars-weekly-v1-'+week,profile:WEEKLY_PROFILE,version:WEEKLY_RULES,endsAt};
+export const WEEKLY_TIME_ZONE='America/New_York';
+// The challenge key remains the Monday date, preserving existing seeds and saves.
+// Each window opens the preceding Sunday at 18:00 Eastern and ends the next Sunday at 18:00.
+const easternClock=new Intl.DateTimeFormat('en-US',{timeZone:WEEKLY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function easternParts(date){
+ return Object.fromEntries(easternClock.formatToParts(date).filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));
+}
+function sundayCutoff(sunday){
+ const wall=Date.UTC(sunday.getUTCFullYear(),sunday.getUTCMonth(),sunday.getUTCDate(),18);
+ const p=easternParts(new Date(wall));
+ const offset=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-wall;
+ return new Date(wall-offset).toISOString();
 }
 export function definitionFor(week){
- const d=weeklyDefinition(week+'T00:00:00Z');
- if(d.week!==week)throw new Error('Invalid challenge week');
- return d;
+ if(typeof week!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(week))throw new Error('Invalid challenge week');
+ const monday=new Date(week+'T00:00:00Z');
+ if(!Number.isFinite(monday.getTime())||monday.toISOString().slice(0,10)!==week||monday.getUTCDay()!==1)throw new Error('Invalid challenge week');
+ const startsAt=sundayCutoff(new Date(monday.getTime()-DAY));
+ const endsAt=sundayCutoff(new Date(monday.getTime()+6*DAY));
+ return {week,seed:'tipwars-weekly-v1-'+week,profile:WEEKLY_PROFILE,version:WEEKLY_RULES,startsAt,endsAt};
+}
+export function weeklyDefinition(now=new Date()){
+ const d=new Date(now);if(!Number.isFinite(d.getTime()))throw new Error('Invalid date');
+ const p=easternParts(d),localDate=new Date(Date.UTC(p.year,p.month-1,p.day));
+ const sunday=new Date(localDate.getTime()-localDate.getUTCDay()*DAY);
+ const opening=Number(d)>=Date.parse(sundayCutoff(sunday))?sunday:new Date(sunday.getTime()-7*DAY);
+ return definitionFor(new Date(opening.getTime()+DAY).toISOString().slice(0,10));
 }
 export function createWeeklyRun(week,kind,id,now=new Date()){
  const d=definitionFor(week);
@@ -32,7 +49,7 @@ export function applyWeeklyCommand(run,command,now=new Date()){
 export function officialEligible(run){
  if(run?.kind!=='official'||run.game?.phase!=='complete'||!run.completedAt)return false;
  const d=definitionFor(run.week),start=Date.parse(run.startedAt),finish=Date.parse(run.completedAt);
- return start>=Date.parse(d.week+'T00:00:00Z')&&finish>=start&&finish<Date.parse(d.endsAt);
+ return start>=Date.parse(d.startsAt)&&finish>=start&&finish<Date.parse(d.endsAt);
 }
 export function readWeek(storage,week){
  try{const v=JSON.parse(storage.getItem(WEEKLY_PREFIX+week));

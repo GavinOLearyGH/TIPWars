@@ -35,9 +35,13 @@ test('official attempts, server replay, tied rankings, expiry and persistence',a
   const rows=(await get()).entries;assert.equal(rows.length,2);assert.equal(rows[0].rank,1);assert.equal(rows[1].rank,1);assert.equal(rows[0].score,expected.game.tournament.score);
   assert.equal(rows[0].name,'Gavin');assert.equal(rows[0].run,undefined);
   const late='c'.repeat(64),c=(await post({action:'start',name:'Late Player'},late)).attempt;
-  clock=new Date('2026-12-21T00:00Z');
-  assert.equal((await post({action:'command',attemptId:c.run.id,revision:0,requestId:'too-late-day',command:{type:'end'}},late)).status,409);
-  assert.equal((await get()).entries.length,0);assert.equal((await get('?week='+week)).entries.length,2);
+  clock=new Date('2026-12-20T22:59:59Z');
+  assert.equal((await get()).current.week,week);
+  assert.equal((await post({action:'command',attemptId:c.run.id,revision:0,requestId:'last-day-ok',command:{type:'end'}},late)).status,200);
+  clock=new Date('2026-12-20T23:00:00Z');
+  assert.equal((await post({action:'command',attemptId:c.run.id,revision:1,requestId:'too-late-day',command:{type:'end'}},late)).status,409);
+  assert.equal((await get()).entries.length,0);assert.equal((await get()).current.week,'2026-12-21');assert.equal((await get('?week='+week)).entries.length,2);
+  assert.equal((await post({action:'start',week:'2026-12-21',name:'Late Player'},late)).status,201);
   await new Promise(r=>server.close(r));server=createWeeklyApi({storeFile:join(dir,'weekly.json'),now:()=>clock});url=await listen();
   assert.equal((await get('?week='+week)).entries.length,2);assert.equal((await post({action:'resume'})).attempt.run.id,a.run.id);
  }finally{await new Promise(r=>server.close(r));rmSync(dir,{recursive:true,force:true})}

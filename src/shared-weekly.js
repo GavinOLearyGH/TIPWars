@@ -1,4 +1,5 @@
 // Independent guest identity; never shares or uploads Classic or practice saves.
+import {definitionFor} from './weekly.js?v=0.12.1';
 export const ENDPOINT='https://theirishpar.com/TIPWars/api/weekly';
 const TOKEN='tipwars.shared.identity.v1',REVEAL='tipwars.shared.reveal.v1';
 function identity(){
@@ -14,6 +15,10 @@ async function request(data,week){
  const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000),...(data?{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+identity()},body:JSON.stringify(data)}:{})});
  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Shared leaderboard is not connected.');
  const result=await response.json();if(!response.ok)throw Error(result.error||'Weekly service unavailable');
+ const current=result?.current;
+ if(!current)throw Error('Weekly server schedule unavailable');
+ const expected=definitionFor(current.week);
+ if(current.startsAt!==expected.startsAt||current.endsAt!==expected.endsAt)throw Error('Weekly server schedule needs updating');
  return result;
 }
 export const getBoard=week=>request(null,week);

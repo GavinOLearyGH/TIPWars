@@ -20,10 +20,10 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  };
  const tick=()=>new Promise(r=>setTimeout(r,0));
  await import('../src/app.js');
- assert.match(app.html,/Weekly Challenge/);assert.match(app.html,/RESUME CAMPAIGN/);
+ assert.match(app.html,/Weekly Challenge/);assert.match(app.html,/RESUME CAMPAIGN/);assert.match(app.html,/30 virtual days to prepare for a 36-hole championship/);assert.match(app.html,/Play in about 15 minutes/);assert.match(app.html,/Can you outthink the field/);assert.match(app.html,/Closes Sunday · 6 PM ET/);
  const classic=local.get('tipwars.v05.save');
  el('classic-new').onclick();el('profile').value='balanced';el('seed').value='new';approve=false;el('start').onclick();assert.equal(local.get('tipwars.v05.save'),classic);el('home-back').onclick();approve=true;
- el('weekly-entry').onclick();await tick();assert.match(el('weekly-board').innerHTML,/unavailable/);
+ el('weekly-entry').onclick();await tick();assert.match(el('weekly-board').innerHTML,/unavailable/);assert.match(app.html,/6 PM ET/);
  el('weekly-practice').onclick();assert.match(app.html,/WEEKLY · PRACTICE/);
  el('advance').onclick();el('reset').onclick();el('weekly-menu-entry').onclick();online=true;el('home-back').onclick();el('weekly-menu-entry').onclick();await tick();
  el('weekly-player-name').value='Gavin';await el('weekly-official').onclick();assert.match(app.html,/WEEKLY · OFFICIAL/);
@@ -32,5 +32,5 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get(WEEKLY_PREFIX+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0.12/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.12\.1/);
 });
