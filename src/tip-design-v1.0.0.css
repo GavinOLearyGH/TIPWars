@@ -46,11 +46,7 @@
 }
 #app { max-width: var(--tip-layout-game-wide); min-height: 100vh; min-height: 100dvh; }
 .menu-screen { max-width: var(--tip-layout-app); }
-.tip-endorsement { display: flex; align-items: center; justify-content: center; gap: var(--tip-space-2); margin: 0 0 4px; text-align: left; }
 .tip-crest { display: inline-block; flex-shrink: 0; width: 24px; height: 26px; color: var(--tip-action-primary); }
-.brand .tip-crest { width: 18px; height: 20px; margin-right: 5px; vertical-align: -.08em; }
-.tip-endorsement b, .tip-endorsement small { display:block; color: var(--tip-text); font-size: 11px; font-weight: 750; letter-spacing: .09em; line-height: 1.3; }
-.tip-endorsement small { color: var(--tip-muted); font-size: 9px; letter-spacing: .055em; }
 .menu-card, .play .status, .play .stats, .play .market, .play .event,
 .final .result-detail, .campaign-insights, .championship-intel { border-radius: var(--tip-radius-lg); }
 .menu-card { padding: var(--tip-space-4); }
@@ -60,8 +56,19 @@
 .menu-card h2 { font-size: var(--tip-type-h2); }
 .menu-card p { font-size: var(--tip-type-sm); line-height: 1.4; }
 .help-screen .help-intro, .help-screen .menu-card p, .help-screen .menu-card li { font-size: var(--tip-type-body); line-height: var(--tip-leading-body); }
-.home-screen .home-brand .home-tagline { font-size: var(--tip-type-body); }
-.home-screen .home-brand .home-format { font-size: var(--tip-type-xs); }
+/* Match the TIP7/TIP9 product-first header, retaining Competition gold. */
+.product-brand { display: flex; align-items: center; gap: var(--tip-space-2); min-width: 0; text-align: left; }
+.product-brand .tip-crest { width: 28px; height: 30px; }
+.product-brand .brand-copy { min-width: 0; }
+.product-brand .brand-name, .home-screen .home-brand .brand-name { font-size: 24px; font-weight: 850; line-height: 1.04; letter-spacing: -1px; margin: 0; }
+.product-brand .brand-name span { color: var(--tip-action-primary); font-size: inherit; letter-spacing: inherit; }
+.product-brand small { font-size: var(--tip-type-xs); letter-spacing: 0; font-weight: 400; color: var(--tip-muted); line-height: 1.25; margin-top: 4px; }
+.home-screen .home-brand, .menu-header { text-align: left; padding: 0 0 var(--tip-space-3); border-bottom: 1px solid var(--tip-border-subtle); }
+.home-intro { text-align: left; padding: var(--tip-space-1) 0; }
+.home-intro .pillar-label { color: var(--tip-muted); font-size: var(--tip-type-xs); margin: 0 0 6px; }
+.home-intro .home-tagline { font-size: clamp(19px, 5vw, 24px); line-height: 1.15; letter-spacing: -.5px; margin: 0 0 4px; }
+.home-intro .home-format { font-size: var(--tip-type-xs); color: var(--tip-muted); margin: 0; line-height: 1.3; }
+.menu-header .ghost, .top .ghost { flex-shrink: 0; }
 #app button { min-height: var(--tip-touch-target); min-width: var(--tip-touch-target); max-width: 100%; touch-action: manipulation; }
 #app :is(.primary, .ghost, .mode-button, .all-locations, .filters button, .action button, .focus-choice, .menu-record-button) { border-radius: var(--tip-radius-md); }
 #app .primary, #app .action button:not(:disabled) { background: var(--tip-action-primary); color: var(--tip-action-text); }
@@ -101,8 +108,7 @@ html:has(.play) { scroll-padding-bottom: 110px; }
 @media (max-height: 720px) and (max-width: 560px) {
   .home-screen { gap: 6px; }
   .home-screen .menu-card { padding: 10px; gap: 5px; }
-  .home-screen .home-brand h1 { font-size: 36px; margin-bottom: 4px; }
-  .tip-crest { width: 22px; height: 24px; }
+  .home-intro .home-tagline { font-size: 19px; }
 }
 @media (max-height: 500px) { #app .play .status { position: static; } }
 @media (prefers-reduced-motion: reduce) { #app *, #app *::before, #app *::after { scroll-behavior: auto !important; } }

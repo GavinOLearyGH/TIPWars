@@ -527,3 +527,10 @@ A reusable outline is used for the home endorsement and compact internal
 headers. Product wordmark, hierarchy, and all game rules remain unchanged.
 This is the approved product-specific brand direction for the next revision
 of the portfolio design system.
+
+## V0.25.3 — Shared product header
+
+Aligns the header layout with TIP7 and TIP9: left-aligned product crest and
+wordmark, subtitle, divider, then the TIP Games pillar and introduction.
+Internal headers use the same product lockup with existing navigation and
+mode/version indicators. Competition colours, game rules and saves are unchanged.
