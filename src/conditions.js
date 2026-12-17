@@ -1,5 +1,5 @@
 // Championship weather is seeded independently of training and daily markets.
-import {hashSeed,randomNext} from './engine.js?v=0.19';
+import {hashSeed,randomNext} from './engine.js?v=0.20';
 const pick=(seed,key,items)=>items[Math.floor(randomNext(hashSeed(seed+'|conditions-v19|'+key)).value*items.length)];
 const surfaces=[
  {name:'Thick rough',text:'The rough around the greens has grown thick. Missed approaches are leaving awkward recovery shots.',focus:{touch:.25},recovery:.035},
@@ -32,7 +32,7 @@ export function conditionedLayout(seed,layout){
   const exposed=h.type==='exposed'?1.35:1;
   const long=h.par===3?0:h.type==='long'?1.25:1;
   const factors={fairway:exposed,approach:1,penalty:exposed,reach:long,recovery:1,putting:1};
-  return {...h,...Object.fromEntries(Object.entries(factors).map(([k,f])=>[k,(h[k]||0)+((surface[k]||0)+(w[k]||0))*f])),
+  return {...h,surface:surface.name,weather:w.name,...Object.fromEntries(Object.entries(factors).map(([k,f])=>[k,(h[k]||0)+((surface[k]||0)+(w[k]||0))*f])),
    focus:Object.fromEntries(['drive','accuracy','touch','stability'].map(k=>[k,(h.focus[k]||0)+(surface.focus[k]||0)+(w.focus[k]||0)*(k==='drive'?long:k==='stability'?exposed:1)]))};
  }));
 }

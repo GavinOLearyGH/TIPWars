@@ -450,3 +450,24 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .course-layout>div{display:grid;grid-template-columns:1.5rem 1fr;gap:2px 6px;padding:8px;background:var(--panel,#30353a);border:1px solid #484d52;border-radius:6px;font-size:.85rem}
 .course-layout>div>b{color:#d4b675;grid-row:span 2}
 .course-layout>div>span:last-child{color:#c1c5c8;line-height:1.25}
+
+/* V0.20 optional practice focus; standard cards retain their normal order. */
+.activity.has-focus{flex-wrap:wrap}
+.activity.has-focus .activitycopy{flex:1 1 45%;min-width:0}
+.practice-focus{width:100%;padding:8px 0 0;border-top:1px solid #52575e;border-radius:0;background:transparent}
+.practice-focus summary{font-size:12px;color:#e5c681;min-height:28px;line-height:28px}
+.practice-focus p{font-size:12px;color:#bfc3c7;margin:4px 0 7px}
+.focus-choice{display:block;width:100%;padding:10px 12px;text-align:left;background:#282c30;border:1px solid #52575e;color:#f4f3ef;border-radius:8px;margin-top:6px}
+.focus-choice strong{display:flex;justify-content:space-between;gap:6px;font-size:14px}
+.focus-choice strong span{color:#a5d5b5;white-space:nowrap}
+.focus-choice small{display:block;font-size:12px;color:#bfc3c7;line-height:1.4;margin-top:4px}
+.specialty-panel{border-top:1px solid #41464c;background:transparent;padding:10px 0 0;border-radius:0;margin-top:10px}
+.specialty-panel summary{font-size:13px;color:#dadddf;line-height:28px}
+.specialty-panel summary span{float:right;color:#d9b975;font-size:12px}
+.specialty-levels{display:grid;gap:8px;margin-top:10px}
+.specialty-levels>div{display:grid;grid-template-columns:1fr auto;gap:5px;background:#30353a;padding:10px;border-radius:8px;font-size:13px}
+.specialty-levels b{color:#d9b975}
+.specialty-levels small{grid-column:1/-1;color:#bfc3c7}
+.specialty-track{height:5px;grid-column:1/-1;background:#41464c;border-radius:9px;overflow:hidden}
+.specialty-track i{height:100%;display:block;background:#d9b975}
+.specialty-note{font-size:12px;color:#bfc3c7;line-height:1.45;margin:10px 0 0}

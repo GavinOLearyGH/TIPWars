@@ -19,7 +19,7 @@ test('five external events are seeded, varied, spaced and never replace announce
 });
 test('market changes are enforced, preserve reservations and are recorded without modifying legacy days',()=>{
  for(let i=0;i<20;i++){
-  let s=rules.newCampaign('market-'+i),old=rules.newCampaign(s.seed,s.profile,rules.LAYOUT_VERSION);
+  let s=rules.newCampaign('market-'+i,'balanced',rules.WEATHER_VERSION),old=rules.newCampaign(s.seed,s.profile,rules.LAYOUT_VERSION);
   while(s.phase==='playing'){
    const e=s.market.external;
    assert.ok(rules.validateSave(s));assert.ok(!old.market.external);
@@ -47,7 +47,7 @@ test('market changes are enforced, preserve reservations and are recorded withou
 test('forecast reveals only on report days, actual weather determines each round, and replay is deterministic',()=>{
  let changed=0,different=0,scoreChanged=0;
  for(let i=0;i<500;i++){
-  const s={...rules.newCampaign('weather-'+i),day:30,stats:{stretch:70,strength:72,swing:77,skill:75},energy:100,fatigue:0,trainingLoad:0};
+  const s={...rules.newCampaign('weather-'+i,'balanced',rules.WEATHER_VERSION),day:30,stats:{stretch:70,strength:72,swing:77,skill:75},energy:100,fatigue:0,trainingLoad:0};
   const c=championshipConditions(s.seed),intel=day=>rules.championshipIntelligence(s.seed,day,s.version);
   assert.equal(intel(1).reports.length,0);assert.equal(intel(7).reports.length,0);assert.equal(intel(8).reports.length,1);assert.equal(intel(15).reports.length,1);
   assert.equal(intel(16).reports.length,2);assert.equal(intel(23).reports.length,2);assert.equal(intel(24).reports.length,3);

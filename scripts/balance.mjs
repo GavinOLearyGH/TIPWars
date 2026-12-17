@@ -3,14 +3,14 @@
 import * as engine from '../src/engine.js';
 const profiles=engine.STARTING_PROFILES.map(p=>p.id);
 export const POLICIES=['balanced','ball-striker','short-game','course-first','coach-first','work-first','overtrain','rest-only'];
-export function play(e,seed,profile,policy){
+export function play(e,seed,profile,policy,options={}){
  let s=e.newCampaign(seed,profile);
  while(s.phase==='playing'){
   const d=e.currentDecision(s);
   if(d){let option=d.id==='competition'?(policy==='course-first'||(policy!=='work-first'&&policy!=='rest-only'&&s.money>=100&&s.fatigue<25&&s.day>=18)?'enter':'decline'):d.id==='sponsor'?(s.money<180||policy==='work-first'?'help':'practice'):d.id==='recovery'?(policy==='overtrain'?'push':s.fatigue>15||s.trainingLoad>25?'recover':'decline'):d.id==='mentor'?(s.money>160&&policy!=='work-first'?'meet':'independent'):'decline';if(!e.decisionAvailability(s,option))s=e.resolveDecision(s,option)}
   for(let i=0;i<4;i++){
-   const options=e.ACTIVITY_CATALOG.map(a=>e.getActivity(s,a.id)).filter(a=>a&&!e.activityAvailability(s,a.id));
-   if(!options.length)break;
+   const available=e.ACTIVITY_CATALOG.map(a=>e.getActivity(s,a.id)).filter(a=>a&&!e.activityAvailability(s,a.id));
+   if(!available.length)break;
    const last=s.day===30,weights=policy==='ball-striker'?{stretch:0.7,strength:1.3,swing:2.7,skill:.7}:policy==='short-game'?{stretch:.7,strength:.7,swing:.8,skill:2.8}:{stretch:1.0,strength:1.15,swing:1.55,skill:1.65};
    function value(a){
     if(policy==='rest-only')return a.id==='rest'?1:-100;
@@ -25,9 +25,9 @@ export function play(e,seed,profile,policy){
     if(policy==='overtrain')v+=a.fatigue*.12;
     if(last)v-=a.fatigue*.12;
     if(policy==='work-first')v*=.75;
-    return v;
+    return v+(options.activityBonus?.(s,a)||0);
    }
-   options.sort((a,b)=>value(b)-value(a)||a.id.localeCompare(b.id));const a=options[0];if(value(a)<0)break;s=e.performActivity(s,a.id)
+   available.sort((a,b)=>value(b)-value(a)||a.id.localeCompare(b.id));const a=available[0];if(value(a)<0)break;s=e.performActivity(s,a.id)
   }
   s=e.endDay(s);
  }

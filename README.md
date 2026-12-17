@@ -250,3 +250,29 @@ replays retain their original rules; official Weekly remains on V0.17.
 
 Run `npm test` and `node scripts/conditions-balance.mjs 40` for regression and
 matched-seed policy testing.
+
+## V0.20 — Specialist preparation
+
+Classic golfers can choose an optional focus within Range Practice (distance
+control or ball-flight control), Short Game Practice (greenside recovery or
+putting pace), and Play Nine Holes (uneven lies). Each uses the same booking,
+money, time, energy and other session effects, but retains 65% of normal
+attribute gains, rounded to one decimal. Specialist experience accumulates to
+12 per focus; fatigue, load, low energy and repeated focus reduce gains.
+The specialty is not a rating bonus. It influences relevant championship
+shot probabilities, with stronger effects on matching holes or conditions.
+
+TIP still reports observations rather than recommending activities. The player
+can review specialist progress under Your Golfer and the completed campaign.
+Ordinary play retains V0.19 outcomes, including the external market and weather.
+Past saves, their same-seed replays and official Weekly keep their original
+rules.
+
+Tests: `npm test` and `node scripts/specialist-balance.mjs 60`.
+The latter compares five simple policies across 60 matched seeds and profiles
+(300 campaigns). With a common preference for eligible practice sessions,
+mean scores relative to par were +4.88 ordinary, +4.75 course-focused, +5.33
+putting-only, +3.80 diversified, +3.43 every eligible session. Course-focused
+preparation beat the broad policy on the Short Game Test by 1.72 strokes,
+but did not do so on every course. These are heuristic results, not optimal
+play or proof of final balance.

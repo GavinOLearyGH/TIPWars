@@ -222,7 +222,7 @@ function simulateGolf(s,count,scope,adjustProfile,layout=GOLF_HOLES){
   const recoveryStrokes=green?0:1+(u[4]<chance(.34-p.touch*.0028+(setup.recovery||0),.02,setup.type ? .42 : .35)?1:0);
   // A missed green makes the first putt shorter on average; one-putt thresholds
   // never overlap the three-putt range, preserving the scoring benefit of GIR.
-  const onePutt=chance(.06+p.touch*.00365+(green?0:.18)+(reachable?-.035:0)-difficulty*.25-(setup.putting||0),.04,.78);
+  const onePutt=chance(.06+p.touch*.00365+(green?0:.18+(setup.recoveryPutt||0))+(reachable?-.035:0)-difficulty*.25-(setup.putting||0),.04,.78);
   const threePutt=chance(.235-p.touch*.0019+difficulty*.18+(setup.putting||0),.025,setup.type ? .35 : .30);
   const putts=u[5]<onePutt?1:u[5]>1-threePutt?3:2;
   // Rare short-game hole-out: only on a clean one-stroke recovery and would-be one putt.

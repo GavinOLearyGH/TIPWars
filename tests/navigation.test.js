@@ -5,7 +5,7 @@ import {weeklyDefinition,createWeeklyRun,applyWeeklyCommand,WEEKLY_PREFIX,V14_WE
 test('homepage, offline/practice and shared navigation preserve Classic saves',async()=>{
  const local=new Map(),elements=new Map();
  const app={html:'',set innerHTML(v){this.html=v;elements.clear()},get innerHTML(){return this.html},querySelectorAll(){return []}};
- const el=id=>{if(id==='app')return app;if(!app.html.includes('id="'+id+'"')&&![...elements.values()].some(e=>e.innerHTML.includes('id="'+id+'"')))return null;if(!elements.has(id))elements.set(id,{innerHTML:'',querySelectorAll(){return id==='filters'?(this.buttons??=[...app.html.matchAll(/<button data-filter="([^"]+)"/g)].map(m=>({dataset:{filter:m[1]}}))):[]},style:{},scrollIntoView(){}});return elements.get(id)};
+ const el=id=>{if(id==='app')return app;if(!app.html.includes('id="'+id+'"')&&![...elements.values()].some(e=>e.innerHTML.includes('id="'+id+'"')))return null;if(!elements.has(id))elements.set(id,{innerHTML:'',querySelectorAll(){return id==='filters'?(this.buttons??=[...app.html.matchAll(/<button data-filter="([^"]+)"/g)].map(m=>({dataset:{filter:m[1]}}))):id==='activities'?(this.focusButtons??=[...this.innerHTML.matchAll(/data-action="([^"]+)" data-focus="([^"]+)"\s*>/g)].map(m=>({dataset:{action:m[1],focus:m[2]}}))):[]},style:{},scrollIntoView(){}});return elements.get(id)};
  globalThis.document={getElementById:el,querySelector:()=>null};
  globalThis.localStorage={getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k),get length(){return local.size},key:i=>[...local.keys()][i]};
  globalThis.window={scrollTo(){}};let approve=true;globalThis.confirm=()=>approve;globalThis.alert=msg=>{throw Error(msg)};
@@ -49,9 +49,12 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get((d.version==="0.14.0"?V14_WEEKLY_PREFIX:WEEKLY_PREFIX)+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.19/);
- assert.doesNotMatch(app.html,/Campaign insights/);
- for(let day=1;day<=30;day++){readOnly();if(day===8){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Next report · Day 16/)}if(day===24){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Final conditions confirmed/)}if([1,8,16,24].includes(day)){el('tip-briefing-close').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/);el('all-locations').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/)}else assert.doesNotMatch(app.html,/id="tip-briefing"/);el('advance').onclick();}
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.20/);
+ assert.doesNotMatch(app.html,/Campaign insights/);assert.match(app.html,/Specialist preparation/);
+ el("tip-briefing-close").onclick();assert.match(el("activities").innerHTML,/Choose a practice focus/);
+ const focus=el("activities").querySelectorAll("[data-action]").find(b=>b.dataset.focus==="pace");
+ assert.ok(focus?.onclick);focus.onclick();assert.equal(JSON.parse(local.get("tipwars.v05.save")).actions.at(-1).focus,"pace");assert.match(app.html,/Putting pace/);
+ for(let day=1;day<=30;day++){readOnly();if(day===8){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Next report · Day 16/)}if(day===24){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Final conditions confirmed/)}if([8,16,24].includes(day)){el('tip-briefing-close').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/);el('all-locations').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/)}else assert.doesNotMatch(app.html,/id="tip-briefing"/);el('advance').onclick();}
  assert.match(app.html,/ROUND 1 OF 2/);assert.doesNotMatch(app.html,/Campaign insights/);el('round-two').onclick();
  assert.match(app.html,/Campaign insights/);assert.match(app.html,/Replay the same seed to test your strategy/);assert.match(app.html,/REPLAY SAME SEED/);
  assert.match(app.html,/36-hole scorecard/);assert.match(app.html,/Your development/);assert.equal((app.html.match(/class="golf-scorecard"/g)||[]).length,4);assert.equal((app.html.match(/aria-label="\d+ strokes,/g)||[]).length,36);assert.doesNotMatch(app.html,/<p>stretch:/);
