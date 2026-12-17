@@ -1,5 +1,5 @@
 // Presentation-only helpers. Never mutate or advance the game, never draw RNG.
-export const UI_VERSION='0.17.1';
+export const UI_VERSION='0.17.2';
 const rounded=n=>Math.round(n*10)/10;
 const names={stretch:'Stretch',strength:'Strength',swing:'Swing',skill:'Skill',money:'Cash',time:'Time',energy:'Energy',fatigue:'Fatigue',confidence:'Confidence',form:'Form',trainingLoad:'Load'};
 export function stateChanges(before,after){
@@ -89,26 +89,26 @@ export function tipMessage(g,intel=null,news=[],_playing={},experience=null){
  const day=g.day,latest=intel?.reports.at(-1);
  if(intel&&day===1)return {kind:'championship',text:'We’re preparing for '+intel.name+'. '+intel.description};
  if(latest?.day===day)return {kind:'report',text:day===24?'The final forecast is in. Let’s see what the championship will demand.':'I’ve received an update from the championship course. It may change our preparation.'};
- if(day===30)return {kind:'readiness',text:'This is our final day. There’s no overnight recovery before the championship, so weigh any extra training against your condition.'};
- if(g.setbackDays>0)return {kind:'condition',text:'This setback is limiting our time and training gains. We may need to adjust the plan.'};
- if(g.trainingLoad>=65)return {kind:'condition',text:'Training load is high. Another demanding session may come at a cost.'};
- if(g.energy<35||g.fatigue>=25)return {kind:'condition',text:'Your current condition is affecting preparation. Today’s opportunities and our condition both have a cost.'};
- if(day>=25&&g.trainingLoad>40)return {kind:'condition',text:'The championship is getting close. Accumulated load may affect your playing strengths, even if you feel fresh.'};
+ if(day===30)return {kind:'readiness',text:'Any extra work now has to pay off immediately on the course. Is the potential gain worth arriving less fresh?'};
+ if(g.setbackDays>0)return {kind:'condition',text:'With less time to work with, some of our original plans may no longer fit.'};
+ if(g.trainingLoad>=65)return {kind:'condition',text:'The benefits of another demanding session need to outweigh the cost of arriving tired.'};
+ if(g.energy<35||g.fatigue>=25)return {kind:'condition',text:'A session that looks good on paper may offer less value when we’re not fresh.'};
+ if(day>=25&&g.trainingLoad>40)return {kind:'condition',text:'We have fewer days to absorb the strain of any remaining training.'};
  const upcoming=news.find(n=>n.day>=day&&n.day<=day+2&&!(n.day===day&&(n.kind==='competition'?g.decisions?.some(d=>d.day===day&&(d.id==='competition'||d.result)):g.actions?.some(a=>a.day===day&&a.id===n.id))));
  if(upcoming){
-  const when=upcoming.day===day?'today':upcoming.day===day+1?'tomorrow':'on Day '+upcoming.day;
-  const tradeoff=upcoming.cost>g.money?' We’re short on cash for it.': ' Consider what else that time could buy us.';
-  return {kind:'opportunity',text:upcoming.name+' is on the schedule '+when+'.'+tradeoff};
+  const event=g.market?.event;
+  const text=upcoming.cost>g.money?'We’re short on cash for this opportunity. Earning more would leave less time for preparation.':
+   upcoming.cost<0?(event?.id==='expense'?'Today’s bill makes extra income worth considering, but it comes at the cost of preparation time.':'Extra income gives us more room to invest later, but it comes at the cost of preparation time.'):
+   'A limited opportunity is worth weighing against what else we could do with the same time and cash.';
+  return {kind:'opportunity',text};
  }
- if(g.trainingLoad>40)return {kind:'condition',text:'Training load is building. A full energy bar doesn’t necessarily mean we’re fully recovered.'};
- if(day>=26)return {kind:'readiness',text:'Only '+(30-day)+' days until the championship. The condition we bring to the first tee matters alongside our rating.'};
- const boost=g.market?.event?.boost;
- if(boost&&DEVELOPMENT_LINKS[boost]&&g.market.event.bonus>0)return {kind:'market',text:'Today’s conditions affect '+DEVELOPMENT_LINKS[boost].label.toLowerCase()+' development. We still have the same time and cash to work with.'};
+ if(g.trainingLoad>40)return {kind:'condition',text:'A day with less training could leave us more room for a demanding session later.'};
+ if(day>=26)return {kind:'readiness',text:'There’s less time now for a new investment to pay off.'};
  if(day>=12&&Number.isFinite(experience)&&experience<day/5)return {kind:'course',text:'We’ve had limited time on the course so far. How much competitive preparation fits into our plan?'};
  const stats=Object.entries(g.stats||{}).sort((a,b)=>a[1]-b[1]);
  if(stats.length&&stats.at(-1)[1]-stats[0][1]>=12)return {kind:'development',text:'Your '+DEVELOPMENT_LINKS[stats.at(-1)[0]].label.toLowerCase()+' has progressed ahead of your '+DEVELOPMENT_LINKS[stats[0][0]].label.toLowerCase()+'. Is that balance intentional?'};
  if(g.money<50)return {kind:'resources',text:'Cash is getting tight. Keep the remaining opportunities and your time budget in mind.'};
- return {kind:'planning',text:day%3===0?'A good price isn’t always the right investment. What matters most for our championship?':day%3===1?'Keep the championship in mind as we balance development, course time and recovery.':'We have options today. Think about what we gain and what we give up.'};
+ return {kind:'quiet',text:''};
 }
 
 export function tipReview(t){

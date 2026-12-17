@@ -81,10 +81,10 @@ test('TIP uses only revealed intelligence and does not mutate the campaign',()=>
  assert.equal(JSON.stringify(g),before);
  assert.equal(tipMessage({...g,day:8},championshipIntelligence(g.seed,8)).kind,'report');
  const day30=tipMessage({...g,day:30},championshipIntelligence(g.seed,30));
- assert.match(day30.text,/no overnight recovery/);
+ assert.match(day30.text,/pay off immediately/);
  const opportunity={day:4,name:'Guest Coach',cost:g.money+10};
  const n=tipMessage({...g,fatigue:0,trainingLoad:0},intel,[opportunity]);
- assert.match(n.text,/tomorrow/);assert.match(n.text,/short on cash/);
+ assert.doesNotMatch(n.text,/tomorrow|Guest Coach/);assert.match(n.text,/short on cash/);
  const hidden=tipMessage({...g,fatigue:0,trainingLoad:0},intel,[{day:20,name:'Hidden future offer'}]);
  assert.doesNotMatch(hidden.text,/Hidden future offer/);
  for(let day=1;day<=30;day++){
@@ -118,4 +118,15 @@ test('TIP does not diagnose a targeted high-demand development activity',()=>{
  const g={...newCampaign('agency'),day:5,energy:100,fatigue:0,trainingLoad:0,market:{event:{}}};
  const intel={reports:[],demands:[{key:'accuracy',label:'Accuracy',level:'High'}]};
  assert.deepEqual(tipMessage(g,intel,[],{accuracy:10}),tipMessage(g,intel,[],{accuracy:90}));
+});
+
+test('TIP does not echo the schedule, cash event amount, or generic quiet-day filler',()=>{
+ const g={...newCampaign('tip-cleanup'),day:2,energy:80,fatigue:0,trainingLoad:0,setbackDays:0,money:313,market:{event:{id:'expense',money:-50}}};
+ const upcoming={day:4,name:'Pro Shop Demo Shift',kind:'referral',cost:-125,time:4,energy:20};
+ const note=tipMessage(g,null,[upcoming],null,1);
+ assert.equal(note.kind,'opportunity');
+ assert.match(note.text,/bill.*income.*preparation time/);
+ assert.doesNotMatch(note.text,/Demo Shift|Day 4|125|50/);
+ assert.deepEqual(tipMessage(g,null,[],null,1),{kind:'quiet',text:''});
+ assert.deepEqual(tipMessage({...g,market:{event:{id:'wind',boost:'swing',bonus:.35}}},null,[],null,1),{kind:'quiet',text:''});
 });

@@ -406,3 +406,10 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 
 /* V0.17.1: keep income opportunities separate from paid development. */
 .market-group-heading{margin:10px 0 2px;padding-top:12px;border-top:1px solid #484d53;font-size:17px;color:#f4f3ef}
+
+/* V0.17.2: scheduled opportunities live with TIP, not the daily event. */
+.tip-opportunities{margin-top:10px;border-top:1px solid #484d53;padding-top:8px}
+.tip-opportunity+.tip-opportunity{border-top:1px solid #484d53;margin-top:9px;padding-top:9px}
+.tip-opportunity .tip-opportunity-label{color:#e5c681;font-size:12px;font-weight:700;margin:0 0 4px}
+.tip-opportunity .tip-opportunity-name{color:#f4f3ef;font-weight:650;margin:0 0 3px}
+.tip-opportunity .tip-opportunity-terms{margin:0;color:#bfc3c7}

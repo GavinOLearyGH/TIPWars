@@ -1,4 +1,4 @@
-import {UI_VERSION,stateChanges,campaignProgress,scoreBreakdown,revealStage,DEVELOPMENT_LINKS,activityBoost,championshipReadiness,championshipAnalysis,campaignInsights,tipMessage,tipReview,reportObservation,pendingReportDay,courseObservation} from './experience.js?v=0.17.1';
+import {UI_VERSION,stateChanges,campaignProgress,scoreBreakdown,revealStage,DEVELOPMENT_LINKS,activityBoost,championshipReadiness,championshipAnalysis,campaignInsights,tipMessage,tipReview,reportObservation,pendingReportDay,courseObservation} from './experience.js?v=0.17.2';
 import {groupMarket} from './market-view.js?v=0.17.1';
 import {updateHistory,previousCampaign} from './history.js?v=0.8';
 import {newCampaign,performActivity,endDay,performanceRating,getActivity,activityAvailability,ACTIVITY_CATALOG,STARTING_PROFILES,LOCATIONS,validateSave,marketOffers,migrateSave,DAYS,currentDecision,decisionAvailability,resolveDecision,golfProfile,projectedGains,courseExperience,rulesLabel,VERSION,opportunityNews,opportunitySummary,campaignContext,sponsorPreview,strategySummary,championshipIntelligence,hasChampionship} from './rules.js?v=0.17';
@@ -162,12 +162,13 @@ function championshipMarkup(g,final=false){
   if(!intel)return '';
   return `<section class="championship-intel intel-final"><details class="intel-disclosure"><summary>Championship intelligence</summary><div class="intel-content"><h2>${safe(intel.name)}</h2><p>Day 1 · ${safe(courseObservation(intel))}</p>${intel.reports.map(r=>`<p class="intel-report"><b>Day ${r.day} · ${safe(r.label)}</b><br>${safe(reportObservation(r.text))}</p>`).join('')}</div></details></section>`;
  }
- const tip=tipMessage(g,null,opportunityNews(g),null,courseExperience(g));
+ const news=opportunityNews(g),tip=tipMessage(g,null,news,null,courseExperience(g));
+ const notices=newsMarkup(g,news);
  const pending=intel&&pendingReportDay(g.day,seenReports(g));
  const latest=intel?.reports.at(-1);
  const observation=pending===1?courseObservation(intel):latest?reportObservation(latest.text):'';
  const report=pending?`<dialog id="tip-briefing" class="tip-briefing" aria-labelledby="tip-briefing-title"><div class="intel-heading"><span>TIP Says</span><small>Day ${g.day}</small></div><h2 id="tip-briefing-title">Championship intelligence</h2><p class="briefing-course">${safe(intel.name)}</p><p class="briefing-observation">“${safe(observation)}”</p><p class="intel-next">${intel.next?'Next report · Day '+intel.next:'Final conditions confirmed'}</p><button class="primary" id="tip-briefing-close" autofocus>BACK TO CAMPAIGN →</button></dialog>`:'';
- return `<section class="championship-intel tip-adviser"><div class="intel-heading"><span>TIP Says</span><small>Day ${g.day}</small></div><p class="tip-message">“${safe(tip.text)}”</p></section>${report}`;
+ return (tip.text||notices?`<section class="championship-intel tip-adviser"><div class="intel-heading"><span>TIP Says</span></div>${tip.text?`<p class="tip-message">“${safe(tip.text)}”</p>`:''}${notices}</section>`:'')+report;
 }
 function bindBriefing(g){
  const dialog=$('tip-briefing');if(!dialog)return;
@@ -176,9 +177,9 @@ function bindBriefing(g){
  dialog.oncancel=event=>{event.preventDefault();dismiss()};
  dialog.showModal?.();
 }
-function newsMarkup(g){
- const news=opportunityNews(g);if(!news.length)return '';
- return '<div class="decision-result" aria-label="Upcoming opportunities">'+news.map(n=>{
+function newsMarkup(g,news){
+ if(!news.length)return '';
+ return '<div class="tip-opportunities" aria-label="Scheduled opportunities">'+news.map(n=>{
   const today=n.day===g.day,used=today&&(n.kind==='competition'?g.decisions.some(d=>d.day===g.day&&d.option==='enter'):g.actions.some(a=>a.day===g.day&&a.id===n.id));
   const label=used?'Used today':today?'Today':n.day===g.day+1?'Tomorrow':'Day '+n.day;
   const quote=n.cost<0?'Earn '+money(-n.cost):money(n.cost);
@@ -186,7 +187,7 @@ function newsMarkup(g){
   const reason=today&&!used?(n.kind==='competition'?decisionAvailability(g,'enter'):activityAvailability(g,n.id)):null;
   const need=reason?' · '+reason:!today&&n.cost>g.money?' · '+money(n.cost-g.money)+' more needed':today&&!used&&campaignContext(g)?' · leaves '+(g.time-n.time)+'h, '+money(g.money-n.cost):'';
   const conflicts=campaignContext(g)?.days.includes(n.day)&&!today?' · 6h available that day (before setbacks)':'';
-  return '<p><strong>'+safe(source)+' · '+safe(label)+'</strong></p><p>'+safe(n.name)+' · '+safe(quote)+' · '+n.time+'h · '+n.energy+' energy'+safe(need+conflicts)+(['invite','referral'].includes(n.kind)?' · 1 spot':'')+'</p>';
+  return '<div class="tip-opportunity"><p class="tip-opportunity-label">'+safe(source)+' · '+safe(label)+'</p><p class="tip-opportunity-name">'+safe(n.name)+'</p><p class="tip-opportunity-terms">'+safe(quote)+' · '+n.time+'h · '+n.energy+' energy'+safe(need+conflicts)+(['invite','referral'].includes(n.kind)?' · 1 spot':'')+'</p></div>';
  }).join('')+'</div>';
 }
 function planningRecap(g){
@@ -281,9 +282,9 @@ function ratingMarkup(g){const rating=performanceRating(g),delta=Math.round((rat
 function render(){if(!game)return mode==='weekly'?weeklyLobby():home();if(game.phase==='complete')return revealStage(game)==='round1'?roundOne():results();const g=game,actions=g.actions.filter(x=>x.day===g.day),offers=marketOffers(g);
 $('app').innerHTML=`${nav()}<main class="play"><section class="status" aria-label="Campaign resources"><div class="day"><h1>Day ${g.day} <span>/ ${DAYS}</span></h1><span class="remaining">${DAYS-g.day} days remaining</span></div><div class="progress"><div style="width:${(g.day/DAYS)*100}%"></div></div><div class="resources"><div><small>CASH</small><strong>${money(g.money)}</strong></div><div><small>TIME LEFT</small><strong>${g.time}<em>h</em></strong></div><div><small>ENERGY</small><strong>${Math.round(g.energy)}<em>/100</em></strong></div></div></section>
 <section class="stats"><div class="sectionhead"><h2>Your Golfer</h2>${ratingMarkup(g)}</div><div class="statgrid">${golferTiles(g)}</div><p class="tile-hint">Gain since start</p><div class="conditions">${bar('Fatigue',g.fatigue)}${bar('Confidence',g.confidence)}${bar('Form',g.form)}</div>${loadStatus(g)}<div class="experience-line">Course experience <b>${courseExperience(g)}/12</b></div>${g.day>=24?readinessMarkup(g):conditionHint(g)}${circumstanceMarkup(g)}</section>
-${championshipMarkup(g)}<section class="event ${g.market.event.kind}"><h2>${safe(g.market.event.title)}</h2><p>${safe(g.market.event.description)}</p>${newsMarkup(g)}${renderDecision(g)}</section>
+${championshipMarkup(g)}<section class="event ${g.market.event.kind}"><h2>${safe(g.market.event.title)}</h2><p>${g.market.event.money?(g.market.event.money<0?'−':'+')+money(Math.abs(g.market.event.money)):safe(g.market.event.description)}</p>${renderDecision(g)}</section>
 <section class="market" id="market-section"><div class="sectionhead"><h2>Development Market</h2><div class="market-switch"><button id="all-locations" class="all-locations ${selection==='all'?'active':''}" aria-pressed="${selection==='all'}">All</button><button id="offers" class="all-locations ${selection==='offers'?'active':''}" aria-pressed="${selection==='offers'}">Offers (${offers.length})</button></div></div><div class="filters" id="filters">${Object.entries(LOCATIONS).map(([id,label])=>`<button data-filter="${id}" aria-pressed="${selection===id}" class="${selection===id?'active':''}">${label}</button>`).join('')}</div><div class="market-note">${marketNote()}</div><div id="activities" class="activities"></div></section>
-<section class="bottom" aria-label="Day controls"><div class="day-summary"><strong>${g.time}h left · ${actions.length} ${actions.length===1?'activity':'activities'}</strong><p class="actionlog" aria-live="polite">${footerFeedback(g,actions)}</p></div><button class="primary" id="advance">${g.day===DAYS?'PLAY ROUND 1':'END DAY →'}</button></section><p class="fine">Seed: ${safe(g.seed)} · ${sharedSession?'Official actions save to the server.':'Changes save automatically to this browser.'}${mode==='classic'?'':' · Week of '+safe(weeklyRun.week)+' · '+(sharedSession?'Server-saved official attempt':weeklyDefinition().week===weeklyRun.week?'Device-local · unranked':'Expired week · unranked')}</p></main>`;
+<section class="bottom" aria-label="Day controls"><div class="day-summary"><strong>${actions.length} ${actions.length===1?'activity':'activities'} today</strong><p class="actionlog" aria-live="polite">${footerFeedback(g,actions)}</p></div><button class="primary" id="advance">${g.day===DAYS?'PLAY ROUND 1':'END DAY →'}</button></section><p class="fine">Seed: ${safe(g.seed)} · ${sharedSession?'Official actions save to the server.':'Changes save automatically to this browser.'}${mode==='classic'?'':' · Week of '+safe(weeklyRun.week)+' · '+(sharedSession?'Server-saved official attempt':weeklyDefinition().week===weeklyRun.week?'Device-local · unranked':'Expired week · unranked')}</p></main>`;
 $('reset').onclick=confirmRestart;for(const b of $('app').querySelectorAll('[data-decision]'))b.onclick=()=>{try{if(sharedSession){sharedAction({type:'decision',id:b.dataset.decision},currentDecision(game).options.find(o=>o.id===b.dataset.decision).label);return}weeklyAction({type:'decision',id:b.dataset.decision},mode==='classic'?resolveDecision(game,b.dataset.decision):null,currentDecision(game).options.find(o=>o.id===b.dataset.decision).label)}catch(e){alert(e.message);if(mode==='weekly')openWeekly()}};$('all-locations').onclick=()=>{selection='all';render()};$('offers').onclick=()=>{selection='offers';render()};for(const btn of $('filters').querySelectorAll('button'))btn.onclick=()=>{selection=btn.dataset.filter;render()};$('advance').onclick=()=>{try{if(sharedSession){sharedAction({type:'end'});return}if(mode==='weekly')weeklyAction({type:'end'});else game=endDay(game);decisionCollapsed=false;if(game.phase==='complete')game.uiReveal='round1';store();render();window.scrollTo(0,0)}catch(e){alert(e.message);if(mode==='weekly')openWeekly()}};renderActivities();bindDetails();bindBriefing(g)}
 function renderActivities(){
  const g=game,offers=marketOffers(g),news=opportunityNews(g);

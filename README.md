@@ -211,3 +211,6 @@ TIP delivers one-time modal championship briefings on days 1, 8, 16 and 24. Dism
 
 ### V0.17.1 — Development Market
 Paid development activities display by current daily price, low to high, in All, location filters and Offers. Special and value tags remain visible without priority sorting. Income activities are grouped under Earn Cash, highest pay first. UI only; Rules V0.17, existing saves and Weekly Challenge mechanics are unchanged.
+
+### V0.17.2 — TIP & daily information
+Upcoming notices live once in TIP Says, with full terms and a trade-off observation rather than repeated names or dates. Quiet advice is hidden. Daily events remain separate; cash events show their signed amount. The sticky resource panel stays for market decisions, and the bottom bar no longer repeats hours left. Championship briefings and Rules V0.17 remain unchanged.
