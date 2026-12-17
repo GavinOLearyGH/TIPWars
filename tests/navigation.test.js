@@ -49,12 +49,12 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get((d.version==="0.14.0"?V14_WEEKLY_PREFIX:WEEKLY_PREFIX)+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.17\.2/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.17\.3/);
  assert.doesNotMatch(app.html,/Campaign insights/);
  for(let day=1;day<=30;day++){readOnly();if(day===8){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Next report · Day 16/)}if(day===24){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Final conditions confirmed/)}if([1,8,16,24].includes(day)){el('tip-briefing-close').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/);el('all-locations').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/)}else assert.doesNotMatch(app.html,/id="tip-briefing"/);el('advance').onclick();}
  assert.match(app.html,/ROUND 1 OF 2/);assert.doesNotMatch(app.html,/Campaign insights/);el('round-two').onclick();
  assert.match(app.html,/Campaign insights/);assert.match(app.html,/Replay the same seed to test your strategy/);assert.match(app.html,/REPLAY SAME SEED/);
- assert.match(app.html,/36-hole scorecard/);assert.match(app.html,/Your development/);
+ assert.match(app.html,/36-hole scorecard/);assert.match(app.html,/Your development/);assert.equal((app.html.match(/class="golf-scorecard"/g)||[]).length,4);assert.equal((app.html.match(/aria-label="\d+ strokes,/g)||[]).length,36);assert.doesNotMatch(app.html,/<p>stretch:/);
  el('same-seed').onclick();assert.match(app.html,/Day 1/);
  el('reset').onclick();el('classic-new').onclick();el('profile-veteran').checked=true;el('profile-veteran').onchange();el('seed').value='profile-selection';el('start').onclick();const chosen=JSON.parse(local.get('tipwars.v05.save'));assert.equal(chosen.profile,'veteran');assert.equal(chosen.seed,'profile-selection');assert.deepEqual(chosen.stats,{stretch:35,strength:38,swing:41,skill:59});
 

@@ -413,3 +413,36 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .tip-opportunity .tip-opportunity-label{color:#e5c681;font-size:12px;font-weight:700;margin:0 0 4px}
 .tip-opportunity .tip-opportunity-name{color:#f4f3ef;font-weight:650;margin:0 0 3px}
 .tip-opportunity .tip-opportunity-terms{margin:0;color:#bfc3c7}
+
+/* V0.17.3: compact, traditional scorecard, four nine-hole tables. */
+.championship-scorecard{margin-top:14px;min-width:0}
+.card-legend{display:flex;flex-wrap:wrap;gap:7px 12px;font-size:11px;color:#bfc3c7;margin:0 0 14px}
+.card-legend>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.card-round{padding:0;margin:0 0 19px;background:none;border:0}
+.card-round-heading{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:8px}
+.card-round-heading h3{font-size:16px;margin:0}
+.card-round-heading strong{font-size:22px;color:#d9b975;font-variant-numeric:tabular-nums}
+.card-round-heading small{font-size:13px}
+.card-nine{overflow-x:auto;border:1px solid #484d53;border-radius:7px;margin-bottom:8px}
+.golf-scorecard{width:100%;min-width:270px;table-layout:fixed;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;text-align:center}
+.golf-scorecard th,.golf-scorecard td{padding:5px 0;border-bottom:1px solid #484d53;border-right:1px solid #3c4146;vertical-align:middle;line-height:1.25}
+.golf-scorecard th:first-child{width:35px;text-align:left;padding-left:4px;font-size:10px}
+.golf-scorecard th:last-child,.golf-scorecard td:last-child{width:34px;border-right:0;background:#33383e;font-weight:750}
+.golf-scorecard thead{background:#33383e;color:#e5c681}
+.golf-scorecard tbody th{color:#bfc3c7;font-weight:600}
+.golf-scorecard tbody tr:last-child>*{border-bottom:0}
+.golf-scorecard .card-score-row{background:#202427;color:#f4f3ef;font-weight:800}
+.golf-scorecard .card-score-row td{padding:5px 0;font-size:13px}
+.score-mark{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;line-height:1;vertical-align:middle;border:1px solid transparent;font-style:normal;border-radius:0}
+.score-mark.birdie,.score-mark.eagle{border-color:#a4d2ae;color:#a4d2ae;border-radius:50%}
+.score-mark.eagle{border:3px double #a4d2ae}
+.score-mark.bogey,.score-mark.double{border-color:#f0b49e;color:#f0b49e}
+.score-mark.double{border:3px double #f0b49e}
+.card-legend .score-mark{width:14px;height:14px}
+.card-legend .score-mark.par::after{content:'–';color:#bfc3c7}
+.card-check{color:#a4d2ae;font-weight:700}
+.card-dash{color:#929ba2}
+.card-three-putt{color:#f0b49e;font-weight:750}
+.card-round-summary,.card-footnote{margin:7px 0 0;font-size:11px;line-height:1.45;color:#bfc3c7}
+.decision-history b{color:#e5c681}
+@media(min-width:560px){.golf-scorecard{font-size:13px}.golf-scorecard th:first-child{width:52px;font-size:12px;padding-left:8px}.golf-scorecard th:last-child,.golf-scorecard td:last-child{width:48px}.golf-scorecard td,.golf-scorecard th{padding:7px 0}.score-mark{width:24px;height:24px}.card-round-summary,.card-footnote,.card-legend{font-size:12px}}

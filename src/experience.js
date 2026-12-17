@@ -1,5 +1,5 @@
 // Presentation-only helpers. Never mutate or advance the game, never draw RNG.
-export const UI_VERSION='0.17.2';
+export const UI_VERSION='0.17.3';
 const rounded=n=>Math.round(n*10)/10;
 const names={stretch:'Stretch',strength:'Strength',swing:'Swing',skill:'Skill',money:'Cash',time:'Time',energy:'Energy',fatigue:'Fatigue',confidence:'Confidence',form:'Form',trainingLoad:'Load'};
 export function stateChanges(before,after){
@@ -52,7 +52,7 @@ export function championshipAnalysis(holes){
    openingStrain:hs[0]?.strain,closingStrain:hs.at(-1)?.strain};
  };
  const first=round(holes.slice(0,18)),second=round(holes.slice(18));
- const components=[['Long game','approach'],['Recovery','recovery'],['Putting','putts'],['Penalties','penalties']].map(([label,key])=>({label,first:first[key],second:second[key],delta:second[key]-first[key]}));
+ const components=[['Long game','approach'],['Recovery shots','recovery'],['Putting','putts'],['Penalties','penalties']].map(([label,key])=>({label,first:first[key],second:second[key],delta:second[key]-first[key]}));
  return {first,second,components,delta:second.score-first.score};
 }
 
@@ -118,7 +118,7 @@ export function tipReview(t){
  const context='We opened with '+a.first.score+' ('+parText(a.first)+') and finished with '+a.second.score+' ('+parText(a.second)+').';
  if(delta>=4||delta<=-4){
   const changed=a.components.filter(c=>delta>0?c.delta>0:c.delta<0).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta))[0];
-  const detail=changed?' '+changed.label+' used '+Math.abs(changed.delta)+' '+(changed.delta>0?'more':'fewer')+' '+(Math.abs(changed.delta)===1?'stroke':'strokes')+' in Round 2.':'';
+  const detail=changed?' '+(changed.label==='Recovery shots'?'We took '+Math.abs(changed.delta)+' '+(changed.delta>0?'more':'fewer')+' recovery '+(Math.abs(changed.delta)===1?'shot':'shots'):changed.label+' used '+Math.abs(changed.delta)+' '+(changed.delta>0?'more':'fewer')+' '+(Math.abs(changed.delta)===1?'stroke':'strokes'))+' in Round 2.':'';
   return context+detail+' Let’s test a different preparation strategy; the score alone doesn’t tell us the cause.';
  }
  if(delta===0)return context+' Consistent scoring across both rounds. Where could we find the next improvement?';
