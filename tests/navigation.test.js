@@ -5,7 +5,7 @@ import {weeklyDefinition,createWeeklyRun,applyWeeklyCommand,WEEKLY_PREFIX} from 
 test('homepage, offline/practice and shared navigation preserve Classic saves',async()=>{
  const local=new Map(),elements=new Map();
  const app={html:'',set innerHTML(v){this.html=v;elements.clear()},get innerHTML(){return this.html},querySelectorAll(){return []}};
- const el=id=>{if(id==='app')return app;if(!app.html.includes('id="'+id+'"')&&![...elements.values()].some(e=>e.innerHTML.includes('id="'+id+'"')))return null;if(!elements.has(id))elements.set(id,{innerHTML:'',querySelectorAll:()=>[],style:{},scrollIntoView(){}});return elements.get(id)};
+ const el=id=>{if(id==='app')return app;if(!app.html.includes('id="'+id+'"')&&![...elements.values()].some(e=>e.innerHTML.includes('id="'+id+'"')))return null;if(!elements.has(id))elements.set(id,{innerHTML:'',querySelectorAll(){return id==='filters'?(this.buttons??=[...app.html.matchAll(/<button data-filter="([^"]+)"/g)].map(m=>({dataset:{filter:m[1]}}))):[]},style:{},scrollIntoView(){}});return elements.get(id)};
  globalThis.document={getElementById:el,querySelector:()=>null};
  globalThis.localStorage={getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k),get length(){return local.size},key:i=>[...local.keys()][i]};
  globalThis.window={scrollTo(){}};let approve=true;globalThis.confirm=()=>approve;globalThis.alert=msg=>{throw Error(msg)};
@@ -19,22 +19,33 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
   return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}});
  };
  const tick=()=>new Promise(r=>setTimeout(r,0));
+ const readOnly=()=>{
+  assert.match(app.html,/<div class="golfer-tile">/);
+  assert.match(app.html,/<div class="intel-demands"><div>/);
+  assert.doesNotMatch(app.html,/data-dimension|data-jump|clear-dimension|readiness-recovery|boost-link|tap a dimension|Tap a strength/);
+  assert.match(app.html,/id="all-locations"/);assert.match(app.html,/id="offers"/);assert.match(app.html,/data-filter="home"/);
+ };
+
  await import('../src/app.js');
  assert.match(app.html,/Weekly Challenge/);assert.match(app.html,/RESUME CAMPAIGN/);assert.match(app.html,/30 virtual days to prepare for a 36-hole championship/);assert.match(app.html,/Play in about 15 minutes/);assert.match(app.html,/Can you outthink the field/);assert.match(app.html,/Closes Sunday · 6 PM ET/);
  const classic=local.get('tipwars.v05.save');
  el('classic-new').onclick();assert.match(app.html,/Choose your starting golfer/);assert.match(app.html,/Natural Talent/);assert.match(app.html,/Base cash <b>\$280/);assert.match(app.html,/Confidence <b>57/);assert.match(app.html,/profile-balanced[^>]*checked/);el('profile-talent').checked=true;el('profile-talent').onchange();el('seed').value='new';approve=false;el('start').onclick();assert.equal(local.get('tipwars.v05.save'),classic);el('home-back').onclick();approve=true;
  el('weekly-entry').onclick();await tick();assert.match(el('weekly-board').innerHTML,/unavailable/);assert.match(app.html,/6 PM ET/);
  el('weekly-practice').onclick();assert.match(app.html,/WEEKLY · PRACTICE/);assert.match(app.html,/TIP Says/);assert.match(app.html,/Championship intelligence/);assert.match(app.html,/NEW REPORT/);assert.doesNotMatch(app.html,/<details[^>]+id="championship-report"[^>]*\bopen\b/);assert.match(app.html,/Next report · Day 8/);assert.doesNotMatch(app.html,/Final forecast/);
+ readOnly();
+ const all=el('activities').innerHTML;assert.match(all,/Mobility Session/);assert.match(all,/Range Practice/);
+ const homeFilter=el('filters').querySelectorAll('button').find(b=>b.dataset.filter==='home');homeFilter.onclick();assert.match(app.html,/data-filter="home" aria-pressed="true"/);assert.match(el('activities').innerHTML,/Mobility Session/);assert.doesNotMatch(el('activities').innerHTML,/Range Practice/);
+ el('offers').onclick();assert.match(app.html,/id="offers" class="all-locations active"/);el('all-locations').onclick();assert.match(el('activities').innerHTML,/Range Practice/);
  el('advance').onclick();el('reset').onclick();el('weekly-menu-entry').onclick();online=true;el('home-back').onclick();el('weekly-menu-entry').onclick();await tick();
  el('weekly-player-name').value='Gavin';await el('weekly-official').onclick();assert.match(app.html,/WEEKLY · OFFICIAL/);
- for(let day=1;day<=30;day++){el('advance').onclick();await tick()}
+ for(let day=1;day<=30;day++){readOnly();el('advance').onclick();await tick()}
  assert.match(app.html,/ROUND 1 OF 2/);el('round-two').onclick();assert.match(app.html,/Official result posted to shared leaderboard/);assert.match(app.html,/Campaign insights/);assert.match(app.html,/Try this in Classic or unranked practice/);assert.match(app.html,/Campaign details/);assert.ok(app.html.indexOf('id="same-seed"')<app.html.indexOf('Campaign details'));
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get(WEEKLY_PREFIX+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.15\.1/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.16/);
  assert.doesNotMatch(app.html,/Campaign insights/);
- for(let day=1;day<=30;day++){if(day===8){assert.match(app.html,/Course report/);assert.match(app.html,/Next report · Day 16/)}if(day===24){assert.match(app.html,/Final forecast/);assert.match(app.html,/Final conditions confirmed/)}el('advance').onclick();}
+ for(let day=1;day<=30;day++){readOnly();if(day===8){assert.match(app.html,/Course report/);assert.match(app.html,/Next report · Day 16/)}if(day===24){assert.match(app.html,/Final forecast/);assert.match(app.html,/Final conditions confirmed/)}el('advance').onclick();}
  assert.match(app.html,/ROUND 1 OF 2/);assert.doesNotMatch(app.html,/Campaign insights/);el('round-two').onclick();
  assert.match(app.html,/Campaign insights/);assert.match(app.html,/Replay the same seed to test your strategy/);assert.match(app.html,/REPLAY SAME SEED/);
  assert.match(app.html,/36-hole scorecard/);assert.match(app.html,/Your development/);

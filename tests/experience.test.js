@@ -100,3 +100,22 @@ test('TIP round review describes observed scores, not an inferred cause',()=>{
  assert.match(review,/Putting used 8 more strokes/);assert.match(review,/doesn’t tell us the cause/);
  assert.equal(JSON.stringify(t),before);assert.equal(tipReview({holes:holes.slice(0,18)}),'');
 });
+
+import {reportObservation} from '../src/experience.js';
+test('championship reports remain factual without prescribing a training focus',()=>{
+ const seen=new Set();
+ for(let i=0;i<100;i++){
+  const intel=championshipIntelligence('agency-'+i,30);
+  for(const report of intel.reports){
+   seen.add(report.text);
+   assert.doesNotMatch(reportObservation(report.text),/prioritize|will help|will be valuable|will matter more/i);
+   assert.ok(reportObservation(report.text).length);
+  }
+ }
+ assert.equal(seen.size,9);
+});
+test('TIP does not diagnose a targeted high-demand development activity',()=>{
+ const g={...newCampaign('agency'),day:5,energy:100,fatigue:0,trainingLoad:0,market:{event:{}}};
+ const intel={reports:[],demands:[{key:'accuracy',label:'Accuracy',level:'High'}]};
+ assert.deepEqual(tipMessage(g,intel,[],{accuracy:10}),tipMessage(g,intel,[],{accuracy:90}));
+});

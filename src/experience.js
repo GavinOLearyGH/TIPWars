@@ -1,5 +1,5 @@
 // Presentation-only helpers. Never mutate or advance the game, never draw RNG.
-export const UI_VERSION='0.15.1';
+export const UI_VERSION='0.16';
 const rounded=n=>Math.round(n*10)/10;
 const names={stretch:'Stretch',strength:'Strength',swing:'Swing',skill:'Skill',money:'Cash',time:'Time',energy:'Energy',fatigue:'Fatigue',confidence:'Confidence',form:'Form',trainingLoad:'Load'};
 export function stateChanges(before,after){
@@ -85,14 +85,14 @@ export function campaignInsights(g,allocation=[],experience=null){
 
 // TIP is a read-only adviser. It receives only already-revealed information.
 // These thresholds select a message, not a game mechanic or an optimal action.
-export function tipMessage(g,intel=null,news=[],playing={},experience=null){
+export function tipMessage(g,intel=null,news=[],_playing={},experience=null){
  const day=g.day,latest=intel?.reports.at(-1);
  if(intel&&day===1)return {kind:'championship',text:'We’re preparing for '+intel.name+'. '+intel.description};
  if(latest?.day===day)return {kind:'report',text:day===24?'The final forecast is in. Let’s see what the championship will demand.':'I’ve received an update from the championship course. It may change our preparation.'};
  if(day===30)return {kind:'readiness',text:'This is our final day. There’s no overnight recovery before the championship, so weigh any extra training against your condition.'};
  if(g.setbackDays>0)return {kind:'condition',text:'This setback is limiting our time and training gains. We may need to adjust the plan.'};
  if(g.trainingLoad>=65)return {kind:'condition',text:'Training load is high. Another demanding session may come at a cost.'};
- if(g.energy<35||g.fatigue>=25)return {kind:'condition',text:'Your current condition is affecting preparation. Balance today’s opportunities against the need to recover.'};
+ if(g.energy<35||g.fatigue>=25)return {kind:'condition',text:'Your current condition is affecting preparation. Today’s opportunities and our condition both have a cost.'};
  if(day>=25&&g.trainingLoad>40)return {kind:'condition',text:'The championship is getting close. Accumulated load may affect your playing strengths, even if you feel fresh.'};
  const upcoming=news.find(n=>n.day>=day&&n.day<=day+2&&!(n.day===day&&(n.kind==='competition'?g.decisions?.some(d=>d.day===day&&(d.id==='competition'||d.result)):g.actions?.some(a=>a.day===day&&a.id===n.id))));
  if(upcoming){
@@ -101,11 +101,9 @@ export function tipMessage(g,intel=null,news=[],playing={},experience=null){
   return {kind:'opportunity',text:upcoming.name+' is on the schedule '+when+'.'+tradeoff};
  }
  if(g.trainingLoad>40)return {kind:'condition',text:'Training load is building. A full energy bar doesn’t necessarily mean we’re fully recovered.'};
- if(day>=26)return {kind:'readiness',text:'Only '+(30-day)+' days until the championship. Think about arriving ready, not just raising the rating.'};
+ if(day>=26)return {kind:'readiness',text:'Only '+(30-day)+' days until the championship. The condition we bring to the first tee matters alongside our rating.'};
  const boost=g.market?.event?.boost;
- if(boost&&DEVELOPMENT_LINKS[boost]&&g.market.event.bonus>0)return {kind:'market',text:'Today’s conditions favour '+DEVELOPMENT_LINKS[boost].label.toLowerCase()+' development. Is that where we want to invest our resources?'};
- const demand=intel?.demands.filter(d=>d.level==='High'&&Number.isFinite(playing[d.key])&&playing[d.key]<65).sort((a,b)=>playing[a.key]-playing[b.key])[0];
- if(demand)return {kind:'championship',text:demand.label+' will matter at this championship. We have time to develop it, but there are other areas to balance.'};
+ if(boost&&DEVELOPMENT_LINKS[boost]&&g.market.event.bonus>0)return {kind:'market',text:'Today’s conditions affect '+DEVELOPMENT_LINKS[boost].label.toLowerCase()+' development. We still have the same time and cash to work with.'};
  if(day>=12&&Number.isFinite(experience)&&experience<day/5)return {kind:'course',text:'We’ve had limited time on the course so far. How much competitive preparation fits into our plan?'};
  const stats=Object.entries(g.stats||{}).sort((a,b)=>a[1]-b[1]);
  if(stats.length&&stats.at(-1)[1]-stats[0][1]>=12)return {kind:'development',text:'Your '+DEVELOPMENT_LINKS[stats.at(-1)[0]].label.toLowerCase()+' has progressed ahead of your '+DEVELOPMENT_LINKS[stats[0][0]].label.toLowerCase()+'. Is that balance intentional?'};
@@ -125,4 +123,20 @@ export function tipReview(t){
  }
  if(delta===0)return context+' Consistent scoring across both rounds. Where could we find the next improvement?';
  return context+' '+(delta<0?'We improved in the second round.':'The second round was a little tougher.')+' Let’s build on what worked and test one change next time.';
+}
+
+// Present the seeded course reports as observations, not training instructions.
+// This changes no report identity, demand weight, or championship condition.
+export function reportObservation(text){
+ return ({
+  'Thick rough around the greens. Touch will help with recovery.':'The rough around the greens is growing thick. Recovery shots could be demanding.',
+  'Soft fairways limit roll. Extra power will be valuable.':'Soft fairways are limiting roll. Approach shots could be longer than usual.',
+  'Tight landing areas are expected. Accuracy will be valuable.':'Tight landing areas are expected, leaving less room for misses.',
+  'Firm greens are expected. Touch will matter more.':'Firm greens are expected. Approaches may be harder to hold.',
+  'Exposed fairways make stability especially useful.':'Exposed fairways could offer little shelter.',
+  'Long approaches are playing into the wind. Power will help.':'Long approaches are playing into the wind.',
+  'Crosswinds expected. Prioritize stability and accuracy.':'Crosswinds are expected across the course. Ball flight and balance may be tested.',
+  'Fast putting surfaces expected. Touch will help.':'Fast putting surfaces are expected. Pace control could be demanding.',
+  'Calm conditions expected. No additional playing demands.':'Calm conditions are expected. No additional playing demands.'
+ })[text]??text;
 }

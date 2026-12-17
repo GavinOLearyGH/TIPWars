@@ -202,3 +202,6 @@ TIP is the campaign adviser, with short observations based on the current golfer
 
 ### V0.15.1 — Classic golfer selection
 All four existing starting profiles are shown as selectable cards with their actual base attributes, cash and confidence. Campaign circumstances remain undisclosed until play starts; cash and condition may vary. The seed option, saved-campaign replacement confirmation and V0.14 rules remain unchanged.
+
+### V0.16 — Player Agency & Strategic Decisions
+Golfer attribute tiles and championship demand levels are now read-only. Intelligence, daily events and readiness no longer contain targeted training filters or jumps into the market. Players choose locations, All or Offers themselves; activity descriptions, gains, prices and existing event boosts remain visible. TIP observes the conditions and trade-offs rather than selecting a weak high-demand strength to train; seeded report text describes course conditions without prescribing an action. Post-championship replay experiments remain. Rules V0.14, market, seeded conditions, saved games and weekly protocol are unchanged; this is a presentation-only experiment before considering additional external variables.

@@ -197,11 +197,9 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .final .finalactions button{width:100%;min-height:48px;font-size:13px;padding:10px 6px}
 @media(max-width:350px){.play .actionlog .last-action,.play .actionlog span{font-size:10px}.score-arithmetic>span{font-size:10px}}
 
-/* V0.6.1: direct dimension -> playing strength -> market links. */
+/* V0.6.1: golfer dimension and playing strength tiles. */
 .play .statgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .golfer-tile{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;min-width:0;min-height:82px;padding:5px 3px;background:transparent;color:#f4f3ef;border:1px solid transparent;border-radius:6px;white-space:normal}
-.golfer-tile.selected{border-color:#c6a762;background:#36332b}
-.golfer-tile:focus-visible{outline:2px solid #d9b975;outline-offset:1px}
 .tile-name{font-weight:750;font-size:11px;line-height:1.2}
 .tile-value{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap;font-size:19px;font-weight:800;line-height:1.1}
 .tile-gain{font-weight:650;font-size:10px;color:#a8d5ad}
@@ -211,11 +209,8 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .tile-strength b{font-size:12px;color:#f4f3ef}.tile-boost{font-size:9px;color:#e5c681;font-weight:750;line-height:1.2}
 .tile-hint{font-size:11px;color:#bfc3c7;margin:6px 0 0}
 .experience-line{font-size:12px;color:#bfc3c7;margin-top:5px}.experience-line b{color:#f4f3ef}
-.boost-link{display:block;width:100%;min-height:40px;margin-top:8px;padding:7px 9px;border:1px solid #b59450;border-radius:7px;color:#e5c681;background:#36332b;font-size:13px;font-weight:750;text-align:left}
 .boost-indicator{font-size:11px;font-weight:750;color:#e5c681;margin-top:5px;line-height:1.3}
 .activity.boosted-activity{border-color:#be9e54}
-.dimension-context{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#dadddf;font-size:12px;line-height:1.35}
-.dimension-context .all-locations{flex-shrink:0;min-height:36px}
 @media(min-width:700px){.golfer-tile{padding:8px;gap:5px}.tile-name,.tile-strength{font-size:13px}.tile-value{font-size:24px}.tile-gain{font-size:12px}.tile-boost{font-size:11px}}
 @media(max-width:350px){.tile-name{font-size:10px}.tile-strength{font-size:9px}.tile-value{font-size:17px}.tile-gain{font-size:9px}}
 
@@ -233,7 +228,6 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .readiness-line{margin-top:5px;color:#bfc3c7;font-size:11px}
 .readiness-line b{color:#f4f3ef;white-space:nowrap}
 .readiness p{color:#bfc3c7;font-size:12px;line-height:1.4;margin:5px 0 0}
-.readiness-recovery{min-height:44px;margin-top:4px;width:100%;border:0;text-align:left;background:transparent;color:#e5c681;padding:5px 0;font-size:12px;font-weight:700}
 .round-analysis,.campaign-comparison{margin:12px 0;text-align:left;min-width:0}
 .round-analysis h2,.campaign-comparison h2{text-align:center;margin-bottom:8px}
 .round-verdict{font-size:14px;font-weight:700;color:#e5c681;margin:8px 0}
@@ -334,7 +328,7 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .championship-intel h2{font-size:19px;margin:5px 0;line-height:1.25}
 .championship-intel p{font-size:13px;line-height:1.4;color:#bfc3c7;margin:5px 0 9px}
 .intel-demands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-.intel-demands>button,.intel-demands>div{min-width:0;padding:8px 3px;background:#33383e;border:1px solid #484d53;border-radius:7px;color:#f4f3ef;text-align:center}
+.intel-demands>div{min-width:0;padding:8px 3px;background:#33383e;border:1px solid #484d53;border-radius:7px;color:#f4f3ef;text-align:center}
 .intel-demands small,.intel-demands b{display:block;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
 .intel-demands small{color:#bfc3c7;margin-bottom:3px}
 .intel-demands .intel-high{color:#e5c681}
