@@ -6,7 +6,7 @@ const plans=['cheapest','expensive','balanced','adaptive','course-first','adapti
 const quota=Number(process.argv[2]||5),part=Number(process.argv[3]||0),parts=Number(process.argv[4]||1);
 const counts={},seeds=[];
 for(let i=0;seeds.length<quota*20;i++){
- const seed='v22-depth-'+i,c=r.championshipIntelligence(seed,1,r.VERSION).id;
+ const seed='v22-depth-'+i,c=r.championshipIntelligence(seed,1,r.COURSE_XP_VERSION).id;
  const p=r.STARTING_PROFILES.map(x=>x.id).find(p=>(counts[c+'|'+p]||0)<quota);if(!p)continue;
  counts[c+'|'+p]=(counts[c+'|'+p]||0)+1;seeds.push({seed,c,p});
 }
@@ -72,7 +72,7 @@ function play(seed,profile,plan,version){
 for(const [i,{seed,c,p}] of seeds.entries()){
  if(i%parts!==part)continue;
  const results={};
- for(const version of [r.PREMIUM_VERSION,r.VERSION])for(const plan of plans){
+ for(const version of [r.PREMIUM_VERSION,r.COURSE_XP_VERSION])for(const plan of plans){
   const g=play(seed,p,plan,version),t=g.tournament,s=t.summary,review=specialistReview(g),entries=[...g.actions,...g.decisions],ext=externalSummary(g),count={};
   for(const x of g.actions)count[x.id]=(count[x.id]||0)+1;
   results[version+'/'+plan]={score:t.score,rating:t.rating,cash:g.money,energy:g.energy,fatigue:g.fatigue,load:g.trainingLoad,exp:r.courseExperience(g),first:t.first,second:t.second,gir:s.greens,fairway:s.fairways,putts:s.putts,scrambles:s.scrambles,misses:s.scrambleChances,penalties:s.penalties,setbacks:g.consequences.length,hrs:entries.reduce((n,a)=>n+a.time,0),spent:entries.reduce((n,a)=>n+Math.max(0,a.cost),0),count,focus:review.count,focusDelta:review.comparison?.delta??0,focusZero:review.rows.filter(x=>x.first+x.second===0).reduce((n,x)=>n+x.sessions,0),deals:ext.filter(x=>x.kind!=='closure'&&x.used).length};

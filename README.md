@@ -401,3 +401,56 @@ condition, TIP briefings and the championship. The home and weekly lobby
 now explain that competitors share starting resources and the same
 championship; choices can produce different earned opportunities.
 UI only: no changes to rules, scoring, saves or official attempt handling.
+
+## V0.24 — Training consolidation
+
+New Classic campaigns now reward ordered learning. Private lessons, scoring
+clinics, masterclasses, launch monitor and putting lab sessions establish
+a pending swing and/or short-game coaching topic. Relevant ordinary or
+specialist range/short-game practice within five days reinforces it once.
+Recent practice can then be applied on a nine-hole or twilight round within
+four days, once per topic. Recovery does not remove pending work, although
+days continue to pass. New coaching supersedes previous rehearsal.
+
+For the relevant foundation, coaching delivers 85% of its usual rounded
+gain (65% if the previous coaching remains unreinforced); reinforcement and
+course application each deliver 135% of their normal rounded gain, capped
+at the ordinary attribute limit. Other gains, training load, session prices,
+time, energy, market availability, focus premium and focused skill points
+are unchanged. These modifiers apply to market sessions only, not mentor
+decisions or competitions. No new RNG draw, championship scoring formula
+or course-experience modifier is introduced. Progress is derived from the
+existing ordered action ledger. A final Training consolidation panel reports
+completed steps, not attributed strokes saved. No live optimal-order filter.
+Older Classic saves/replays keep their original rules; Weekly remains V0.17.
+
+### Play tests
+
+- `node scripts/consolidation-order.mjs 200` and
+  `node scripts/consolidation-order.mjs 200 short`: 200 paired seeds each,
+  three identical sessions reordered, two rules versions, 2,400 simulated
+  championships in controlled late-campaign fixtures. Swing forward vs reverse
+  averaged 156.915 vs 157.455 (V0.24); short game 156.490 vs 157.095.
+  The equivalent V0.23 differences were 0.225 and 0.220 strokes.
+  Costs were identical within each sequence ($157 swing, $142 short game).
+- `node scripts/consolidation-balance.mjs 5`: 100 matched seeds stratified by
+  five championships and four starting profiles, seven heuristic plans and
+  two versions (1,400 full campaigns). Lower is better.
+
+| Strategy | V0.23 | V0.24 |
+|---|---:|---:|
+| Cheapest available | 187.20 | 187.20 |
+| Most expensive available | 165.44 | 167.75 |
+| Balanced | 143.94 | 149.85 |
+| Course-aware adaptive | 143.69 | 148.84 |
+| Course first | 150.72 | 150.73 |
+| Sequence-aware adaptive | 146.20 | 145.50 |
+| Adaptive with blind specialists | 142.88 | 148.70 |
+
+Sequence-aware adaptive averaged 3.34 fewer strokes than ordinary adaptive
+in V0.24, with improvement in each course stratum (2.10–4.25 strokes).
+It reinforced 9.49 coaching topics and applied 5.35 practice topics per
+campaign on average. These are heuristic-policy comparisons, not optimal
+strategies or controlled cost comparisons; the ordering-only fixtures isolate
+order more closely. The large drop for coaching-heavy unsequenced policies
+is a tuning risk to monitor; avoid further penalties until human playtesting.

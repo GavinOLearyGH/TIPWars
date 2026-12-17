@@ -1,10 +1,10 @@
 // V0.14: independent, seeded championship intelligence.
 // All reports reveal pre-determined conditions; training choices never reroll them.
-import * as base from './engine.js?v=0.23';
-import * as campaign from './campaign.js?v=0.23';
+import * as base from './engine.js?v=0.24';
+import * as campaign from './campaign.js?v=0.24';
 import {CHAMPIONSHIP_LAYOUTS,COURSE_OBSERVATIONS} from './course-layouts.js?v=0.18';
-import {championshipConditions,conditionsReports,conditionedLayout} from './conditions.js?v=0.23';
-import {hasSpecialists,specialistLayout} from './specialists.js?v=0.23';
+import {championshipConditions,conditionsReports,conditionedLayout} from './conditions.js?v=0.24';
+import {hasSpecialists,specialistLayout} from './specialists.js?v=0.24';
 export const VERSION='0.14.0';
 const courses=[
  {id:'long',name:'The Long Track',description:'Long approaches and demanding par 5s reward power.',focus:{drive:.75,accuracy:.25}},
@@ -36,10 +36,10 @@ const dims={drive:'strength',accuracy:'swing',touch:'skill',stability:'stretch'}
 const pick=(seed,scope,items)=>items[Math.floor(base.randomNext(base.hashSeed(seed+'|championship-v14|'+scope)).value*items.length)];
 export function championshipIntelligence(seed,day=30,version=VERSION){
  const course=pick(seed,'course',courses);
- const visible=['0.19.0','0.20.0','0.21.0','0.23.0'].includes(version)?conditionsReports(seed,day):reports.filter(r=>day>=r.day).map(r=>({day:r.day,label:r.label,...pick(seed,'report-'+r.day,r.options)}));
+ const visible=['0.19.0','0.20.0','0.21.0','0.23.0','0.24.0'].includes(version)?conditionsReports(seed,day):reports.filter(r=>day>=r.day).map(r=>({day:r.day,label:r.label,...pick(seed,'report-'+r.day,r.options)}));
  const focus=Object.fromEntries(keys.map(k=>[k,Math.min(1.25,(course.focus[k]||0)+visible.reduce((n,r)=>n+(r.focus[k]||0),0))]));
  const demands=keys.map(key=>({key,label:STRENGTHS[key],dimension:dims[key],weight:focus[key],level:focus[key]>=.75?'High':focus[key]>=.25?'Elevated':'Standard'}));
- return {id:course.id,name:course.name,description:course.description,...(['0.18.0','0.19.0','0.20.0','0.21.0','0.23.0'].includes(version)?{layout:CHAMPIONSHIP_LAYOUTS[course.id],observation:COURSE_OBSERVATIONS[course.id]}:{}),reports:visible,demands,next:reports.find(r=>r.day>day)?.day??null};
+ return {id:course.id,name:course.name,description:course.description,...(['0.18.0','0.19.0','0.20.0','0.21.0','0.23.0','0.24.0'].includes(version)?{layout:CHAMPIONSHIP_LAYOUTS[course.id],observation:COURSE_OBSERVATIONS[course.id]}:{}),reports:visible,demands,next:reports.find(r=>r.day>day)?.day??null};
 }
 // Pressure increases the importance of a playing strength. At the reference
 // strength (75) there is no adjustment. Stronger golfers gain a modest advantage;
