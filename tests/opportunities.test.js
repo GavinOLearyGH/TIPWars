@@ -21,7 +21,7 @@ test('V0.9 forecasts only actual base offers and competitions, deterministically
     assert.notEqual(m.stock[n.id],0);
    }
   }
-  const s=rules.newCampaign(seed);
+  const s=rules.newCampaign(seed,'balanced','0.9.0');
   for(let day=1;day<=30;day++){
    const view=opportunityNews({...s,day});
    assert.ok(view.every(n=>n.notice<=day&&n.day>=day));
@@ -30,7 +30,7 @@ test('V0.9 forecasts only actual base offers and competitions, deterministically
 });
 test('same choices without earned invitations preserve V0.8 market, resources and entire tournament',()=>{
  for(let i=0;i<12;i++){
-  let old=base.newCampaign('unchanged-'+i),next=rules.newCampaign(old.seed);
+  let old=base.newCampaign('unchanged-'+i),next=rules.newCampaign(old.seed,'balanced','0.9.0');
   assert.equal(next.version,'0.9.0');
   for(let day=1;day<=30;day++){
    assert.deepEqual(plain(next),old);
@@ -45,7 +45,7 @@ test('same choices without earned invitations preserve V0.8 market, resources an
  }
 });
 test('earned invitation requires distinct visits, is persisted, limited, and uses original accounting',()=>{
- let s=rules.newCampaign('earned-followup','balanced');
+ let s=rules.newCampaign('earned-followup','balanced','0.9.0');
  s={...s,money:1000,energy:100};
  s=rules.performActivity(s,'range');assert.equal(s.invitations.length,0);
  if(!rules.activityAvailability(s,'range'))s=rules.performActivity(s,'range');

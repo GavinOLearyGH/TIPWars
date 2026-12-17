@@ -120,3 +120,11 @@ taken and missed. These are playtest parameters, not validated balance targets.
 Rules V0.9 has its own personal best; previous V0.8 and V0.5 active and completed
 saves retain their original rules and records. Replaying older seeds starts under
 the latest rules, and cross-version comparisons are labelled accordingly.
+
+## V0.10 — Campaign Variety & Strategic Identity
+
+- The same seed now determines one of four campaign circumstances (independent of the chosen golfer): Open schedule, Tight budget (−$110/+20 energy), Busy schedule (+$150; −2 hours on days 5, 12, 19, 26), Heavy legs (+$80/+12 fatigue/+30 initial load). Adjustments are applied to the existing day-one state; energy/fatigue remain bounded. Busy commitments stack with setbacks. The upcoming commitment is shown two days ahead.
+- Accepting an eligible sponsor request can earn a one-time optional $125 demo shift 3–5 days later (4h/20 energy). The offer is previewed before accepting, announced afterwards, and added only on a free day without replacing a seeded market slot. No automatic reward or obligation to attend; the original activity accounting applies. Other existing opportunities continue unchanged.
+- Current announced offers show affordability and remaining cash/time if taken; upcoming offers show cash shortfall and known busy-day hours. End-of-campaign time allocation describes actual strategy, rather than granting a bonus or telling players what to do. Training load is explicitly distinguished from fatigue and energy.
+- V0.8 golf simulation, original catalogue, daily market schedule, and CSS layout are unchanged. V0.5/V0.8/V0.9 saved games continue under their original rules; new replays use V0.10 and a separate personal best. Comparisons across rules versions remain descriptive, not controlled.
+- All circumstance adjustments and referral terms are provisional: playtest whether the different starts alter meaningful choices rather than merely difficulty, whether the sponsor arc feels worthwhile, and whether high load is understandable before the championship. Weekly Challenge still deferred.

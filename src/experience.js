@@ -1,5 +1,5 @@
 // Presentation-only helpers. Never mutate or advance the game, never draw RNG.
-export const UI_VERSION='0.9';
+export const UI_VERSION='0.10';
 const rounded=n=>Math.round(n*10)/10;
 const names={stretch:'Stretch',strength:'Strength',swing:'Swing',skill:'Skill',money:'Cash',time:'Time',energy:'Energy',fatigue:'Fatigue',confidence:'Confidence',form:'Form',trainingLoad:'Load'};
 export function stateChanges(before,after){
@@ -37,7 +37,7 @@ export function championshipReadiness(g,profileAt){
  if(g.setbackDays>0)issues.push('Active setback adds playing strain.');
  if(g.energy<70)issues.push('Low energy adds playing strain.');
  if(g.fatigue>=15)issues.push('Fatigue adds playing strain.');
- if(g.trainingLoad>40)issues.push('Load above 40 adds playing strain.');
+ if(g.trainingLoad>40)issues.push('Load above 40 adds playing strain even when fatigue is zero and energy is full.');
  const level=opening.strain>=20?'High strain':opening.strain>=10?'Some strain':'Fresh';
  return {opening,closing,level,issues,extraStrain:rounded(closing.strain-opening.strain)};
 }
