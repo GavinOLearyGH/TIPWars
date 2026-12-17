@@ -385,3 +385,11 @@ four selectable golfer profiles, stats, base cash and confidence remain
 visible. Start Campaign now precedes a compact optional seed disclosure,
 so expanding the seed does not push the primary action down. No rules,
 profile values, scoring, Weekly Challenge or save formats changed.
+
+## V0.23.3 — Compact homepage
+
+Condensed the home introduction and mode descriptions, tightened home-only
+spacing, and retained safe-area padding and full-size touch targets. Classic
+Mode remains the primary gold action. Weekly Challenge, deadlines, campaign
+history and How to Play remain accessible, with all navigation and saves
+unchanged. No gameplay or rules changes.
