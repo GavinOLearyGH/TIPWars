@@ -312,3 +312,19 @@ Reproducible checks:
   strategy is near parity, not a guaranteed improvement. These heuristic
   policies deliberately favor eligible parent sessions to expose trade-offs;
   they are not optimal play.
+
+## V0.22 — Campaign intelligence and specialist review
+
+UI-only release; Classic remains Rules V0.21 and Weekly remains Rules V0.17.
+The final specialist report now counts eligible holes per round for each skill
+using the actual course and final weather/surface and the existing specialist
+layout modifiers. These counts describe potential applicability, not strokes saved.
+For V0.21 completed campaigns with specialist sessions, the report reproduces
+the saved scorecard and then reruns it with only the specialist scoring effects
+removed. Final attributes, condition, course, and seeded draws are held fixed;
+this is not a standard-practice replay or a net cost/benefit estimate.
+The actual scorecard is never changed. TIP's final review connects resource
+investment with course fit and observed play. The local comparison archive
+records championship, surface, weather, specialist investment, booked hours
+and positive booking/decision spend (excluding incidental expenses), remaining
+cash and performance metrics; missing older records display a dash.
