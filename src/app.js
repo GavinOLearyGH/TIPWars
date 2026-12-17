@@ -1,4 +1,4 @@
-import {UI_VERSION,stateChanges,campaignProgress,scoreBreakdown,revealStage,DEVELOPMENT_LINKS,developsDimension,activityBoost,championshipReadiness,championshipAnalysis} from './experience.js?v=0.12.1';
+import {UI_VERSION,stateChanges,campaignProgress,scoreBreakdown,revealStage,DEVELOPMENT_LINKS,developsDimension,activityBoost,championshipReadiness,championshipAnalysis} from './experience.js?v=0.12.2';
 import {updateHistory,previousCampaign} from './history.js?v=0.8';
 import {newCampaign,performActivity,endDay,performanceRating,getActivity,activityAvailability,ACTIVITY_CATALOG,STARTING_PROFILES,LOCATIONS,validateSave,marketOffers,migrateSave,DAYS,currentDecision,decisionAvailability,resolveDecision,golfProfile,projectedGains,courseExperience,rulesLabel,VERSION,opportunityNews,opportunitySummary,campaignContext,sponsorPreview,strategySummary} from './rules.js?v=0.10';
 import {weeklyDefinition,definitionFor,createWeeklyRun,applyWeeklyCommand,officialEligible,readWeek,validRun,saveRun,weeklyReceipt,VIEW_KEY,WEEKLY_PREFIX} from './weekly.js?v=0.12.1';

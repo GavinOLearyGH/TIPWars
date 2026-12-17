@@ -185,3 +185,8 @@ limited testing; move to a transactional database and add rate limits before pub
 - Official competition runs Sunday 6 PM to Sunday 6 PM in America/New_York; the exact cutoff is exclusive and automatically adjusts to EST or EDT. New challenges open immediately at the cutoff.
 - Monday-date challenge IDs and deterministic seeds are unchanged. The display labels the Monday–Sunday competition week. Earlier local prototype scores remain unranked.
 - Deploy the V0.12.1 server files (including src/weekly.js) before testing the shared board. The client rejects older server schedules. Classic, market, scoring rules and saved campaigns are unchanged.
+
+## V0.12.2 — Graphite & Gold palette test
+
+- Presentation-only colour trial: graphite surfaces, white text, gold branding and actions. Green is reserved for positive feedback, copper for warnings.
+- Layout, game rules, market, championship, weekly deadline, shared leaderboard and save formats are unchanged.
