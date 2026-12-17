@@ -1,0 +1,4 @@
+node_modules/
+_site/
+weekly.json
+weekly.json.tmp

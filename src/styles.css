@@ -292,3 +292,9 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .menu-screen{padding-top:calc(18px + env(safe-area-inset-top,0px))}
 .home-screen{padding-top:calc(20px + env(safe-area-inset-top,0px))}
 @media(min-width:700px){.home-screen{padding-top:calc(34px + env(safe-area-inset-top,0px))}}
+/* Weekly leaderboard only; uses existing palette and table styling. */
+.shared-board table{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed}
+.shared-board th,.shared-board td{padding:.65rem .25rem;border-bottom:1px solid var(--line,#35483a);text-align:right;font-variant-numeric:tabular-nums}
+.shared-board th:nth-child(2),.shared-board td:nth-child(2){text-align:left;overflow-wrap:anywhere;width:46%}
+.shared-board th:first-child{width:14%;text-align:left}.shared-board td:first-child{text-align:left}
+#shared-entry .setup{margin:0}

@@ -144,3 +144,37 @@ the latest rules, and cross-version comparisons are labelled accordingly.
 - My Campaigns combines Classic history with saved weekly official/practice attempts and practice bests. How to Play explains the existing rules.
 - Navigation state is saved on the device; refresh resumes the current screen or game. Existing pre-V0.11.1 Classic saves remain accessible from Home.
 - No changes to rules, market, scoring, weekly eligibility or the gameplay layout; new CSS is scoped to menu screens.
+
+## V0.12 — Shared Weekly Leaderboard
+
+Classic, the development market, the V0.10 gameplay rules and the gameplay screen layout are unchanged. Weekly official competition now uses a separate server-authoritative API. Local prototype attempts and practice are explicitly unranked.
+
+### Deploy the isolated API (required for cross-device testing)
+
+GitHub Pages serves the browser UI, not the API. The browser expects
+`https://theirishpar.com/TIPWars/api/weekly`. This is a new endpoint, not the Daily Challenge API.
+Until it is deployed and reachable, Pages displays an unavailable status and permits practice only.
+
+1. On the hosting account, create an isolated Node.js 20+ application mounted at
+   `/TIPWars/api/weekly` (or route that URL to the application). Copy
+   `package.json`, `server/` and `src/` into its application directory.
+   There are no external npm dependencies. Entry point: `server/index.js`.
+2. Set `TIPWARS_DATA_DIR` to a **private, persistent, non-public** directory writable by
+   the application; do not put it in GitHub, the public HTML directory or any static artifact.
+   Run **one process** only; atomic file replacement is not a multi-process database lock.
+   Configure HTTPS and the host's supplied PORT. Back up the private data file.
+3. Verify GET `/TIPWars/api/weekly` returns JSON with `current`, `definition` and
+   `entries`. The API permits browser requests from the existing GitHub Pages origin,
+   theirishpar.com and www.theirishpar.com. Do not set a permissive wildcard origin.
+4. On Pages, start an official attempt on two different browsers/devices, play through
+   to Day 30, and refresh the leaderboard from a third browser. Both scores should appear.
+   Check pause/resume, duplicate prevention, and practice exclusion.
+
+The service creates one official attempt per browser-generated guest identity per week,
+records each action and computes the score from the unchanged rules. Server UTC controls
+the Monday rollover and deadline. Scores are ranked lowest first with shared positions for ties.
+Last week's board remains readable. No emails or passwords are collected. Names are public.
+This guest prototype does **not** prevent a person from creating multiple browser identities,
+using automation or inspecting deterministic rules. Strong person-level eligibility would require
+authentication and a stronger abuse-control strategy. The JSON single-process store is for
+limited testing; move to a transactional database and add rate limits before public promotion.
