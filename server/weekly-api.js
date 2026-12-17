@@ -47,7 +47,8 @@ export function createWeeklyApi({storeFile,now=()=>new Date(),origins=['https://
    const clock=now(),current=weeklyDefinition(clock),week=data.week;
    try{definitionFor(week)}catch{throw fail(400,'Invalid week')}
    if(week>current.week)throw fail(400,'Week is not open');
-   const key=week+':'+hash(token),old=db.attempts[key];
+   const version=definitionFor(week).version;
+   const key=week+(version==='0.10.0'?'':':'+version)+':'+hash(token),old=db.attempts[key];
    if(data.action==='resume')return send(200,{attempt:snapshot(old),current});
    if(week!==current.week)throw fail(409,'This challenge has closed');
    if(data.action==='start'){

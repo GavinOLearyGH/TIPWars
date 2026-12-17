@@ -326,3 +326,20 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .completed-campaign .campaign-insights{margin:4px 0}
 .completed-campaign .result-detail,.completed-campaign .progress-detail{margin:0}
 .completed-campaign .details-heading{margin:16px 0 2px}
+
+/* V0.14 championship intelligence: same graphite/gold surfaces and mobile rhythm. */
+.championship-intel{background:#282c30;border:1px solid #a78b52;border-radius:12px;padding:13px;text-align:left}
+.intel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#e5c681}
+.intel-heading b{font-size:9px;letter-spacing:.5px}
+.championship-intel h2{font-size:19px;margin:5px 0;line-height:1.25}
+.championship-intel p{font-size:13px;line-height:1.4;color:#bfc3c7;margin:5px 0 9px}
+.intel-demands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.intel-demands>button,.intel-demands>div{min-width:0;padding:8px 3px;background:#33383e;border:1px solid #484d53;border-radius:7px;color:#f4f3ef;text-align:center}
+.intel-demands small,.intel-demands b{display:block;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.intel-demands small{color:#bfc3c7;margin-bottom:3px}
+.intel-demands .intel-high{color:#e5c681}
+.championship-intel .intel-next{font-size:12px;margin:9px 0 5px}
+.championship-intel details{background:transparent;border:0;padding:0;margin:6px 0 0;font-size:12px}
+.championship-intel details summary{cursor:pointer;color:#dadddf;font-weight:600}
+.championship-intel details p{margin:7px 0 0}
+.final .intel-result-name{font-size:13px;line-height:1.3;color:#bfc3c7;margin:0 0 3px}

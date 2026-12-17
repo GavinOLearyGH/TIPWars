@@ -1,5 +1,5 @@
 // Independent guest identity; never shares or uploads Classic or practice saves.
-import {definitionFor} from './weekly.js?v=0.12.1';
+import {definitionFor} from './weekly.js?v=0.14';
 export const ENDPOINT='https://theirishpar.com/TIPWars/api/weekly';
 const TOKEN='tipwars.shared.identity.v1',REVEAL='tipwars.shared.reveal.v1';
 function identity(){
@@ -18,7 +18,7 @@ async function request(data,week){
  const current=result?.current;
  if(!current)throw Error('Weekly server schedule unavailable');
  const expected=definitionFor(current.week);
- if(current.startsAt!==expected.startsAt||current.endsAt!==expected.endsAt)throw Error('Weekly server schedule needs updating');
+ if(current.startsAt!==expected.startsAt||current.endsAt!==expected.endsAt||current.version!==expected.version||current.seed!==expected.seed)throw Error('Weekly server schedule needs updating');
  return result;
 }
 export const getBoard=week=>request(null,week);

@@ -208,10 +208,10 @@ export function golfProfile(s,hole=1){
 }
 // Draw exactly seven values per hole, keyed only to the campaign, event and hole.
 // Changing training choices never changes which random draws the golfer faces.
-function simulateGolf(s,count,scope){
+function simulateGolf(s,count,scope,adjustProfile){
  const holes=[];
  for(let i=0;i<count;i++){
-  const hole=i+1,{par,difficulty}=GOLF_HOLES[i%9],p=golfProfile(s,hole);
+  const hole=i+1,{par,difficulty}=GOLF_HOLES[i%9],raw=golfProfile(s,hole),p=adjustProfile?adjustProfile(raw,par):raw;
   let rng=hashSeed([s.seed,'golf-v4',scope,s.day,hole].join('|'));
   const u=Array.from({length:7},()=>{const r=randomNext(rng);rng=r.seed;return r.value});
   const fairway=par===3?null:u[0]<chance(.29+p.accuracy*.006+p.stability*.0015-difficulty);
@@ -238,8 +238,8 @@ function simulateGolf(s,count,scope){
  const summary=holes.reduce((a,h)=>{a.fairways+=Number(h.fairway===true);a.fairwayChances+=Number(h.fairway!==null);a.greens+=Number(h.green);a.scrambles+=Number(h.scramble);a.scrambleChances+=Number(!h.green);a.putts+=h.putts;a.penalties+=h.penalties;a.birdies+=Number(h.relative===-1);a.eagles+=Number(h.relative<=-2);a.bogeys+=Number(h.relative===1);a.doublePlus+=Number(h.relative>=2);return a},{fairways:0,fairwayChances:0,greens:0,scrambles:0,scrambleChances:0,putts:0,penalties:0,birdies:0,eagles:0,bogeys:0,doublePlus:0});
  return {holes,score,par,relative:score-par,rating:performanceRating(s),summary};
 }
-export function simulateTournament(s){
- const t=simulateGolf(s,36,'championship');
+export function simulateTournament(s,adjustProfile){
+ const t=simulateGolf(s,36,'championship',adjustProfile);
  return {...t,first:t.holes.slice(0,18).reduce((n,h)=>n+h.score,0),second:t.holes.slice(18).reduce((n,h)=>n+h.score,0)};
 }
 export function endDay(state){if(state.phase!=='playing')throw new Error('Campaign complete');let s=copy(state),actions=s.actions.filter(a=>a.day===s.day);const decision=currentDecision(s);if(decision&&!decision.result){s.decisions.push({day:s.day,id:decision.id,title:decision.title,option:'expired',label:'Expired',cost:0,time:0,energy:0,result:null})}const chosen=s.decisions.find(d=>d.day===s.day);if(!actions.length&&(!chosen||['decline','expired'].includes(chosen.option)))s.confidence=clamp(s.confidence-2,0,100);s.history.push({day:s.day,actions:actions.map(a=>a.id),market:{rates:{...s.market.rates},stock:{...s.market.stock},specials:[...s.market.specials]},money:s.money,stats:{...s.stats},fatigue:s.fatigue,trainingLoad:s.trainingLoad,decision:chosen?.option||null,rating:performanceRating(s),unusedTime:s.time});
