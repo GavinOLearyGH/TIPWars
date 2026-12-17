@@ -83,3 +83,9 @@ The four golfer tiles now show cumulative growth and their primary playing stren
 
 ### V0.6.2 — Compact golfer card
 Removed the duplicate daily campaign-progress accordion. Rating now displays the signed change since campaign start beside its current value; the four tiles retain dimension gains. The full development timeline stays in the championship recap. No engine or market changes, no save reset.
+
+## V0.7 — Championship Readiness
+- Presentation only. Days 24–30 include a compact readiness readout with opening and closing hole strain from the existing golf profile, current condition flags and a shortcut to Home recovery options. The readiness labels (below 10, 10–19.9, 20+ opening strain) are descriptive UI thresholds, not changes to the scoring engine. The final day has no overnight recovery before the tournament.
+- Continue the existing separate round reveal, now with observed round-one strain. Final results reconcile approach, recovery, putts and penalties for each round and show greens, scrambling and strain. The breakdown is descriptive, not a causal estimate of strokes lost to fatigue.
+- Compare the previous completed campaign (including different seeds with an explicit caveat), retain same-seed best comparisons, and replay recent campaigns directly from results. New archive entries include final condition and round scores; older local entries still work with missing metrics shown as dashes. History remains bounded to 20 completed attempts.
+- No change to engine.js, market, random draws, campaign length, V0.5 save keys or personal bests. No backend or accounts. The existing offline balance script is used for playtesting without tuning the rules.

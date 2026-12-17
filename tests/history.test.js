@@ -10,3 +10,20 @@ test('same-seed attempts remain separate; prior best excludes other profiles and
 test('local history is bounded to latest 20 attempts',()=>{
  let h=[];for(let i=0;i<25;i++)h=updateHistory(h,r(String(i))).history;assert.equal(h.length,20);assert.equal(h[0].id,'24');assert.equal(h.at(-1).id,'5');
 });
+
+import {previousCampaign} from '../src/history.js';
+test('previous completed campaign comparison survives reload and supports differing seeds',()=>{
+ const a=r('a','first'),b=r('b','second'),c=r('c','third');
+ const h=updateHistory(updateHistory([a],b).history,c).history;
+ assert.deepEqual(previousCampaign(h,c),b);
+ assert.deepEqual(previousCampaign(h,b),a);
+ assert.equal(previousCampaign(h,a),null);
+ assert.deepEqual(previousCampaign(h,r('new')),c);
+ assert.equal(previousCampaign([],c),null);
+});
+test('reopening an older complete save enriches its archive entry without duplicates or date changes',()=>{
+ const old={...r('old'),date:'2026-12-15',rating:86};
+ const updated=updateHistory([old],{...old,date:'2026-12-16',energy:45,load:50}).history;
+ assert.equal(updated.length,1);assert.equal(updated[0].date,old.date);
+ assert.equal(updated[0].energy,45);assert.equal(updated[0].load,50);
+});

@@ -35,3 +35,25 @@ test('event boosts only match the affected dimension and projected gain includes
  assert.ok(boosted.swing>plain.swing);assert.equal(boosted.skill,plain.skill);
  const a=performActivity(s,'nine');assert.equal(Math.round((a.stats.swing-s.stats.swing)*10)/10,boosted.swing);
 });
+
+import {championshipReadiness,championshipAnalysis} from '../src/experience.js';
+import {golfProfile} from '../src/engine.js';
+test('readiness uses exact current-condition hole profiles without changing the game',()=>{
+ const s={...newCampaign('readiness'),day:30,energy:45,fatigue:25,trainingLoad:55,setbackDays:1};
+ const before=JSON.stringify(s),r=championshipReadiness(s,golfProfile);
+ assert.deepEqual(r.opening,golfProfile(s,1));assert.deepEqual(r.closing,golfProfile(s,36));
+ assert.equal(r.issues.length,4);assert.equal(r.level,'High strain');assert.equal(JSON.stringify(s),before);
+ const fresh=championshipReadiness({...s,energy:100,fatigue:0,trainingLoad:0,setbackDays:0},golfProfile);
+ assert.equal(fresh.level,'Fresh');assert.ok(fresh.closing.strain<r.closing.strain);
+});
+test('round analysis reconciles stroke categories and strain for 100 seeded championships',()=>{
+ for(let i=0;i<100;i++){
+  const s=newCampaign('round-analysis-'+i),t=simulateTournament(s),a=championshipAnalysis(t.holes);
+  assert.equal(a.first.score,t.first);assert.equal(a.second.score,t.second);
+  assert.equal(a.components.reduce((sum,c)=>sum+c.first,0),t.first);
+  assert.equal(a.components.reduce((sum,c)=>sum+c.second,0),t.second);
+  assert.equal(a.components.reduce((sum,c)=>sum+c.delta,0),a.delta);
+  assert.equal(a.second.closingStrain,t.holes[35].strain);
+  assert.equal(a.first.scrambles+a.second.scrambles,t.summary.scrambles);
+ }
+});

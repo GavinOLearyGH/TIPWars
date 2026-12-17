@@ -224,3 +224,28 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .rating-change{font-size:11px;font-weight:750;color:#b4c9b5}
 .rating-change.positive{color:#9ee0ad}.rating-change.negative{color:#efb9a2}
 @media(min-width:700px){.rating-change{font-size:13px}}
+
+/* V0.7: only the final week adds a compact, read-only readiness panel. */
+.readiness{border-top:1px solid #47634d;margin-top:9px;padding-top:8px;text-align:left}
+.readiness-head,.readiness-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;line-height:1.35}
+.readiness-head strong{color:#e4c57b;white-space:nowrap}
+.readiness-head strong.fresh{color:#9ee0ad}.readiness-head strong.high{color:#efb9a2}
+.readiness-line{margin-top:5px;color:#bacbbb;font-size:11px}
+.readiness-line b{color:#dce7dc;white-space:nowrap}
+.readiness p{color:#b4c9b5;font-size:12px;line-height:1.4;margin:5px 0 0}
+.readiness-recovery{min-height:44px;margin-top:4px;width:100%;border:0;text-align:left;background:transparent;color:#efcb82;padding:5px 0;font-size:12px;font-weight:700}
+.round-analysis,.campaign-comparison{margin:12px 0;text-align:left;min-width:0}
+.round-analysis h2,.campaign-comparison h2{text-align:center;margin-bottom:8px}
+.round-verdict{font-size:14px;font-weight:700;color:#e4c57b;margin:8px 0}
+.round-analysis table,.campaign-comparison table{width:100%;border-collapse:collapse;font-size:13px;background:#172a1f;border:1px solid #405c46;border-radius:8px;overflow:hidden}
+.round-analysis th,.round-analysis td,.campaign-comparison th,.campaign-comparison td{padding:8px 6px;text-align:right;border-bottom:1px solid #314b38;font-variant-numeric:tabular-nums}
+.round-analysis th:first-child,.campaign-comparison th:first-child{text-align:left}
+.round-analysis thead,.campaign-comparison thead{color:#adc2b0;background:#203a2a}
+.round-analysis tbody th,.campaign-comparison tbody th{font-weight:500}
+.analysis-total{font-weight:750;background:#203a2a}
+.round-metrics{display:grid;gap:5px;margin:9px 0}
+.round-metrics span{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#b4c9b5}
+.round-metrics b{color:#dce7dc;white-space:nowrap}
+.round-analysis>p:last-child,.campaign-comparison>p:last-child{font-size:12px;color:#b4c9b5;line-height:1.4;margin:8px 0 0}
+.final .campaign-history{max-width:none;width:100%}
+.reveal-strain{max-width:400px;margin:0 auto;width:100%}
