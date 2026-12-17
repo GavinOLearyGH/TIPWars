@@ -5,11 +5,11 @@ import {championshipConditions} from '../src/conditions.js';
 const count=Number(process.argv[2])||200;
 const cohorts={fast:[],long:[]};
 for(let i=0;Object.values(cohorts).some(a=>a.length<count);i++){
- const seed='v21-fit-'+i,c=championshipConditions(seed),course=rules.championshipIntelligence(seed,1,rules.VERSION).id;
+ const seed='v21-fit-'+i,c=championshipConditions(seed),course=rules.championshipIntelligence(seed,1,rules.PREMIUM_VERSION).id;
  if(course==='short'&&c.surface.name==='Firm greens'&&!c.rounds.some(w=>w.name==='Wet')&&cohorts.fast.length<count)cohorts.fast.push(seed);
  if(course==='long'&&c.surface.name==='Soft fairways'&&cohorts.long.length<count)cohorts.long.push(seed);
 }
-for(const [cohort,seeds] of Object.entries(cohorts))for(const version of [rules.SPECIALIST_VERSION,rules.VERSION]){
+for(const [cohort,seeds] of Object.entries(cohorts))for(const version of [rules.SPECIALIST_VERSION,rules.PREMIUM_VERSION]){
  const result={distance:[],pace:[]};
  for(const seed of seeds){
   let s=rules.newCampaign(seed,'balanced',version);

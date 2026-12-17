@@ -21,7 +21,7 @@ test('Links playtest seed reports actual eligible holes, not forecast or trained
 });
 test('matched specialist diagnostic is deterministic, non-mutating, and preserves the recorded result',()=>{
  for(let i=0;i<24;i++){
-  const g=campaign('review-'+i),snapshot=JSON.stringify(g),r=specialistReview(g);
+  const g=campaign('review-'+i,i%2?rules.PREMIUM_VERSION:rules.VERSION),snapshot=JSON.stringify(g),r=specialistReview(g);
   assert.ok(r.count>0);assert.equal(r.cost,r.count*8);assert.equal(r.hours,r.count);
   assert.equal(r.comparison.actual,g.tournament.score);
   assert.deepEqual(r,specialistReview(JSON.parse(snapshot)));

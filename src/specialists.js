@@ -9,8 +9,8 @@ export const SPECIALTIES=Object.freeze([
 ]);
 export const SPECIALTY_MAX=12;
 export const GENERAL_FACTOR=.65;
-export const hasSpecialists=s=>['0.20.0','0.21.0'].includes(s?.version);
-export const focusPremium=s=>s?.version==='0.21.0'?{cost:8,time:1}:{cost:0,time:0};
+export const hasSpecialists=s=>['0.20.0','0.21.0','0.23.0'].includes(s?.version);
+export const focusPremium=s=>['0.21.0','0.23.0'].includes(s?.version)?{cost:8,time:1}:{cost:0,time:0};
 const round=x=>Math.round(x*10)/10;
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 export const specialtyLevels=s=>Object.fromEntries(SPECIALTIES.map(f=>[f.id,round((s.actions||[]).filter(a=>a.focus===f.id).reduce((n,a)=>n+a.focusGain,0))]));
@@ -44,7 +44,7 @@ export function specialistLayout(s,layout){
  return layout.map(h=>{
   const d=levels.distance/12*.7,f=levels.flight/12*.7,r=levels.scramble/12*.7,p=levels.pace/12*.7,l=levels.lies/12*.7;
   const long=h.type==='long',narrow=h.type==='narrow',exposed=h.type==='exposed',rough=h.type==='recovery'||h.surface==='Thick rough',fast=h.type==='green'||h.weather==='Dry and fast'||h.surface==='Firm greens',wind=h.weather==='Crosswinds',wet=h.weather==='Wet'||h.surface==='Soft fairways';
-  if(s.version==='0.21.0')return {...h,
+  if(['0.21.0','0.23.0'].includes(s.version))return {...h,
    fairway:(h.fairway||0)-f*(narrow?.14:wind?.095:0)-l*(exposed?.055:0),
    penalty:(h.penalty||0)-f*(narrow?.045:wind?.025:0),
    approach:(h.approach||0)-d*(h.par===3?0:long?.17:wet?.10:0)-l*(exposed?.145:0)-f*((wind||narrow)?.065:0),

@@ -35,6 +35,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  await import('../src/app.js');
  assert.match(app.html,/Weekly Challenge/);assert.match(app.html,/RESUME CAMPAIGN/);assert.match(app.html,/30 virtual days to prepare for a 36-hole championship/);assert.match(app.html,/Play in about 15 minutes/);assert.match(app.html,/Can you outthink the field/);assert.match(app.html,/Closes Sunday · 6 PM ET/);
  const classic=local.get('tipwars.v05.save');
+ const oldBest=JSON.stringify({score:136,relative:-8,seed:'old-best'});local.set('tipwars.v20.best',oldBest);
  el('classic-new').onclick();assert.match(app.html,/Choose your starting golfer/);assert.match(app.html,/Natural Talent/);assert.match(app.html,/Base cash <b>\$280/);assert.match(app.html,/Confidence <b>57/);assert.match(app.html,/profile-balanced[^>]*checked/);el('profile-talent').checked=true;el('profile-talent').onchange();el('seed').value='new';approve=false;el('start').onclick();assert.equal(local.get('tipwars.v05.save'),classic);el('home-back').onclick();approve=true;
  el('weekly-entry').onclick();await tick();assert.match(el('weekly-board').innerHTML,/unavailable/);assert.match(app.html,/6 PM ET/);
  el('weekly-practice').onclick();assert.match(app.html,/WEEKLY · PRACTICE/);assert.match(app.html,/TIP Says/);assert.match(app.html,/Championship intelligence/);assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Next report · Day 8/);assert.doesNotMatch(app.html,/Final forecast/);el("tip-briefing-close").onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/);
@@ -49,7 +50,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get((d.version==="0.14.0"?V14_WEEKLY_PREFIX:WEEKLY_PREFIX)+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.22/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.23/);
  assert.doesNotMatch(app.html,/Campaign insights/);assert.match(app.html,/Specialist preparation/);
  el("tip-briefing-close").onclick();assert.match(el("activities").innerHTML,/Specialist options · \$8|Specialist options · \+\$8/);assert.match(el("activities").innerHTML,/STANDARD/);assert.match(el("activities").innerHTML,/65% of normal development/);
  const focus=el("activities").querySelectorAll("[data-action]").find(b=>b.dataset.focus==="pace");
@@ -58,6 +59,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.match(app.html,/ROUND 1 OF 2/);assert.doesNotMatch(app.html,/Campaign insights/);el('round-two').onclick();
  assert.match(app.html,/Campaign insights/);assert.match(app.html,/Replay the same seed to test your strategy/);assert.match(app.html,/REPLAY SAME SEED/);
  assert.match(app.html,/matching holes/);assert.match(app.html,/Same golfer, specialist effects off/);assert.match(app.html,/36-hole scorecard/);assert.match(app.html,/Your development/);assert.equal((app.html.match(/class="golf-scorecard"/g)||[]).length,4);assert.equal((app.html.match(/aria-label="\d+ strokes,/g)||[]).length,36);assert.doesNotMatch(app.html,/<p>stretch:/);
+ assert.equal(local.get('tipwars.v20.best'),oldBest);assert.ok(local.get('tipwars.v23.best'));
  el('same-seed').onclick();assert.match(app.html,/Day 1/);
  el('reset').onclick();el('classic-new').onclick();el('profile-veteran').checked=true;el('profile-veteran').onchange();el('seed').value='profile-selection';el('start').onclick();const chosen=JSON.parse(local.get('tipwars.v05.save'));assert.equal(chosen.profile,'veteran');assert.equal(chosen.seed,'profile-selection');assert.deepEqual(chosen.stats,{stretch:35,strength:38,swing:41,skill:59});
 

@@ -1,6 +1,6 @@
 // V0.9 planning layer. Existing V0.8 markets, events, activity accounting,
 // development and scoring remain the source of truth.
-import * as base from './engine.js?v=0.21';
+import * as base from './engine.js?v=0.23';
 export const VERSION='0.9.0';
 const catalog=id=>base.ACTIVITY_CATALOG.find(a=>a.id===id);
 const priceText=n=>n<0?'Earn $'+(-n):'$'+n;

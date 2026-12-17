@@ -7,7 +7,7 @@ const target={long:['distance'],precision:['flight'],short:['scramble','pace'],l
 const quota=Number(process.argv[2])||8, profiles=rules.STARTING_PROFILES.map(x=>x.id);
 const counts={},seeds=[];
 for(let i=0;seeds.length<quota*20;i++){
- const seed=(process.argv[3]==='limited'?'v21-independent-':'v21-tradeoff-')+i,course=rules.championshipIntelligence(seed,1,rules.VERSION).id;
+ const seed=(process.argv[3]==='limited'?'v21-independent-':'v21-tradeoff-')+i,course=rules.championshipIntelligence(seed,1,rules.PREMIUM_VERSION).id;
  const p=profiles.find(p=>(counts[course+'|'+p]||0)<quota);if(!p)continue;
  counts[course+'|'+p]=(counts[course+'|'+p]||0)+1;seeds.push({seed,course,p});
 }
@@ -28,7 +28,7 @@ for(const [i,{seed,course,p}] of seeds.entries()){
  const conditions=championshipConditions(seed), row={seed,course,p,surface:conditions.surface.name,weather:conditions.rounds.map(x=>x.name),result:{}};
  for(const plan of plans){
   const natural=plan.startsWith('natural'),kind=plan.replace('natural-','').replace('6',''),limit=plan.endsWith('6')?6:Infinity;
-  const e={...rules,performActivity(s,id){
+  const e={...rules,newCampaign:(seed,p)=>rules.newCampaign(seed,p,rules.PREMIUM_VERSION),performActivity(s,id){
    if(kind==='standard'||s.day>=27||s.actions.filter(a=>a.focus).length>=limit)return rules.performActivity(s,id);
    const levels=specialtyLevels(s),w=weights(s,course);
    const opts=rules.focusOptions(s,id).filter(f=>!rules.activityAvailability(s,id,f.id)&&(

@@ -328,3 +328,42 @@ investment with course fit and observed play. The local comparison archive
 records championship, surface, weather, specialist investment, booked hours
 and positive booking/decision spend (excluding incidental expenses), remaining
 cash and performance metrics; missing older records display a dash.
+
+## V0.23 — Course experience balance
+
+New Classic campaigns double the course experience coefficients in the
+championship playing profile: accuracy +0.90, touch +0.70 per experience
+point (formerly +0.45 and +0.35). At the unchanged 12-point cap, this
+contributes up to 10.8 accuracy and 8.4 touch before clamping and course
+conditions. XP acquisition, rating, training, pricing, club competitions,
+specialties, external markets and seeded championship draws are unchanged.
+Prior Classic saves and same-seed replays retain their rules; V0.23 has a
+separate personal best. Weekly remains Rules V0.17.
+
+Reproduce the balance study with
+`node scripts/course-experience-balance.mjs 5` (optional shard index and
+shard count arguments). 100 seed/profile combinations, five seeds per
+course/profile cell, eight heuristic strategies, both V0.21 and V0.23:
+1,600 full campaigns. Lower scores are better.
+
+| Strategy | V0.21 | V0.23 | Mean course XP |
+| --- | ---: | ---: | ---: |
+| Cheapest available paid activity | 187.20 | 187.20 | 0.00 |
+| Most expensive available paid activity | 167.56 | 165.44 | 7.06 |
+| Balanced | 144.61 | 143.94 | 2.63 |
+| Report-aware | 144.80 | 143.69 | 5.63 |
+| Report-aware, moderate course emphasis | 146.02 | 143.72 | 10.64 |
+| Course-first | 153.76 | 150.72 | 12.00 |
+| Report-aware, targeted specialists | 144.47 | 143.28 | 5.63 |
+| Report-aware, blind specialists | 144.13 | 142.88 | 5.60 |
+
+All paired policies had identical resource, training, rating and specialist
+outcomes. The moderate course emphasis was near parity with balanced
+preparation; the course-first strategy remained considerably worse. In
+the Short Game Test cohort, moderate course emphasis averaged 141.15
+versus 142.50 balanced. The blind specialist policy booked more specialist
+sessions (1.66 vs 0.44 per campaign); its marginal lead does not establish
+that mismatched specialists are beneficial. All strategies are heuristics,
+not optimized play; cross-policy differences include resource allocation.
+The actual implementation applies the multiplier before rounding/clamping,
+unlike the earlier approximate rescoring exercise.

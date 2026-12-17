@@ -4,7 +4,7 @@ import * as rules from '../src/rules.js';
 import {SPECIALTIES,focusPremium,specialtyLevels,specialistLayout} from '../src/specialists.js';
 test('V0.21 prices focused practice, shares booking, and keeps standard unchanged',()=>{
  for(const f of SPECIALTIES){
-  const s=rules.newCampaign('premium-'+f.id);Object.assign(s,{money:1000,time:8,energy:100});
+  const s=rules.newCampaign('premium-'+f.id,'balanced',rules.PREMIUM_VERSION);Object.assign(s,{money:1000,time:8,energy:100});
   const a=rules.getActivity(s,f.parent),normal=rules.performActivity(s,f.parent),focused=rules.performActivity(s,f.parent,f.id);
   const p=focusPremium(s);
   assert.deepEqual(p,{cost:8,time:1});
@@ -25,7 +25,7 @@ test('V0.21 prices focused practice, shares booking, and keeps standard unchange
 });
 test('dry short-game holes receive no distance bonus; relevant skills transfer',()=>{
  const holes=[{par:4,type:'green',weather:'Dry and fast',surface:'Firm greens'},{par:5,type:'long',weather:'Wet',surface:'Soft fairways'}];
- const state=rules.newCampaign('focus-layout');
+ const state=rules.newCampaign('focus-layout','balanced',rules.PREMIUM_VERSION);
  const add=(id,focus)=>({...state,actions:[{id,focus,focusGain:8,day:1}]});
  const distance=specialistLayout(add('range','distance'),holes),pace=specialistLayout(add('short','pace'),holes);
  assert.equal(distance[0].approach,0);assert.equal(distance[0].reach,0);assert.ok(distance[1].approach<0);
@@ -33,7 +33,7 @@ test('dry short-game holes receive no distance bonus; relevant skills transfer',
 });
 test('new standard campaigns remain identical to V0.20; old specialist prices preserved',()=>{
  for(let i=0;i<8;i++){
-  let a=rules.newCampaign('standard-'+i),b=rules.newCampaign(a.seed,a.profile,rules.SPECIALIST_VERSION);
+  let a=rules.newCampaign('standard-'+i,'balanced',rules.PREMIUM_VERSION),b=rules.newCampaign(a.seed,a.profile,rules.SPECIALIST_VERSION);
   while(a.phase==='playing'){
    for(const id of ['range','short','nine','rest','mobility','job'])if(!rules.activityAvailability(a,id)){a=rules.performActivity(a,id);b=rules.performActivity(b,id)}
    a=rules.endDay(a);b=rules.endDay(b);

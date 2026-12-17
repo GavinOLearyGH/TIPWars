@@ -200,7 +200,8 @@ export function golfProfile(s,hole=1){
  const inRound=(hole-1)%18,second=hole>18?1:0;
  const strain=Math.max(0,s.fatigue*.38+(100-s.energy)*.26+Math.max(0,s.trainingLoad-40)*.25+(s.setbackDays>0?8:0)
   +inRound*(.85-fitness*.006)+second*(5-fitness*.045));
- const experience=courseExperience(s),mental=(s.confidence-50)*.12+(s.form-50)*.16;
+ // V0.23 doubles championship course-experience transfer; older rules retain original coefficients.
+ const experience=courseExperience(s)*(s.version==='0.23.0'?2:1),mental=(s.confidence-50)*.12+(s.form-50)*.16;
  return {strain:round(strain),drive:round(clamp(x.strength+.18*(x.stretch-50)-strain*.65,0,100)),
   accuracy:round(clamp(x.swing+.27*(x.stretch-50)+mental+s.equipment+experience*.45-strain,0,100)),
   touch:round(clamp(x.skill+mental+experience*.35-strain*.60,0,100)),

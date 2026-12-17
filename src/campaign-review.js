@@ -1,8 +1,8 @@
 // Read-only post-championship diagnostics. Never change a save or the engine.
-import {championshipIntelligence,simulateWeatherChampionship} from './championship.js?v=0.21';
-import {conditionedLayout} from './conditions.js?v=0.21';
-import {SPECIALTIES,specialtyLevels,specialistLayout,focusPremium,hasSpecialists} from './specialists.js?v=0.21';
-import {hasChampionship} from './rules.js?v=0.21';
+import {championshipIntelligence,simulateWeatherChampionship} from './championship.js?v=0.23';
+import {conditionedLayout} from './conditions.js?v=0.23';
+import {SPECIALTIES,specialtyLevels,specialistLayout,focusPremium,hasSpecialists} from './specialists.js?v=0.23';
+import {hasChampionship} from './rules.js?v=0.23';
 
 const withoutFocus=(g,except=null)=>({...g,actions:g.actions.map(a=>{
  if(a.focus===except)return {...a};
@@ -17,7 +17,7 @@ const reasons={
  lies:'Exposed terrain'
 };
 export function specialistReview(g){
- if(g.version!=='0.21.0'||g.phase!=='complete'||g.tournament?.holes?.length!==36)return null;
+ if(!['0.21.0','0.23.0'].includes(g.version)||g.phase!=='complete'||g.tournament?.holes?.length!==36)return null;
  const layout=conditionedLayout(g.seed,championshipIntelligence(g.seed,30,g.version).layout);
  const neutral=withoutFocus(g),base=specialistLayout(neutral,layout),levels=specialtyLevels(g);
  const rows=SPECIALTIES.map(f=>{
