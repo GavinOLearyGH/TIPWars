@@ -392,3 +392,14 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .classic-launch small{color:#bfc3c7;font-size:12px}
 .classic-launch .classic-duration{text-align:center}
 @media(max-width:350px){.profile-panel{padding:9px}.profile-grid{gap:6px}.profile-card{padding:8px 6px}.profile-name{font-size:13px}.profile-description{font-size:11px}.profile-stat>span:first-child{font-size:9px}.profile-option>input{right:7px}}
+
+/* V0.17: one-time, modal TIP intelligence briefings. */
+.tip-briefing{width:min(92vw,440px);max-height:85dvh;overflow:auto;padding:22px;border:1px solid #a78b52;border-radius:14px;background:#282c30;color:#f4f3ef;margin:auto;box-sizing:border-box}
+.tip-briefing::backdrop{background:rgba(15,17,19,.76)}
+.tip-briefing .intel-heading{font-size:15px}
+.tip-briefing .intel-heading small{color:#bfc3c7;font-weight:500}
+.tip-briefing h2{font-size:23px;margin:15px 0 8px}
+.tip-briefing .briefing-course{color:#e5c681;font-weight:650;margin:0 0 12px}
+.tip-briefing .briefing-observation{font-size:17px;line-height:1.45;margin:0 0 18px}
+.tip-briefing .intel-next{color:#bfc3c7;font-size:12px}
+.tip-briefing button{width:100%;margin-top:14px}

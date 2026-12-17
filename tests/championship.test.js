@@ -27,7 +27,7 @@ test('playing pressure differentiates strengths without mutating the golfer or s
 });
 test('V0.14 preserves every pre-championship state, market and competition decision under identical choices',()=>{
  for(const seed of ['mxqz9cct-81050','scenario-3','scenario-11','scenario-23']){
-  let a=rules.newCampaign(seed,'balanced'),b=rules.newCampaign(seed,'balanced','0.10.0');
+  let a=rules.newCampaign(seed,'balanced',VERSION),b=rules.newCampaign(seed,'balanced','0.10.0');
   for(let day=1;day<=30;day++){
    assert.deepEqual({...a,version:b.version},b);
    const d=rules.currentDecision(a);

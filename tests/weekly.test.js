@@ -27,7 +27,7 @@ test('summer and both DST transition weeks keep the 6 PM local cutoff',()=>{
  assert.equal(weeklyDefinition(fall.endsAt).week,'2026-11-02');
 });
 test('official and practice are exactly the same as Classic under same seed and profile',()=>{
- let a=createWeeklyRun(week,'official','a',now),b=createWeeklyRun(week,'practice','b',now),classic=newCampaign(a.game.seed,'balanced');
+ let a=createWeeklyRun(week,'official','a',now),b=createWeeklyRun(week,'practice','b',now),classic=newCampaign(a.game.seed,'balanced',a.game.version);
  assert.deepEqual(a.game,classic);assert.deepEqual(a.game,b.game);
  for(let day=1;day<=30;day++){
   if(!activityAvailability(classic,'mobility')){
