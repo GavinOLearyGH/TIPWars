@@ -22,7 +22,7 @@ export function definitionFor(week){
  if(!Number.isFinite(monday.getTime())||monday.toISOString().slice(0,10)!==week||monday.getUTCDay()!==1)throw new Error('Invalid challenge week');
  const startsAt=sundayCutoff(new Date(monday.getTime()-DAY));
  const endsAt=sundayCutoff(new Date(monday.getTime()+6*DAY));
- return {week,seed:'tipwars-weekly-v1-'+week,profile:WEEKLY_PROFILE,version:week<'2026-12-14'?'0.10.0':week<'2026-12-21'?'0.14.0':WEEKLY_RULES,startsAt,endsAt};
+ return {week,seed:'tipwars-weekly-v1-'+week,profile:WEEKLY_PROFILE,version:week<'2026-12-14'?'0.10.0':WEEKLY_RULES,startsAt,endsAt};
 }
 export function weeklyDefinition(now=new Date()){
  const d=new Date(now);if(!Number.isFinite(d.getTime()))throw new Error('Invalid date');

@@ -29,8 +29,8 @@ test('all 30 daily markets keep the fixed prices and identical other seeded offe
  }
  assert.ok(rules.validateSave(a));assert.deepEqual(a.tournament,b.tournament);
 });
-test('weekly price change starts at next Sunday cutoff and replays verify',()=>{
- assert.equal(definitionFor('2026-12-14').version,'0.14.0');
+test('weekly test starts on V0.17 immediately and replays verify',()=>{
+ assert.equal(definitionFor('2026-12-14').version,rules.VERSION);
  assert.equal(definitionFor('2026-12-21').version,rules.VERSION);
  const now='2026-12-20T23:00:00Z';let a=createWeeklyRun('2026-12-21','official','new',now);
  assert.equal(rules.getActivity(a.game,'mobility').cost,8);
