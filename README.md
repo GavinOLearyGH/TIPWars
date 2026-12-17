@@ -208,3 +208,6 @@ Golfer attribute tiles and championship demand levels are now read-only. Intelli
 
 ### V0.17 — Strategic Balance
 TIP delivers one-time modal championship briefings on days 1, 8, 16 and 24. Dismissing a briefing removes it from gameplay and remembers the acknowledgement locally per attempt. Course observations remain in the completed campaign archive. No demand matrix or training shortcuts during preparation. New Rules V0.17 campaigns charge fixed $8 mobility and $12 dedicated Recovery Session fees; overnight recovery remains free. Existing V0.14 and earlier saves retain their prices and rules. All other market rates, training effects and scoring remain unchanged. The current December 14 test week uses V0.17 immediately by request, because ranked play is not yet deployed. Prior V0.14 weekly test data stays in its old local namespace but is not read as an active V0.17 attempt. Sunday 6 PM ET remains the cutoff. Deploy the updated server before using the new weekly schedule.
+
+### V0.17.1 — Development Market
+Paid development activities display by current daily price, low to high, in All, location filters and Offers. Special and value tags remain visible without priority sorting. Income activities are grouped under Earn Cash, highest pay first. UI only; Rules V0.17, existing saves and Weekly Challenge mechanics are unchanged.

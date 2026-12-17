@@ -403,3 +403,6 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .tip-briefing .briefing-observation{font-size:17px;line-height:1.45;margin:0 0 18px}
 .tip-briefing .intel-next{color:#bfc3c7;font-size:12px}
 .tip-briefing button{width:100%;margin-top:14px}
+
+/* V0.17.1: keep income opportunities separate from paid development. */
+.market-group-heading{margin:10px 0 2px;padding-top:12px;border-top:1px solid #484d53;font-size:17px;color:#f4f3ef}

@@ -33,7 +33,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  el('weekly-entry').onclick();await tick();assert.match(el('weekly-board').innerHTML,/unavailable/);assert.match(app.html,/6 PM ET/);
  el('weekly-practice').onclick();assert.match(app.html,/WEEKLY · PRACTICE/);assert.match(app.html,/TIP Says/);assert.match(app.html,/Championship intelligence/);assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Next report · Day 8/);assert.doesNotMatch(app.html,/Final forecast/);el("tip-briefing-close").onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/);
  readOnly();
- const all=el('activities').innerHTML;assert.match(all,/Mobility Session/);assert.match(all,/Range Practice/);
+ const all=el('activities').innerHTML;assert.match(all,/Mobility Session/);assert.match(all,/Range Practice/);assert.ok(all.indexOf('Mobility Session')<all.indexOf('Recovery Session'));assert.ok(all.indexOf('Earn Cash')<all.indexOf('Part-Time Shift'));assert.ok(all.indexOf('Earn Cash')>all.indexOf('Range Practice'));assert.match(app.html,/Price: low to high/);
  const homeFilter=el('filters').querySelectorAll('button').find(b=>b.dataset.filter==='home');homeFilter.onclick();assert.match(app.html,/data-filter="home" aria-pressed="true"/);assert.match(el('activities').innerHTML,/Mobility Session/);assert.doesNotMatch(el('activities').innerHTML,/Range Practice/);
  el('offers').onclick();assert.match(app.html,/id="offers" class="all-locations active"/);el('all-locations').onclick();assert.match(el('activities').innerHTML,/Range Practice/);
  el('advance').onclick();el('reset').onclick();el('weekly-menu-entry').onclick();online=true;el('home-back').onclick();el('weekly-menu-entry').onclick();await tick();
@@ -43,7 +43,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get((d.version==="0.14.0"?V14_WEEKLY_PREFIX:WEEKLY_PREFIX)+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.17/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.17\.1/);
  assert.doesNotMatch(app.html,/Campaign insights/);
  for(let day=1;day<=30;day++){readOnly();if(day===8){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Next report · Day 16/)}if(day===24){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Final conditions confirmed/)}if([1,8,16,24].includes(day)){el('tip-briefing-close').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/);el('all-locations').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/)}else assert.doesNotMatch(app.html,/id="tip-briefing"/);el('advance').onclick();}
  assert.match(app.html,/ROUND 1 OF 2/);assert.doesNotMatch(app.html,/Campaign insights/);el('round-two').onclick();
