@@ -1,0 +1,138 @@
+/* TIP Design System 1.1.0 — Competition theme, incremental TIPWars migration.
+   Scoped to the game; engine and data contracts remain independent. */
+[data-tip-theme="competition"] {
+  color-scheme: dark;
+  --tip-bg: #181B1E;
+  --tip-surface: #282C30;
+  --tip-surface-raised: #33383E;
+  --tip-text: #F4F3EF;
+  --tip-muted: #BFC3C7;
+  --tip-border-subtle: #3C4045;
+  --tip-border-control: #899097;
+  --tip-action-primary: #D9B975;
+  --tip-action-text: #181B1E;
+  --tip-action-hover: #E5C681;
+  --tip-action-active: #C9A761;
+  --tip-focus: #D9B975;
+  --tip-success: #65BC93;
+  --tip-warning: #E5C681;
+  --tip-error: #D99187;
+  --tip-info: #9CC7ED;
+  --tip-verified: #65BC93;
+  --tip-disabled-bg: #33383E;
+  --tip-disabled-text: #BFC3C7;
+  --tip-font-ui: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --tip-type-xs: .8125rem;
+  --tip-type-sm: .875rem;
+  --tip-type-body: 1rem;
+  --tip-type-h2: 1.375rem;
+  --tip-type-h1: 1.75rem;
+  --tip-leading-body: 1.5;
+  --tip-leading-heading: 1.15;
+  --tip-space-1: .25rem;
+  --tip-space-2: .5rem;
+  --tip-space-3: .75rem;
+  --tip-space-4: 1rem;
+  --tip-radius-md: 8px;
+  --tip-radius-lg: 16px;
+  --tip-touch-target: 48px;
+  --tip-layout-app: 560px;
+  --tip-layout-game-wide: 920px;
+  --tip-safe-top: env(safe-area-inset-top, 0px);
+  --tip-safe-bottom: env(safe-area-inset-bottom, 0px);
+  font-family: var(--tip-font-ui);
+  background: var(--tip-bg);
+  color: var(--tip-text);
+}
+#app { max-width: var(--tip-layout-game-wide); min-height: 100vh; min-height: 100dvh; }
+.menu-screen { max-width: var(--tip-layout-app); }
+.tip-crest { display: inline-block; flex-shrink: 0; width: 24px; height: 26px; color: var(--tip-action-primary); }
+.menu-card, .play .status, .play .stats, .play .market, .play .event,
+.final .result-detail, .campaign-insights, .championship-intel { border-radius: var(--tip-radius-lg); }
+.menu-card { padding: var(--tip-space-4); }
+.home-screen .menu-card, .classic-setup-screen .profile-panel { padding: var(--tip-space-3); }
+.home-screen .menu-card { gap: var(--tip-space-2); }
+.menu-title { font-size: var(--tip-type-h1); }
+.menu-card h2 { font-size: var(--tip-type-h2); }
+.menu-card p { font-size: var(--tip-type-sm); line-height: 1.4; }
+.help-screen .help-intro, .help-screen .menu-card p, .help-screen .menu-card li { font-size: var(--tip-type-body); line-height: var(--tip-leading-body); }
+/* Match the TIP7/TIP9 product-first header, retaining Competition gold. */
+.product-brand { display: flex; align-items: center; gap: var(--tip-space-2); min-width: 0; text-align: left; }
+.product-brand .tip-crest { width: 28px; height: 30px; }
+.product-brand .brand-copy { min-width: 0; }
+.product-brand .brand-name, .home-screen .home-brand .brand-name { font-size: 24px; font-weight: 850; line-height: 1.04; letter-spacing: -1px; margin: 0; }
+.product-brand .brand-name span { color: var(--tip-action-primary); font-size: inherit; letter-spacing: inherit; }
+.product-brand small { font-size: var(--tip-type-xs); letter-spacing: 0; font-weight: 400; color: var(--tip-muted); line-height: 1.25; margin-top: 4px; }
+.home-screen .home-brand, .menu-header { text-align: left; padding: 0 0 var(--tip-space-3); border-bottom: 1px solid var(--tip-border-subtle); }
+.home-intro { text-align: left; padding: var(--tip-space-1) 0; }
+.home-intro .pillar-label { color: var(--tip-muted); font-size: var(--tip-type-xs); margin: 0 0 6px; }
+.home-intro .home-tagline { font-size: clamp(19px, 5vw, 24px); line-height: 1.15; letter-spacing: -.5px; margin: 0 0 4px; }
+.home-intro .home-format { font-size: var(--tip-type-xs); color: var(--tip-muted); margin: 0; line-height: 1.3; }
+.menu-header .ghost, .top .ghost { flex-shrink: 0; }
+#app button { min-height: var(--tip-touch-target); min-width: var(--tip-touch-target); max-width: 100%; touch-action: manipulation; }
+#app :is(.primary, .ghost, .mode-button, .all-locations, .filters button, .action button, .focus-choice, .menu-record-button) { border-radius: var(--tip-radius-md); }
+#app .primary, #app .action button:not(:disabled) { background: var(--tip-action-primary); color: var(--tip-action-text); }
+#app :is(.ghost, .focus-choice, .all-locations:not(.active), .filters button:not(.active), .menu-record-button) { border-color: var(--tip-border-control); }
+#app .menu-card .mode-button { background: var(--tip-surface-raised); border-color: var(--tip-border-control); color: var(--tip-text); }
+#app :is(.primary, .menu-card .mode-button) { font-size: var(--tip-type-body); white-space: normal; line-height: 1.2; }
+#app :is(.menu-text-button, .ghost, .filters button, .all-locations, .action button) { font-size: var(--tip-type-xs); }
+#app .activity h3 { font-size: var(--tip-type-body); }
+#app .action button { overflow-wrap: anywhere; }
+#app button:disabled { opacity: 1; color: var(--tip-disabled-text); background: var(--tip-disabled-bg); border-color: var(--tip-border-subtle); }
+#app :is(button, input, select, summary, a):focus-visible { outline: 3px solid var(--tip-focus); outline-offset: 3px; }
+#app input:not([type="radio"]), #app select { min-height: var(--tip-touch-target); font-size: var(--tip-type-body); border-color: var(--tip-border-control); }
+.profile-option .profile-card, .seed-options { border-color: var(--tip-border-control); }
+.profile-option>input:checked+.profile-card { border-color: var(--tip-action-primary); }
+#app details > summary { min-height: var(--tip-touch-target); align-content: center; }
+#app .practice-focus summary, #app .specialty-panel summary { line-height: 1.35; }
+#app .market .sectionhead { flex-wrap: wrap; }
+#app .market-switch { flex-wrap: wrap; }
+#app .shared-board th[scope="row"] { overflow-wrap: anywhere; text-align: left; }
+#app .shared-board table { font-variant-numeric: tabular-nums; }
+#app .resources strong, #app .cost, #app .rounds strong, #app .finalscore { font-variant-numeric: tabular-nums; }
+#app .track, #app .progress, #app .specialty-track { background: #41464c; }
+#app .profile-track { background: #484d53; }
+html:has(.play) { scroll-padding-bottom: 110px; }
+@media (hover:hover) and (pointer:fine) {
+  #app .primary:not(:disabled):hover, #app .action button:not(:disabled):hover { background: var(--tip-action-hover); }
+  #app :is(.ghost,.focus-choice,.menu-record-button):not(:disabled):hover { background: var(--tip-surface-raised); }
+}
+#app .primary:not(:disabled):active { background: var(--tip-action-active); }
+@media (max-width: 350px) {
+  .home-screen .menu-card { padding: var(--tip-space-2); gap: 6px; }
+  #app .menu-card h2 { font-size: 20px; }
+  #app .menu-card .primary, #app .menu-card .mode-button { font-size: var(--tip-type-sm); }
+  #app .play .bottom .primary { font-size: var(--tip-type-sm); }
+  #app .market-switch { gap: 4px; }
+}
+@media (max-height: 720px) and (max-width: 560px) {
+  .home-screen { gap: 6px; }
+  .home-screen .menu-card { padding: 10px; gap: 5px; }
+  .home-intro .home-tagline { font-size: 19px; }
+}
+@media (max-height: 500px) { #app .play .status { position: static; } }
+@media (prefers-reduced-motion: reduce) { #app *, #app *::before, #app *::after { scroll-behavior: auto !important; } }
+
+/* Normal shell parity: no second safe-area padding; game-specific compact top stays intact. */
+.menu-screen, .home-screen, .classic-setup-screen {
+  padding:0 16px calc(12px + var(--tip-safe-bottom));
+  max-width:var(--tip-layout-app);
+}
+.menu-screen > .tip-app-header { margin:0 -16px calc(24px - 12px); }
+.home-screen > .tip-app-header, .classic-setup-screen > .tip-app-header { margin-bottom:calc(24px - 8px); }
+.tip-app-header h2,.tip-app-header h3 {margin-bottom:0}
+.tip-app-header__mark svg {color:var(--tip-action-primary)}
+.normal-title-row {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.normal-title-row .menu-title {margin:0;min-width:0;overflow-wrap:anywhere}
+.normal-title-row .ghost {flex:none}
+.home-intro {padding:0}
+.master-brand {text-align:center;color:var(--tip-muted);font-size:12px;margin:0;line-height:1.4}
+.results-local-nav {display:flex;justify-content:flex-end;margin:0 auto;width:100%;max-width:560px;}
+#app > .tip-app-header + .final {padding-top:24px}
+#app .tip-app-header__menu, #app .tip-product-nav__close {width:48px;height:48px;padding:0}
+#app .tip-app-header__name {color:var(--tip-text)}
+#app .tip-product-nav__link {min-width:0}
+#app .tip-product-nav__link small {color:var(--tip-muted)}
+#app .tip-product-nav__current {cursor:default}
+@media(max-width:350px){.menu-screen > .tip-app-header {margin-bottom:calc(24px - 9px)}.home-screen > .tip-app-header{margin-bottom:calc(24px - 6px)}}
+@media(max-height:720px) and (max-width:560px){.home-screen > .tip-app-header{margin-bottom:18px}}

@@ -1,4 +1,4 @@
-name: Test and Deploy TIPwars
+name: Test and Deploy TIPWars
 on:
   push:
     branches: [main]
@@ -22,8 +22,16 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install chromium --with-deps
+      - run: node scripts/design-v11-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-v11-browser-evidence
+          path: browser-evidence/
       - uses: actions/configure-pages@v5
-      - run: mkdir -p _site && cp index.html _site/ && cp -r src _site/
+      - run: mkdir -p _site && cp index.html _site/ && cp -r src identity _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: '_site'

@@ -1,0 +1,39 @@
+// Test-only browser dependency. Run npm install --no-save --package-lock=false playwright
+// and npx playwright install chromium; then node scripts/design-v11-browser.mjs.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdir} from 'node:fs/promises';
+import {newCampaign,endDay} from '../src/rules.js';
+const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
+const base='http://127.0.0.1:8765/';
+let browser;
+try {
+ for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
+ browser=await chromium.launch({headless:true});
+ await mkdir('browser-evidence',{recursive:true});
+ let complete=newCampaign('design-v11-fixture','balanced');for(let i=0;i<30;i++)complete=endDay(complete);
+ complete.attemptId='design-v11-fixture';complete.uiReveal='final';
+ const sizes=[[320,568],[375,667],[390,844],[430,932],[768,1024],[1363,936],[390,600],[667,375]];
+ for(const [width,height] of sizes){
+  const page=await browser.newPage({viewport:{width,height}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base);await page.locator('#classic-entry').waitFor();
+  const check=async screen=>{
+   const m=await page.evaluate(()=>{const row=document.querySelector('.tip-app-header__row'),rect=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {width:r.width,height:r.height,x:r.x,y:r.y,font:getComputedStyle(e).fontSize,weight:getComputedStyle(e).fontWeight}};return {row:rect('.tip-app-header__row'),mark:rect('.tip-app-header__mark'),name:rect('.tip-app-header__name'),descriptor:rect('.tip-app-header__descriptor'),menu:rect('.tip-app-header__menu'),overflow:document.documentElement.scrollWidth>innerWidth}});
+   assert.equal(m.row.height,64,screen);assert.equal(m.row.width,Math.min(width,560));assert.equal(m.mark.width,36);assert.equal(m.mark.height,36);assert.equal(m.name.font,'20px');assert.equal(m.name.weight,'800');assert.equal(m.descriptor.font,'12px');assert.equal(m.menu.width,48);assert.equal(m.menu.height,48);assert.equal(m.overflow,false,screen);
+   await page.screenshot({path:'browser-evidence/'+width+'x'+height+'-'+screen+'.png'});
+   console.log(width+'x'+height,screen,JSON.stringify(m));
+  };
+  await check('home');
+  await page.locator('#tip-products-toggle').click();assert.equal(await page.locator('#tip-product-navigation').isVisible(),true);assert.equal(await page.locator('[aria-current="page"]').textContent(),'TIPWarsGolf Strategy SimulationCurrent');
+  await page.keyboard.press('Escape');assert.equal(await page.locator('#tip-product-navigation').isVisible(),false);
+  assert.equal(await page.locator('#tip-products-toggle').evaluate(e=>e===document.activeElement),true);
+  await page.locator('#classic-entry').click();await check('setup');await page.locator('#home-back').click();
+  await page.locator('#how-to-play').click();await check('help');await page.locator('#home-back').click();
+  await page.evaluate(g=>{localStorage.setItem('tipwars.v05.save',JSON.stringify(g));localStorage.setItem('tipwars.v11.view',JSON.stringify({mode:'classic'}))},complete);
+  await page.reload();await page.locator('.completed-campaign').waitFor();await check('results');
+  assert.equal(await page.locator('.golf-scorecard').count(),4);
+  assert.deepEqual(errors,[]);await page.close();
+ }
+}finally{await browser?.close();server.kill()}

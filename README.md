@@ -1,4 +1,4 @@
-# TIPwars · Classic V0.9
+# TIPWars · Classic V0.9
 
 A standalone, mobile-first, 30-day virtual golf strategy game for The Irish Par.
 
@@ -495,14 +495,14 @@ a new direct penalty. All 113 regression tests passed.
 Presentation-only patch against the 2027 Strategic Product Plan, Brand &
 Product Design System, Visual Brand Guide, Technical Design Reference and
 Design Compliance Checklist. The home endorsement uses the original TIP
-Crest on a white field, TIP Games positioning and the approved TIPwars
+Crest on a white field, TIP Games positioning and the approved TIPWars
 descriptor. Classic remains the primary entry. The Competition theme's
 semantic tokens live in `src/tip-design-v1.0.0.css` and are used by the
 existing styles, with a shared control treatment, focus states and minimum
 48px button targets. Help distinguishes device-local Classic/practice from
 server-verified official play and explains simulated development/readiness.
 
-Documented incremental decisions: keep the TIPwars wordmark, existing
+Documented incremental decisions: keep the TIPWars wordmark, existing
 scorecard and dense mobile profile/market/stat labels (including smaller
 numeric labels), rather than imposing a portfolio-wide layout. Preserve
 horizontal scorecard scrolling and allow vertical scrolling when a short
@@ -522,15 +522,17 @@ separate checks; the local browser binary was not available for this release.
 Supersedes the V0.25.1 full-crest treatment. The full original crest remains
 the website's anchor mark; product interfaces use the shared shield contour
 as a transparent, single-colour outline, without the inner lettering or tee.
-TIPwars uses its Competition gold via the semantic primary-action token.
+TIPWars uses its Competition gold via the semantic primary-action token.
 A reusable outline is used for the home endorsement and compact internal
 headers. Product wordmark, hierarchy, and all game rules remain unchanged.
 This is the approved product-specific brand direction for the next revision
 of the portfolio design system.
 
-## V0.25.3 — Shared product header
+## V0.25.4 — Shared product header
 
 Aligns the header layout with TIP7 and TIP9: left-aligned product crest and
 wordmark, subtitle, divider, then the TIP Games pillar and introduction.
 Internal headers use the same product lockup with existing navigation and
 mode/version indicators. Competition colours, game rules and saves are unchanged.
+
+Design System: **1.1.0** (Competition theme). UI release 0.25.4; simulation rules remain V0.25. See [design alignment assessment](docs/design-system-v1.1.md).
