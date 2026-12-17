@@ -231,3 +231,22 @@ existing Weekly Challenge retain their original rules and best-score records.
 Run `node scripts/championship-balance.mjs 40` for matched-policy comparisons
 and a 2,000-seed marginal-attribute sensitivity check. These are simulator
 diagnostics, not predicted real golf scores or optimal human training plans.
+
+## V0.19 — Changing Conditions and Market Access
+
+Classic adds five independently seeded market events over the 30-day campaign:
+two facility closures, two discounted openings and one extra paid-shift day.
+Closures remove regular bookings but honor earned reservations; they never
+replace announced opportunities or competition days. Offers add one place.
+TIP reports today's market changes once in the daily adviser; the final report
+archives the events and whether openings were used.
+
+Championship intelligence still arrives on days 1, 8, 16 and 24. Day 16 is a
+provisional forecast; day 24 confirms each round. Course surface and weather
+modify the existing per-hole probabilities; both rounds use the same layout and
+seven seeded draws per hole. Training gains, rating, starting resources,
+recovery pricing and market ordering are unchanged. Existing saves and same-seed
+replays retain their original rules; official Weekly remains on V0.17.
+
+Run `npm test` and `node scripts/conditions-balance.mjs 40` for regression and
+matched-seed policy testing.

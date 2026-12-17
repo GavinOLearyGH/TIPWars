@@ -15,7 +15,7 @@ test('five distinct par-72 layouts each have two par-36 nines, four par 3s and f
 });
 test('V0.18 leaves all daily choices, prices, gains, conditions and club results unchanged',()=>{
  for(const seed of ['mxrjk71k-3830','scenario-1','scenario-2','scenario-3','scenario-4']){
-  let a=rules.newCampaign(seed),b=rules.newCampaign(seed,'balanced',rules.PRICING_VERSION);
+  let a=rules.newCampaign(seed,'balanced',rules.LAYOUT_VERSION),b=rules.newCampaign(seed,'balanced',rules.PRICING_VERSION);
   while(a.phase==='playing'){
    assert.deepEqual({...a,version:b.version},b);
    for(const id of ['enter','help','meet','recover'])if(!rules.decisionAvailability(a,id)){a=rules.resolveDecision(a,id);b=rules.resolveDecision(b,id);break}
@@ -33,7 +33,7 @@ test('V0.18 leaves all daily choices, prices, gains, conditions and club results
 test('championship layout is seeded, both rounds repeat it, and every score reconciles',()=>{
  const ids=new Set();
  for(let i=0;i<80;i++){
-  const s={...rules.newCampaign('layout-'+i),day:30,stats:{stretch:70,strength:72,swing:77,skill:75},energy:90,fatigue:0,trainingLoad:15};
+  const s={...rules.newCampaign('layout-'+i,'balanced',rules.LAYOUT_VERSION),day:30,stats:{stretch:70,strength:72,swing:77,skill:75},energy:90,fatigue:0,trainingLoad:15};
   const intel=championshipIntelligence(s.seed,1,s.version),result=simulateDistinctChampionship(s);
   ids.add(intel.id);assert.deepEqual(result,simulateDistinctChampionship(s));assert.equal(result.par,144);
   assert.equal(result.first+result.second,result.score);assert.equal(result.holes.length,36);
@@ -54,7 +54,7 @@ test('the intended attribute has the largest marginal scoring benefit on each sp
  for(let i=0;i<800;i++){
   const seed='isolate-'+i,id=championshipIntelligence(seed).id;
   if(!expected[id])continue;
-  const state={...rules.newCampaign(seed),day:30,stats:baseline,energy:100,fatigue:0,trainingLoad:0,confidence:75,form:70};
+  const state={...rules.newCampaign(seed,'balanced',rules.LAYOUT_VERSION),day:30,stats:baseline,energy:100,fatigue:0,trainingLoad:0,confidence:75,form:70};
   const score=simulateDistinctChampionship(state).score,group=sums[id]??={};
   for(const k of Object.keys(baseline)){
    group[k]=(group[k]||0)+score-simulateDistinctChampionship({...state,stats:{...baseline,[k]:85}}).score;

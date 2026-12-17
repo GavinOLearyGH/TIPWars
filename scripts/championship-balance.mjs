@@ -7,7 +7,7 @@ const result=[];
 for(const policy of POLICIES){
  let a=0,b=0;
  for(let i=0;i<count;i++){
-  const s=play(rules,'policy-'+i,rules.STARTING_PROFILES[i%4].id,policy);
+  const s=play({...rules,newCampaign:(seed,profile)=>rules.newCampaign(seed,profile,rules.LAYOUT_VERSION)},'policy-'+i,rules.STARTING_PROFILES[i%4].id,policy);
   a+=old(s).relative;b+=s.tournament.relative;
  }
  result.push({policy,v17:+(a/count).toFixed(1),v18:+(b/count).toFixed(1)});

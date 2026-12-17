@@ -5,7 +5,7 @@ import {definitionFor,createWeeklyRun,applyWeeklyCommand,verifyReceipt,weeklyRec
 import {pendingReportDay,courseObservation} from '../src/experience.js';
 test('new fixed prices preserve all other effects and legacy rules',()=>{
  for(const id of ['mobility','rest']){
-  let a=rules.newCampaign('price-test','balanced'),b=rules.newCampaign('price-test','balanced','0.14.0');
+  let a=rules.newCampaign('price-test','balanced',rules.PRICING_VERSION),b=rules.newCampaign('price-test','balanced','0.14.0');
   const price=id==='mobility'?8:12;
   assert.equal(rules.getActivity(a,id).cost,price);assert.equal(rules.getActivity(a,id).normalCost,price);assert.equal(rules.getActivity(b,id).cost,0);
   const before=a.money;a=rules.performActivity(a,id);b=rules.performActivity(b,id);

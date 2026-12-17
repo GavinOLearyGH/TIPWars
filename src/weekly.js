@@ -1,6 +1,6 @@
 // Weekly prototype: a deterministic scenario and device-local attempt ledger.
 // No changes to the Classic rules, activity catalogue, market or simulator.
-import {newCampaign,performActivity,resolveDecision,endDay,validateSave} from './rules.js?v=0.18';
+import {newCampaign,performActivity,resolveDecision,endDay,validateSave} from './rules.js?v=0.19';
 export const WEEKLY_RULES='0.17.0', WEEKLY_PROFILE='balanced', WEEKLY_PREFIX='tipwars.v17.week.', V14_WEEKLY_PREFIX='tipwars.v14.week.', LEGACY_WEEKLY_PREFIX='tipwars.v11.week.', VIEW_KEY='tipwars.v11.view';
 const DAY=86400000;
 export const WEEKLY_TIME_ZONE='America/New_York';
