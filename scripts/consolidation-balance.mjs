@@ -41,7 +41,7 @@ function play(seed,profile,plan,version){
     const a=paid[0]||choices.sort((a,b)=>a.cost-b.cost)[0];
     s=r.performActivity(s,a.id);continue;
    }
-   const last=s.day===30,late=taper&&s.day>=27;const seq=consolidationState({...s,version:r.VERSION});
+   const last=s.day===30,late=taper&&s.day>=27;const seq=consolidationState({...s,version:r.CONSOLIDATION_VERSION});
    const p=plan==='ball-striker'?{stretch:.7,strength:1.3,swing:2.7,skill:.7}:plan==='short-game'?{stretch:.7,strength:.7,swing:.8,skill:2.8}:{stretch:1,strength:1.15,swing:1.55,skill:1.65};
    if(adaptive){p.strength+=w.distance*.10;p.swing+=w.flight*.10;p.skill+=(w.scramble+w.pace)*.085;p.stretch+=w.lies*.16;}
    function value(a){
@@ -81,7 +81,7 @@ function play(seed,profile,plan,version){
 for(const [i,{seed,c,p}] of seeds.entries()){
  if(i%parts!==part)continue;
  const results={};
- for(const version of [r.COURSE_XP_VERSION,r.VERSION])for(const plan of plans){
+ for(const version of [r.COURSE_XP_VERSION,r.CONSOLIDATION_VERSION])for(const plan of plans){
   const g=play(seed,p,plan,version),t=g.tournament,s=t.summary,review=consolidationSummary(g),entries=[...g.actions,...g.decisions],ext=externalSummary(g),count={};
   for(const x of g.actions)count[x.id]=(count[x.id]||0)+1;
   results[version+'/'+plan]={score:t.score,rating:t.rating,cash:g.money,energy:g.energy,fatigue:g.fatigue,load:g.trainingLoad,exp:r.courseExperience(g),first:t.first,second:t.second,gir:s.greens,fairway:s.fairways,putts:s.putts,scrambles:s.scrambles,misses:s.scrambleChances,penalties:s.penalties,setbacks:g.consequences.length,hrs:entries.reduce((n,a)=>n+a.time,0),spent:entries.reduce((n,a)=>n+Math.max(0,a.cost),0),count,focus:g.actions.filter(a=>a.focus).length,reinforced:review?.followed??0,applied:review?.applied??0,unreinforced:review?.unreinforced??0,deals:ext.filter(x=>x.kind!=='closure'&&x.used).length};

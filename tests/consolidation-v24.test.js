@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as r from '../src/rules.js';
 import {consolidationGains,consolidationState,consolidationSummary} from '../src/consolidation.js';
 import {simulateWeatherChampionship} from '../src/championship.js';
-const state=(actions=[],day=8,version=r.VERSION)=>({...r.newCampaign('sequence', 'balanced',version),day,actions:actions.map(a=>typeof a==='string'?{id:a,day}:a)});
+const state=(actions=[],day=8,version=r.CONSOLIDATION_VERSION)=>({...r.newCampaign('sequence', 'balanced',version),day,actions:actions.map(a=>typeof a==='string'?{id:a,day}:a)});
 const gains=(s,id,k)=>consolidationGains(s,id,{[k]:4})[k];
 test('only prior relevant practice reinforces a fresh lesson, one use per topic',()=>{
  assert.equal(gains(state(),'lesson','swing'),3.4);
@@ -44,7 +44,7 @@ test('actual activity preview equals applied gains, with fixed resource and spec
 });
 test('V0.24 replays deterministically, retains V0.23 course influence, and leaves same final state scoring unchanged',()=>{
  for(let i=0;i<10;i++){
-  const run=()=>{let s=r.newCampaign('consolidation-'+i,r.STARTING_PROFILES[i%4].id);
+  const run=()=>{let s=r.newCampaign('consolidation-'+i,r.STARTING_PROFILES[i%4].id,r.CONSOLIDATION_VERSION);
    while(s.phase==='playing'){
     for(const id of ['lesson','clinic','range','short','nine','job','rest'])if(!r.activityAvailability(s,id))s=r.performActivity(s,id);
     s=r.endDay(s);

@@ -11,7 +11,7 @@ const orders={forward:[coach,practice,'nine'],reverse:['nine',practice,coach],mi
 for(let i=0;i<count;i++){
  const seed='order-v24-'+i,profile=r.STARTING_PROFILES[i%4].id;
  const out={seed,profile};
- for(const version of [r.COURSE_XP_VERSION,r.VERSION])for(const [name,order] of Object.entries(orders)){
+ for(const version of [r.COURSE_XP_VERSION,r.CONSOLIDATION_VERSION])for(const [name,order] of Object.entries(orders)){
   let s=r.newCampaign(seed,profile,version);
   Object.assign(s,{stats:{stretch:65,strength:65,swing:65,skill:65},money:500,confidence:65,form:65});
   for(let j=0;j<order.length;j++){

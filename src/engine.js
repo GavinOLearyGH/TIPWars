@@ -1,3 +1,4 @@
+import {sharpnessAdjustment} from './readiness.js?v=0.25';
 export const VERSION='0.8.0',DAYS=30;
 export const LOCATIONS={course:'Course',range:'Range',short:'Short Game Area',academy:'Academy',shop:'Pro Shop',home:'Home'};
 export const DIMENSIONS=['stretch','strength','swing','skill'];
@@ -201,10 +202,11 @@ export function golfProfile(s,hole=1){
  const strain=Math.max(0,s.fatigue*.38+(100-s.energy)*.26+Math.max(0,s.trainingLoad-40)*.25+(s.setbackDays>0?8:0)
   +inRound*(.85-fitness*.006)+second*(5-fitness*.045));
  // V0.23 doubles championship course-experience transfer; older rules retain original coefficients.
- const experience=courseExperience(s)*(['0.23.0','0.24.0'].includes(s.version)?2:1),mental=(s.confidence-50)*.12+(s.form-50)*.16;
+ const experience=courseExperience(s)*(['0.23.0','0.24.0','0.25.0'].includes(s.version)?2:1),mental=(s.confidence-50)*.12+(s.form-50)*.16;
+ const sharp=sharpnessAdjustment(s);
  return {strain:round(strain),drive:round(clamp(x.strength+.18*(x.stretch-50)-strain*.65,0,100)),
-  accuracy:round(clamp(x.swing+.27*(x.stretch-50)+mental+s.equipment+experience*.45-strain,0,100)),
-  touch:round(clamp(x.skill+mental+experience*.35-strain*.60,0,100)),
+  accuracy:round(clamp(x.swing+.27*(x.stretch-50)+mental+s.equipment+experience*.45-strain+sharp.accuracy,0,100)),
+  touch:round(clamp(x.skill+mental+experience*.35-strain*.60+sharp.touch,0,100)),
   stability:round(clamp(x.stretch+mental-strain*.80,0,100))};
 }
 // Draw exactly seven values per hole, keyed only to the campaign, event and hole.

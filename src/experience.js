@@ -1,5 +1,6 @@
+import {competitionSharpness} from './readiness.js?v=0.25';
 // Presentation-only helpers. Never mutate or advance the game, never draw RNG.
-export const UI_VERSION='0.24';
+export const UI_VERSION='0.25';
 const rounded=n=>Math.round(n*10)/10;
 const names={stretch:'Stretch',strength:'Strength',swing:'Swing',skill:'Skill',money:'Cash',time:'Time',energy:'Energy',fatigue:'Fatigue',confidence:'Confidence',form:'Form',trainingLoad:'Load'};
 export function stateChanges(before,after){
@@ -72,7 +73,9 @@ export function campaignInsights(g,allocation=[],experience=null){
  const main=allocation?.[0];
  if(main)rows.push({label:'Time invested',title:main[0]+' · '+main[1]+'h',detail:'Your largest time investment across the campaign.'});
  let next;
- if(recovery)next={title:'Test a lighter final week',detail:'Try reducing late training load and protecting energy before the championship. Compare your opening strain and score.'};
+ if(recovery&&competitionSharpness(g))next={title:'Test a lighter final week',detail:'Reduce late training load while retaining some golf practice. Compare both opening strain and competitive sharpness.'};
+ else if(!recovery&&competitionSharpness(g)?.level==='Rusty')next={title:'Test a sharper finish',detail:'You arrived fresh but with limited recent golf preparation. Try maintaining some golf practice while protecting recovery.'};
+ else if(recovery)next={title:'Test a lighter final week',detail:'Try reducing late training load and protecting energy before the championship. Compare your opening strain and score.'};
  else if(missed>=5&&s.scrambles/missed<.5)next={title:'Test more short-game practice',detail:'You saved par or better on '+s.scrambles+' of '+missed+' missed greens. Try shifting one or two sessions toward short-game practice while preserving recovery.'};
  else if(s.greens<18)next={title:'Test more approach practice',detail:'You reached '+s.greens+' of 36 greens in regulation. Try shifting a session toward swing practice and compare your greens hit.'};
  else if(s.penalties>=3)next={title:'Test more accuracy practice',detail:'You recorded '+s.penalties+' penalty strokes. Try an extra swing session and compare your penalty count.'};
@@ -89,6 +92,7 @@ export function tipMessage(g,intel=null,news=[],_playing={},experience=null){
  const day=g.day,latest=intel?.reports.at(-1);
  if(intel&&day===1)return {kind:'championship',text:'We’re preparing for '+intel.name+'. '+intel.description};
  if(latest?.day===day)return {kind:'report',text:day===24?'The final forecast is in. Let’s see what the championship will demand.':'I’ve received an update from the championship course. It may change our preparation.'};
+ if(day===30&&competitionSharpness(g))return {kind:'readiness',text:'We need to arrive both fresh and sharp. Is another golf session worth the strain today?'};
  if(day===30)return {kind:'readiness',text:'Any extra work now has to pay off immediately on the course. Is the potential gain worth arriving less fresh?'};
  if(g.setbackDays>0)return {kind:'condition',text:'With less time to work with, some of our original plans may no longer fit.'};
  if(g.trainingLoad>=65)return {kind:'condition',text:'The benefits of another demanding session need to outweigh the cost of arriving tired.'};
@@ -103,6 +107,7 @@ export function tipMessage(g,intel=null,news=[],_playing={},experience=null){
   return {kind:'opportunity',text};
  }
  if(g.trainingLoad>40)return {kind:'condition',text:'A day with less training could leave us more room for a demanding session later.'};
+ if(day>=26&&competitionSharpness(g)?.level==='Rusty')return {kind:'readiness',text:'We have been away from golf practice recently. Can we restore some sharpness without adding too much strain?'};
  if(day>=26)return {kind:'readiness',text:'There’s less time now for a new investment to pay off.'};
  if(day>=12&&Number.isFinite(experience)&&experience<day/5)return {kind:'course',text:'We’ve had limited time on the course so far. How much competitive preparation fits into our plan?'};
  const stats=Object.entries(g.stats||{}).sort((a,b)=>a[1]-b[1]);

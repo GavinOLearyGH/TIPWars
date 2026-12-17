@@ -38,7 +38,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.ok(app.html.indexOf('id="weekly-entry"')<app.html.indexOf('id="my-campaigns"'));
  assert.match(app.html,/<button class="primary" id="classic-entry">RESUME CAMPAIGN/);
  assert.match(app.html,/<button class="ghost mode-button" id="weekly-entry">ENTER WEEKLY CHALLENGE/);
- assert.match(app.html,/Play anytime. Unlimited campaigns/);assert.match(app.html,/V0\.24 · Saved on this device/);
+ assert.match(app.html,/Play anytime. Unlimited campaigns/);assert.match(app.html,/V0\.25 · Saved on this device/);
 assert.match(app.html,/30 virtual days · 36 holes · About 15 min/);assert.match(app.html,/One official campaign. One shared leaderboard/);assert.match(app.html,/Everyone starts with the same golfer and resources, and plays the same championship/);assert.match(app.html,/id="how-to-play"/);assert.match(app.html,/Closes Sunday · 6 PM ET/);
  const classic=local.get('tipwars.v05.save');
  el('how-to-play').onclick();assert.match(app.html,/How to Play/);assert.match(app.html,/Every competitor begins with the same golfer, starting cash, energy, attributes and initial opportunities/);assert.match(app.html,/same championship/);assert.match(app.html,/Unlimited unranked practice/);assert.match(app.html,/Sunday at 6 PM ET/);assert.match(app.html,/Days 1, 8, 16 and 24/);assert.match(app.html,/standard or specialist preparation/);assert.match(app.html,/extra \$8 and 1 hour/);assert.match(app.html,/36-hole championship/);assert.equal(local.get('tipwars.v05.save'),classic);el('home-back').onclick();assert.match(app.html,/RESUME CAMPAIGN/);
@@ -57,7 +57,7 @@ assert.match(app.html,/30 virtual days · 36 holes · About 15 min/);assert.matc
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get((d.version==="0.14.0"?V14_WEEKLY_PREFIX:WEEKLY_PREFIX)+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.24/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.25/);
  assert.doesNotMatch(app.html,/Campaign insights/);assert.match(app.html,/Specialist preparation/);
  el("tip-briefing-close").onclick();assert.match(el("activities").innerHTML,/Specialist options · \$8|Specialist options · \+\$8/);assert.match(el("activities").innerHTML,/STANDARD/);assert.match(el("activities").innerHTML,/65% of normal development/);
  const focus=el("activities").querySelectorAll("[data-action]").find(b=>b.dataset.focus==="pace");
@@ -65,8 +65,8 @@ assert.match(app.html,/30 virtual days · 36 holes · About 15 min/);assert.matc
  for(let day=1;day<=30;day++){readOnly();if(day===8){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Next report · Day 16/)}if(day===24){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Final conditions confirmed/)}if([8,16,24].includes(day)){el('tip-briefing-close').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/);el('all-locations').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/)}else assert.doesNotMatch(app.html,/id="tip-briefing"/);el('advance').onclick();}
  assert.match(app.html,/ROUND 1 OF 2/);assert.doesNotMatch(app.html,/Campaign insights/);el('round-two').onclick();
  assert.match(app.html,/Campaign insights/);assert.match(app.html,/Replay the same seed to test your strategy/);assert.match(app.html,/REPLAY SAME SEED/);
- assert.match(app.html,/Training consolidation/);assert.match(app.html,/matching holes/);assert.match(app.html,/Same golfer, specialist effects off/);assert.match(app.html,/36-hole scorecard/);assert.match(app.html,/Your development/);assert.equal((app.html.match(/class="golf-scorecard"/g)||[]).length,4);assert.equal((app.html.match(/aria-label="\d+ strokes,/g)||[]).length,36);assert.doesNotMatch(app.html,/<p>stretch:/);
- assert.equal(local.get('tipwars.v20.best'),oldBest);assert.ok(local.get('tipwars.v24.best'));
+ assert.match(app.html,/Competitive sharpness/);assert.match(app.html,/Training consolidation/);assert.match(app.html,/matching holes/);assert.match(app.html,/Same golfer, specialist effects off/);assert.match(app.html,/36-hole scorecard/);assert.match(app.html,/Your development/);assert.equal((app.html.match(/class="golf-scorecard"/g)||[]).length,4);assert.equal((app.html.match(/aria-label="\d+ strokes,/g)||[]).length,36);assert.doesNotMatch(app.html,/<p>stretch:/);
+ assert.equal(local.get('tipwars.v20.best'),oldBest);assert.ok(local.get('tipwars.v25.best'));
  el('same-seed').onclick();assert.match(app.html,/Day 1/);
  el('reset').onclick();el('classic-new').onclick();el('profile-veteran').checked=true;el('profile-veteran').onchange();el('seed').value='profile-selection';el('start').onclick();const chosen=JSON.parse(local.get('tipwars.v05.save'));assert.equal(chosen.profile,'veteran');assert.equal(chosen.seed,'profile-selection');assert.deepEqual(chosen.stats,{stretch:35,strength:38,swing:41,skill:59});
 

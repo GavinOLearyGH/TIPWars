@@ -1,5 +1,5 @@
 // Championship weather is seeded independently of training and daily markets.
-import {hashSeed,randomNext} from './engine.js?v=0.24';
+import {hashSeed,randomNext} from './engine.js?v=0.25';
 const pick=(seed,key,items)=>items[Math.floor(randomNext(hashSeed(seed+'|conditions-v19|'+key)).value*items.length)];
 const surfaces=[
  {name:'Thick rough',text:'The rough around the greens has grown thick. Missed approaches are leaving awkward recovery shots.',focus:{touch:.25},recovery:.035},

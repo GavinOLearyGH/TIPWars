@@ -6,7 +6,7 @@ const tracks=['swing','skill'];
 const coaching={lesson:['swing'],clinic:['skill'],masterclass:['swing','skill'],launchmonitor:['swing'],puttinglab:['skill']};
 const practice={range:['swing'],short:['skill']};
 const course=new Set(['nine','twilight']);
-export const hasConsolidation=s=>s?.version===CONSOLIDATION_VERSION;
+export const hasConsolidation=s=>[CONSOLIDATION_VERSION,'0.25.0'].includes(s?.version);
 const blank=()=>({swing:null,skill:null});
 function expire(state,day){
  for(const k of tracks){

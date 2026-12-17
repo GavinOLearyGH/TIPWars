@@ -45,7 +45,7 @@ test('V0.14 preserves every pre-championship state, market and competition decis
 test('the same final golfer faces different course demands with measurable but bounded scoring effects',()=>{
  let changed=0,sum=0;
  for(let n=0;n<300;n++){
-  const s={...rules.newCampaign('balance-'+n),day:30,stats:{stretch:70,strength:68,swing:77,skill:75},energy:90,fatigue:0,trainingLoad:15,confidence:75,form:70};
+  const s={...rules.newCampaign('balance-'+n,'balanced',rules.CONSOLIDATION_VERSION),day:30,stats:{stretch:70,strength:68,swing:77,skill:75},energy:90,fatigue:0,trainingLoad:15,confidence:75,form:70};
   const a=simulateChampionship(s),b=engine.simulateTournament(s);changed+=Number(a.score!==b.score);sum+=a.score-b.score;
   assert.equal(a.holes.length,36);assert.equal(a.rating,b.rating);assert.equal(a.holes[35].strain,b.holes[35].strain);
   assert.ok(Math.abs(a.score-b.score)<=15);

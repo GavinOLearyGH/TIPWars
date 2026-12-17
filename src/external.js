@@ -1,6 +1,6 @@
 // Five seeded disruptions/opportunities; no changes to regular training gains.
-import {ACTIVITY_CATALOG,LOCATIONS,dailyMarket,hashSeed,randomNext} from './engine.js?v=0.24';
-import {scheduledNews} from './opportunities.js?v=0.24';
+import {ACTIVITY_CATALOG,LOCATIONS,dailyMarket,hashSeed,randomNext} from './engine.js?v=0.25';
+import {scheduledNews} from './opportunities.js?v=0.25';
 const roll=(seed,key)=>randomNext(hashSeed(seed+'|external-v19|'+key)).value;
 const pick=(seed,key,a)=>a[Math.floor(roll(seed,key)*a.length)];
 const windows=[[3,6],[9,12],[15,18],[21,24],[26,29]];
@@ -23,7 +23,7 @@ export function externalSchedule(seed){
  });
 }
 export function applyExternalMarket(s){
- if(!['0.19.0','0.20.0','0.21.0','0.23.0','0.24.0'].includes(s.version)||s.phase!=='playing'||s.market.external)return s;
+ if(!['0.19.0','0.20.0','0.21.0','0.23.0','0.24.0','0.25.0'].includes(s.version)||s.phase!=='playing'||s.market.external)return s;
  const e=externalSchedule(s.seed).find(e=>e.day===s.day);
  if(!e)return s;
  const market={...s.market,rates:{...s.market.rates},stock:{...s.market.stock}};
@@ -40,4 +40,4 @@ export function applyExternalMarket(s){
  market.external={...e,affected,protectedIds};
  return {...s,market};
 }
-export const externalSummary=s=>['0.19.0','0.20.0','0.21.0','0.23.0','0.24.0'].includes(s.version)?s.history.flatMap(d=>d.market.external?[{...d.market.external,used:d.actions.filter(id=>id===d.market.external.id).length}]:[]):[];
+export const externalSummary=s=>['0.19.0','0.20.0','0.21.0','0.23.0','0.24.0','0.25.0'].includes(s.version)?s.history.flatMap(d=>d.market.external?[{...d.market.external,used:d.actions.filter(id=>id===d.market.external.id).length}]:[]):[];

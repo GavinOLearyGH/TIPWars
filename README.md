@@ -454,3 +454,38 @@ campaign on average. These are heuristic-policy comparisons, not optimal
 strategies or controlled cost comparisons; the ordering-only fixtures isolate
 order more closely. The large drop for coaching-heavy unsequenced policies
 is a tuning risk to monitor; avoid further penalties until human playtesting.
+
+## V0.25 — Competition readiness and periodisation
+
+Classic now separates development (the existing four attributes and rating) from
+competitive sharpness (recent golf work). Sharpness affects championship accuracy
+and touch, not the underlying attributes, rating, physical strain, resources,
+specialty progression, or club competition outcomes. No new random draws or
+required calendar phases. Recent golf work has a seven-day rolling window, with
+daily capped contributions and age decay; course play contributes most, practice
+next and coaching less. Full rest can restore condition while allowing sharpness
+to fade. Late overtraining may build sharpness but still incurs the established
+strain penalty. The final-week readiness panel and campaign insights show
+sharpness separately; prior campaigns and personal bests retain their own rules.
+Weekly Challenge remains pinned to its existing rules.
+
+### Matched policy playtests
+
+100 seeds distributed across five championships and four starting profiles (five
+per combination), five policies, two rules versions: 1,000 complete campaigns.
+All policies use the same available market/decisions, and paired versions use the
+same choices and seed. Run `node scripts/readiness-balance.mjs 5` to reproduce.
+
+| Policy | V0.24 score | V0.25 score | V0.25 sharpness | V0.25 energy | V0.25 load |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ordinary adaptive sequence | 145.50 | 146.42 | 47.26 | 88.15 | 0.00 |
+| Taper with recent golf practice | 144.35 | 143.45 | 77.93 | 89.40 | 0.00 |
+| Recovery-only final six days | 149.44 | 152.07 | 27.62 | 100.00 | 0.00 |
+| Moderate late push | 146.90 | 147.36 | 55.53 | 83.79 | 6.18 |
+| Extreme late push without recovery | 178.80 | 178.72 | 61.85 | 11.85 | 84.34 |
+
+The taper beats the ordinary sequence by 2.97 strokes on average in V0.25
+(74 wins, 14 ties, 12 losses), compared with 1.15 in V0.24. Taper leads in all
+five course averages. These are heuristic playtest policies, not optimal
+strategies. The extreme push result is primarily existing condition/strain, not
+a new direct penalty. All 113 regression tests passed.
