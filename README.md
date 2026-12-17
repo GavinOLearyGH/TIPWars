@@ -516,3 +516,14 @@ regression suite: 113/113. The 1,000-campaign matched readiness study
 (`node scripts/readiness-balance.mjs 5`) produced byte-identical output
 before and after. Browser layout and assistive-technology validation are
 separate checks; the local browser binary was not available for this release.
+
+## V0.25.2 — Product crest identity
+
+Supersedes the V0.25.1 full-crest treatment. The full original crest remains
+the website's anchor mark; product interfaces use the shared shield contour
+as a transparent, single-colour outline, without the inner lettering or tee.
+TIPwars uses its Competition gold via the semantic primary-action token.
+A reusable outline is used for the home endorsement and compact internal
+headers. Product wordmark, hierarchy, and all game rules remain unchanged.
+This is the approved product-specific brand direction for the next revision
+of the portfolio design system.

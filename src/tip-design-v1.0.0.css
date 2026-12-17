@@ -47,9 +47,9 @@
 #app { max-width: var(--tip-layout-game-wide); min-height: 100vh; min-height: 100dvh; }
 .menu-screen { max-width: var(--tip-layout-app); }
 .tip-endorsement { display: flex; align-items: center; justify-content: center; gap: var(--tip-space-2); margin: 0 0 4px; text-align: left; }
-.tip-crest-field { display: inline-flex; flex-shrink: 0; background: #fff; padding: 7px; border-radius: 4px; }
-.tip-crest { display: block; width: 28px; height: auto; object-fit: contain; }
-.tip-endorsement b, .tip-endorsement small { display:block; color: var(--tip-action-primary); font-size: 10px; font-weight: 750; letter-spacing: .09em; line-height: 1.3; }
+.tip-crest { display: inline-block; flex-shrink: 0; width: 24px; height: 26px; color: var(--tip-action-primary); }
+.brand .tip-crest { width: 18px; height: 20px; margin-right: 5px; vertical-align: -.08em; }
+.tip-endorsement b, .tip-endorsement small { display:block; color: var(--tip-text); font-size: 11px; font-weight: 750; letter-spacing: .09em; line-height: 1.3; }
 .tip-endorsement small { color: var(--tip-muted); font-size: 9px; letter-spacing: .055em; }
 .menu-card, .play .status, .play .stats, .play .market, .play .event,
 .final .result-detail, .campaign-insights, .championship-intel { border-radius: var(--tip-radius-lg); }
@@ -102,7 +102,7 @@ html:has(.play) { scroll-padding-bottom: 110px; }
   .home-screen { gap: 6px; }
   .home-screen .menu-card { padding: 10px; gap: 5px; }
   .home-screen .home-brand h1 { font-size: 36px; margin-bottom: 4px; }
-  .tip-crest-field { padding: 5px; }
+  .tip-crest { width: 22px; height: 24px; }
 }
 @media (max-height: 500px) { #app .play .status { position: static; } }
 @media (prefers-reduced-motion: reduce) { #app *, #app *::before, #app *::after { scroll-behavior: auto !important; } }
