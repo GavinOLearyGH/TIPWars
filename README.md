@@ -199,3 +199,6 @@ New Classic campaigns and Weekly Challenges from the week of December 14, 2026 u
 
 ### V0.15 — TIP Says (presentation update)
 TIP is the campaign adviser, with short observations based on the current golfer, disclosed reports, market notices and readiness. Championship reports are collapsed on each new day, with new-report notices on days 1, 8, 16 and 24. Expanded reports retain the existing demand shortcuts and all revealed information; no unrevealed data is shown. TIP also comments on the stored championship round results without attributing score changes to a single cause. The V0.14 engine, market, shared weekly protocol, rules version and existing save format are unchanged.
+
+### V0.15.1 — Classic golfer selection
+All four existing starting profiles are shown as selectable cards with their actual base attributes, cash and confidence. Campaign circumstances remain undisclosed until play starts; cash and condition may vary. The seed option, saved-campaign replacement confirmation and V0.14 rules remain unchanged.

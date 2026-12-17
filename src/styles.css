@@ -364,3 +364,37 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .tip-final-note small,.tip-round-label{display:block;color:#e5c681;font-weight:700;font-size:12px}
 .tip-final-note p{margin:4px 0 0;color:#f4f3ef;font-size:13px;line-height:1.45}
 .tip-round-label{margin-bottom:5px}
+
+/* V0.15.1: Classic selection only. Native radios remain keyboard accessible. */
+.classic-setup-screen{gap:10px}
+.classic-setup-screen .classic-intro{color:#bfc3c7;font-size:14px;line-height:1.4;margin:0}
+.profile-panel{padding:12px}
+.profile-choices{border:0;margin:0;padding:0;min-width:0}
+.profile-choices legend{font-size:15px;font-weight:750;padding:0;margin-bottom:9px}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.profile-option{position:relative;display:flex;min-width:0;cursor:pointer}
+.profile-option>input{position:absolute;right:9px;top:10px;margin:0;accent-color:#d9b975;width:15px;height:15px;z-index:1}
+.profile-card{width:100%;display:flex;flex-direction:column;gap:7px;background:#30353a;border:1px solid #52575e;padding:10px 9px;border-radius:10px;min-width:0}
+.profile-option>input:checked+.profile-card{border-color:#d9b975;background:#33342f;box-shadow:inset 0 0 0 1px #d9b975}
+.profile-option>input:focus-visible+.profile-card{outline:2px solid #e5c681;outline-offset:2px}
+.profile-name{font-size:14px;line-height:1.22;padding-right:19px;min-height:34px}
+.profile-option>input:checked+.profile-card .profile-name{color:#e5c681}
+.profile-description{color:#bfc3c7;font-size:12px;line-height:1.3;min-height:32px}
+.profile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 6px;margin-top:auto}
+.profile-stat{display:grid;gap:3px;min-width:0}
+.profile-stat>span:first-child{font-size:10px;display:flex;justify-content:space-between;gap:2px;color:#bfc3c7}
+.profile-stat b{color:#f4f3ef;font-variant-numeric:tabular-nums}
+.profile-track{height:3px;display:block;background:#484d53;overflow:hidden;border-radius:3px}
+.profile-track i{display:block;height:100%;background:#a9afb5;border-radius:3px}
+.profile-option>input:checked+.profile-card .profile-track i{background:#d9b975}
+.profile-funds{display:grid;gap:3px;font-size:11px;color:#bfc3c7;padding-top:7px;border-top:1px solid #484d53}
+.profile-funds>span{display:flex;justify-content:space-between;gap:3px}
+.profile-funds b{color:#f4f3ef;white-space:nowrap}
+.profile-panel p.profile-note,.classic-launch p.classic-duration{font-size:11px;line-height:1.35;color:#bfc3c7}
+.classic-launch{gap:9px;padding:12px}
+.classic-launch .seed-options{padding:8px 10px}
+.classic-launch .seed-options summary{min-height:30px;line-height:22px}
+.classic-launch input{font:inherit;width:100%;margin-top:7px;background:#30353a;border:1px solid #52575e;border-radius:8px;color:#f4f3ef;padding:11px}
+.classic-launch small{color:#bfc3c7;font-size:12px}
+.classic-launch .classic-duration{text-align:center}
+@media(max-width:350px){.profile-panel{padding:9px}.profile-grid{gap:6px}.profile-card{padding:8px 6px}.profile-name{font-size:13px}.profile-description{font-size:11px}.profile-stat>span:first-child{font-size:9px}.profile-option>input{right:7px}}
