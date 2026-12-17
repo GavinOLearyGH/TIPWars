@@ -343,3 +343,24 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .championship-intel details summary{cursor:pointer;color:#dadddf;font-weight:600}
 .championship-intel details p{margin:7px 0 0}
 .final .intel-result-name{font-size:13px;line-height:1.3;color:#bfc3c7;margin:0 0 3px}
+
+/* V0.15: a compact adviser, with revealed intelligence on demand. */
+.tip-adviser{padding:10px 12px}
+.tip-adviser .intel-heading{font-size:15px}
+.tip-adviser .intel-heading small{font-size:11px;color:#bfc3c7;font-weight:500}
+.tip-adviser .tip-message{font-size:13px;color:#f4f3ef;margin:5px 0 7px;line-height:1.4}
+.championship-intel .intel-disclosure{padding:0;margin:0;border-radius:0}
+.championship-intel .intel-disclosure>summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:44px;border-top:1px solid #484d53;font-size:13px;line-height:1.3}
+.intel-disclosure>summary::-webkit-details-marker{display:none}
+.intel-disclosure>summary::after{content:'›';margin-left:auto;font-size:22px;line-height:1;color:#e5c681}
+.intel-disclosure[open]>summary::after{transform:rotate(90deg)}
+.intel-disclosure>summary:focus-visible{outline:2px solid #e5c681;outline-offset:2px}
+.intel-new{font-size:9px;color:#e5c681;white-space:nowrap}
+.intel-content{padding:0 0 9px}
+.intel-report b{color:#f4f3ef}
+.tip-adviser>.intel-next{margin:0;font-size:11px}
+.championship-intel.intel-final .intel-disclosure>summary{border-top:0}
+.tip-final-note{padding:10px 0;border-bottom:1px solid #3c4045}
+.tip-final-note small,.tip-round-label{display:block;color:#e5c681;font-weight:700;font-size:12px}
+.tip-final-note p{margin:4px 0 0;color:#f4f3ef;font-size:13px;line-height:1.45}
+.tip-round-label{margin-bottom:5px}

@@ -24,7 +24,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  const classic=local.get('tipwars.v05.save');
  el('classic-new').onclick();el('profile').value='balanced';el('seed').value='new';approve=false;el('start').onclick();assert.equal(local.get('tipwars.v05.save'),classic);el('home-back').onclick();approve=true;
  el('weekly-entry').onclick();await tick();assert.match(el('weekly-board').innerHTML,/unavailable/);assert.match(app.html,/6 PM ET/);
- el('weekly-practice').onclick();assert.match(app.html,/WEEKLY · PRACTICE/);assert.match(app.html,/Championship intelligence/);assert.match(app.html,/Next report · Day 8/);assert.doesNotMatch(app.html,/Final forecast/);
+ el('weekly-practice').onclick();assert.match(app.html,/WEEKLY · PRACTICE/);assert.match(app.html,/TIP Says/);assert.match(app.html,/Championship intelligence/);assert.match(app.html,/NEW REPORT/);assert.doesNotMatch(app.html,/<details[^>]+id="championship-report"[^>]*\bopen\b/);assert.match(app.html,/Next report · Day 8/);assert.doesNotMatch(app.html,/Final forecast/);
  el('advance').onclick();el('reset').onclick();el('weekly-menu-entry').onclick();online=true;el('home-back').onclick();el('weekly-menu-entry').onclick();await tick();
  el('weekly-player-name').value='Gavin';await el('weekly-official').onclick();assert.match(app.html,/WEEKLY · OFFICIAL/);
  for(let day=1;day<=30;day++){el('advance').onclick();await tick()}
@@ -32,7 +32,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get(WEEKLY_PREFIX+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.14/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.15/);
  assert.doesNotMatch(app.html,/Campaign insights/);
  for(let day=1;day<=30;day++){if(day===8){assert.match(app.html,/Course report/);assert.match(app.html,/Next report · Day 16/)}if(day===24){assert.match(app.html,/Final forecast/);assert.match(app.html,/Final conditions confirmed/)}el('advance').onclick();}
  assert.match(app.html,/ROUND 1 OF 2/);assert.doesNotMatch(app.html,/Campaign insights/);el('round-two').onclick();

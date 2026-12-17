@@ -71,3 +71,32 @@ test('campaign intelligence uses actual observations and recommends a replay exp
  assert.equal(campaignInsights(perfect,null,9).next.title,'Test a different training mix');
  assert.equal(campaignInsights({},null,null),null);
 });
+
+import {tipMessage,tipReview} from '../src/experience.js';
+import {championshipIntelligence} from '../src/championship.js';
+test('TIP uses only revealed intelligence and does not mutate the campaign',()=>{
+ const g={...newCampaign('tip-advice'),day:3,fatigue:27,trainingLoad:41};
+ const intel=championshipIntelligence(g.seed,g.day),before=JSON.stringify(g);
+ assert.equal(tipMessage(g,intel,[],golfProfile(g),0).kind,'condition');
+ assert.equal(JSON.stringify(g),before);
+ assert.equal(tipMessage({...g,day:8},championshipIntelligence(g.seed,8)).kind,'report');
+ const day30=tipMessage({...g,day:30},championshipIntelligence(g.seed,30));
+ assert.match(day30.text,/no overnight recovery/);
+ const opportunity={day:4,name:'Guest Coach',cost:g.money+10};
+ const n=tipMessage({...g,fatigue:0,trainingLoad:0},intel,[opportunity]);
+ assert.match(n.text,/tomorrow/);assert.match(n.text,/short on cash/);
+ const hidden=tipMessage({...g,fatigue:0,trainingLoad:0},intel,[{day:20,name:'Hidden future offer'}]);
+ assert.doesNotMatch(hidden.text,/Hidden future offer/);
+ for(let day=1;day<=30;day++){
+  const s={...g,day},report=championshipIntelligence(s.seed,day);
+  assert.ok(tipMessage(s,report).text.length>0);
+  assert.ok(report.reports.every(r=>r.day<=day));
+ }
+});
+test('TIP round review describes observed scores, not an inferred cause',()=>{
+ const holes=Array.from({length:36},(_,i)=>({score:i<18?4:i<26?5:4,par:4,fairway:true,green:true,putts:i>=18&&i<26?3:2,penalties:0,approachStrokes:2,recoveryStrokes:0}));
+ const t={holes},before=JSON.stringify(t),review=tipReview(t);
+ assert.match(review,/72 \(level par\)/);assert.match(review,/80 \(8 over par\)/);
+ assert.match(review,/Putting used 8 more strokes/);assert.match(review,/doesn’t tell us the cause/);
+ assert.equal(JSON.stringify(t),before);assert.equal(tipReview({holes:holes.slice(0,18)}),'');
+});
