@@ -190,3 +190,6 @@ limited testing; move to a transactional database and add rate limits before pub
 
 - Presentation-only colour trial: graphite surfaces, white text, gold branding and actions. Green is reserved for positive feedback, copper for warnings.
 - Layout, game rules, market, championship, weekly deadline, shared leaderboard and save formats are unchanged.
+
+## V0.13 — Campaign Intelligence
+The final screen now shows observed condition, championship performance and time allocation, followed by one suggested replay experiment. Replay controls are immediately after insights, with the full score breakdown, comparison, development and campaign history retained in expandable sections. Suggestions are presentation-only heuristics, not predicted strokes or a new gameplay rule. Weekly players are directed to Classic or unranked practice for experiments. Rules, market, official leaderboard and palette are unchanged.

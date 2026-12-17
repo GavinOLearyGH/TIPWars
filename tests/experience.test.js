@@ -57,3 +57,17 @@ test('round analysis reconciles stroke categories and strain for 100 seeded cham
   assert.equal(a.first.scrambles+a.second.scrambles,t.summary.scrambles);
  }
 });
+
+import {campaignInsights} from '../src/experience.js';
+test('campaign intelligence uses actual observations and recommends a replay experiment without mutation',()=>{
+ const g={energy:100,fatigue:0,trainingLoad:0,tournament:{holes:Array.from({length:36},(_,i)=>({strain:i/4,putts:2})),summary:{fairways:24,fairwayChances:28,greens:26,scrambles:3,scrambleChances:10,birdies:7,eagles:0,penalties:2}}};
+ const a=[['Foundations',73],['Technical practice',49]],before=JSON.stringify(g);
+ const i=campaignInsights(g,a,8.5);
+ assert.equal(i.rows[0].title,'Fresh at the start');assert.equal(i.rows[1].title,'Strong ball striking');assert.match(i.rows[2].title,/73h/);assert.equal(i.next.title,'Test more short-game practice');assert.match(i.next.detail,/3 of 10/);
+ assert.deepEqual(campaignInsights(g,a,8.5),i);assert.equal(JSON.stringify(g),before);
+ const tired={...g,tournament:{...g.tournament,holes:g.tournament.holes.map(h=>({...h,strain:h.strain+11}))},trainingLoad:48};
+ assert.match(campaignInsights(tired,a,8.5).next.title,/lighter final week/);
+ const perfect={...g,tournament:{...g.tournament,summary:{...g.tournament.summary,greens:36,scrambles:0,scrambleChances:0}}};
+ assert.equal(campaignInsights(perfect,null,9).next.title,'Test a different training mix');
+ assert.equal(campaignInsights({},null,null),null);
+});

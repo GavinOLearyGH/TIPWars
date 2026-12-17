@@ -303,3 +303,26 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .home-brand .home-tagline{margin:0 0 4px;font-size:15px;line-height:1.35}
 .home-brand .home-tagline+p{margin:0 0 3px;font-size:13px;color:#bfc3c7;line-height:1.35}
 .home-brand p.home-duration,.menu-card p.weekly-challenge-line{color:#e5c681;font-weight:650}
+
+/* V0.13 final results only: evidence, a replay experiment, then optional detail. */
+.final .campaign-insights{margin:16px 0;padding:13px;border:1px solid #484d53;border-radius:12px;background:#282c30;text-align:left}
+.final .campaign-insights h2{font-size:19px;line-height:1.2;margin:0 0 4px;text-align:left}
+.insight-row{padding:10px 0;border-bottom:1px solid #3c4045}
+.insight-row small,.next-experiment small{display:block;font-size:11px;font-weight:650;color:#bfc3c7;line-height:1.35}
+.insight-row strong,.next-experiment strong{display:block;margin:3px 0;font-size:15px;line-height:1.25}
+.insight-row p,.next-experiment p{font-size:13px;color:#bfc3c7;line-height:1.45;margin:3px 0 0}
+.next-experiment{margin-top:10px;padding:10px;border:1px solid #a78b52;border-radius:8px;background:#282c30}
+.next-experiment small,.next-experiment strong{color:#e5c681}
+.next-experiment .experiment-note{font-size:12px;font-weight:650;margin-top:7px}
+.final .details-heading{font-size:18px;text-align:left;margin:22px 0 10px}
+.final .result-detail{padding:12px;background:#282c30;border:1px solid #484d53;border-radius:10px;text-align:left;margin:10px 0}
+.final .result-detail>summary{font-size:15px;font-weight:700;cursor:pointer;line-height:1.4}
+.final .result-detail>section{margin:12px 0 0}
+.final .result-detail .recap{margin:10px 0 0;padding:0;border:0;background:transparent}
+.final .progress-detail summary{font-size:15px}
+.completed-campaign{gap:10px}
+.completed-campaign>h1,.completed-campaign>.eyebrow{margin:0}
+.completed-campaign .rounds{margin:8px 0 0}
+.completed-campaign .campaign-insights{margin:4px 0}
+.completed-campaign .result-detail,.completed-campaign .progress-detail{margin:0}
+.completed-campaign .details-heading{margin:16px 0 2px}

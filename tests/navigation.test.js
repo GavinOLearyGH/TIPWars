@@ -28,9 +28,16 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  el('advance').onclick();el('reset').onclick();el('weekly-menu-entry').onclick();online=true;el('home-back').onclick();el('weekly-menu-entry').onclick();await tick();
  el('weekly-player-name').value='Gavin';await el('weekly-official').onclick();assert.match(app.html,/WEEKLY · OFFICIAL/);
  for(let day=1;day<=30;day++){el('advance').onclick();await tick()}
- assert.match(app.html,/ROUND 1 OF 2/);el('round-two').onclick();assert.match(app.html,/Official result posted to shared leaderboard/);
+ assert.match(app.html,/ROUND 1 OF 2/);el('round-two').onclick();assert.match(app.html,/Official result posted to shared leaderboard/);assert.match(app.html,/Campaign insights/);assert.match(app.html,/Try this in Classic or unranked practice/);assert.match(app.html,/Campaign details/);assert.ok(app.html.indexOf('id="same-seed"')<app.html.indexOf('Campaign details'));
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get(WEEKLY_PREFIX+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.12\.2/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.13/);
+ assert.doesNotMatch(app.html,/Campaign insights/);
+ for(let day=1;day<=30;day++)el('advance').onclick();
+ assert.match(app.html,/ROUND 1 OF 2/);assert.doesNotMatch(app.html,/Campaign insights/);el('round-two').onclick();
+ assert.match(app.html,/Campaign insights/);assert.match(app.html,/Replay the same seed to test your strategy/);assert.match(app.html,/REPLAY SAME SEED/);
+ assert.match(app.html,/36-hole scorecard/);assert.match(app.html,/Your development/);
+ el('same-seed').onclick();assert.match(app.html,/Day 1/);
+
 });
