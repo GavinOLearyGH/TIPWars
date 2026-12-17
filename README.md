@@ -393,3 +393,11 @@ spacing, and retained safe-area padding and full-size touch targets. Classic
 Mode remains the primary gold action. Weekly Challenge, deadlines, campaign
 history and How to Play remain accessible, with all navigation and saves
 unchanged. No gameplay or rules changes.
+
+## V0.23.4 — Player guide and Weekly Challenge clarity
+
+Reorganized How to Play around modes, daily resources, development,
+condition, TIP briefings and the championship. The home and weekly lobby
+now explain that competitors share starting resources and the same
+championship; choices can produce different earned opportunities.
+UI only: no changes to rules, scoring, saves or official attempt handling.
