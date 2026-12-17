@@ -128,3 +128,11 @@ the latest rules, and cross-version comparisons are labelled accordingly.
 - Current announced offers show affordability and remaining cash/time if taken; upcoming offers show cash shortfall and known busy-day hours. End-of-campaign time allocation describes actual strategy, rather than granting a bonus or telling players what to do. Training load is explicitly distinguished from fatigue and energy.
 - V0.8 golf simulation, original catalogue, daily market schedule, and CSS layout are unchanged. V0.5/V0.8/V0.9 saved games continue under their original rules; new replays use V0.10 and a separate personal best. Comparisons across rules versions remain descriptive, not controlled.
 - All circumstance adjustments and referral terms are provisional: playtest whether the different starts alter meaningful choices rather than merely difficulty, whether the sponsor arc feels worthwhile, and whether high load is understandable before the championship. Weekly Challenge still deferred.
+
+### V0.11 — Weekly Challenge Prototype
+
+- Separate Weekly Challenge lobby, with the Classic campaign, personal best and history retained.
+- One global UTC week (Monday 00:00 to Monday 00:00), seed `tipwars-weekly-v1-YYYY-MM-DD`, fixed Balanced Amateur, V0.10 rules and seed-derived starting circumstances. Every device gets the same starting scenario; player choices can change subsequent earned opportunities.
+- One device-local official attempt per week, resumable but not restartable. Unlimited separate practice runs; practice best is separate. A campaign completed after the deadline is unranked. Completion is recorded at Play Round 1, not at final reveal.
+- Replay receipts contain the ordered decisions, activities and day advances; `verifyReceipt` replays them using the unchanged rules and checks the resulting score. Receipts do not authenticate a player or device clock.
+- This is a browser-only prototype: no shared leaderboard, accounts, server clock, cross-device attempt prevention or tamper-proof ranking. Clearing local storage removes its attempt history. The Classic engine, development market, score simulation and stylesheet are unchanged.
