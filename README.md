@@ -136,3 +136,11 @@ the latest rules, and cross-version comparisons are labelled accordingly.
 - One device-local official attempt per week, resumable but not restartable. Unlimited separate practice runs; practice best is separate. A campaign completed after the deadline is unranked. Completion is recorded at Play Round 1, not at final reveal.
 - Replay receipts contain the ordered decisions, activities and day advances; `verifyReceipt` replays them using the unchanged rules and checks the resulting score. Receipts do not authenticate a player or device clock.
 - This is a browser-only prototype: no shared leaderboard, accounts, server clock, cross-device attempt prevention or tamper-proof ranking. Clearing local storage removes its attempt history. The Classic engine, development market, score simulation and stylesheet are unchanged.
+
+### V0.11.1 — Homepage & Navigation
+
+- Compact Weekly Challenge and Classic Mode cards; the Classic golfer selector and optional seed sit on a separate setup screen.
+- Home is a non-destructive pause screen. Resume controls reflect existing saved campaigns, including a championship awaiting its final reveal. Starting or replaying a Classic campaign prompts before replacing unfinished progress.
+- My Campaigns combines Classic history with saved weekly official/practice attempts and practice bests. How to Play explains the existing rules.
+- Navigation state is saved on the device; refresh resumes the current screen or game. Existing pre-V0.11.1 Classic saves remain accessible from Home.
+- No changes to rules, market, scoring, weekly eligibility or the gameplay layout; new CSS is scoped to menu screens.

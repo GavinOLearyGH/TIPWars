@@ -249,3 +249,46 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .round-analysis>p:last-child,.campaign-comparison>p:last-child{font-size:12px;color:#b4c9b5;line-height:1.4;margin:8px 0 0}
 .final .campaign-history{max-width:none;width:100%}
 .reveal-strain{max-width:400px;margin:0 auto;width:100%}
+
+/* V0.11.1 navigation screens only. Existing gameplay styles are untouched. */
+.menu-screen{max-width:570px;margin:auto;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.home-screen{gap:12px;padding-top:20px}
+.home-brand{text-align:center;padding:4px 0 7px}
+.home-brand .eyebrow{margin:0 0 5px;font-size:10px;letter-spacing:2px}
+.home-brand h1{font-size:44px;line-height:1.02;letter-spacing:-2px;margin:0 0 9px;font-weight:900}
+.home-brand h1 span{font-size:inherit;letter-spacing:inherit;color:#d9b569}
+.home-brand p:last-child{font-size:13px;color:#bdcbbc;margin:0;line-height:1.35}
+.menu-card{min-width:0;padding:15px;background:#172a1f;border:1px solid #385341;border-radius:14px;display:grid;gap:8px;text-align:left}
+.menu-card.weekly-card{border-color:#a78b52;background:#1c3023}
+.menu-card h2{margin:0;font-size:21px;line-height:1.15;letter-spacing:-.35px}
+.menu-card p{margin:0;font-size:14px;line-height:1.4;color:#c2d0c2;overflow-wrap:anywhere}
+.menu-status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;padding:8px 0 2px;border-top:1px solid #3b5040;color:#b9c9bc;font-size:12px;line-height:1.35}
+.menu-status b{color:#e5c681;font-size:12px}
+.menu-card .primary,.menu-card .mode-button{width:100%;min-height:48px;white-space:normal;font-size:13px;font-weight:850;padding:10px 12px}
+.menu-card .mode-button{background:#294333;border-color:#546c58}
+.menu-text-button{border:0;background:transparent;color:#c5d4c6;min-height:36px;padding:4px 8px;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.menu-record-button{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;min-height:48px;border-radius:12px;background:#172a1f;border:1px solid #385341;color:#e6eee7;text-align:left;font-size:14px}
+.menu-record-button span{font-size:24px;line-height:1;color:#aebdad}
+.home-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9cad9f;font-size:11px;padding:0 2px}
+.home-footer .menu-text-button{white-space:nowrap}
+.menu-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.menu-header .ghost{min-height:44px}
+.menu-title{font-size:27px;line-height:1.15;margin:5px 0 2px}
+.menu-setup{margin:0;gap:14px}
+.menu-setup select{max-width:100%;font-weight:650}
+.seed-options{padding:10px;background:#203529;border:1px solid #3c5642}
+.seed-options summary{font-size:14px;padding:4px 0}
+.seed-options label{display:block;padding-top:10px}
+.weekly-start-info{border-top:1px solid #3b5040;padding:8px 0 2px;display:grid;gap:5px;font-size:13px}
+.menu-record{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #3b5040;font-size:13px}
+.menu-record>div{min-width:0}
+.menu-record small{display:block;color:#bdcbbc;font-size:12px;overflow-wrap:anywhere}
+.menu-record button{min-height:44px;flex-shrink:0}
+.menu-card .campaign-history{margin:0;padding:10px;background:#203529;max-width:100%}
+.menu-card .menu-meta{font-size:12px}
+.menu-screen>.fine{margin:0;line-height:1.5}
+@media(min-width:700px){.home-screen{padding-top:34px}}
+@media(max-width:350px){.menu-screen{padding-left:12px;padding-right:12px;gap:9px}.menu-card{padding:12px}.home-brand h1{font-size:40px}}
+.menu-screen{padding-top:calc(18px + env(safe-area-inset-top,0px))}
+.home-screen{padding-top:calc(20px + env(safe-area-inset-top,0px))}
+@media(min-width:700px){.home-screen{padding-top:calc(34px + env(safe-area-inset-top,0px))}}
