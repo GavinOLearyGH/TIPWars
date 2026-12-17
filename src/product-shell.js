@@ -1,5 +1,7 @@
 // TIP Design System 1.1.0: standard header, locally maintained.
-export function productHeader(){return `<header class="tip-app-header" id="appHeader">
+export function productHeader(hostname=globalThis.location?.hostname){
+  const tipDailyHref=hostname==='gavinolearygh.github.io'?'https://gavinolearygh.github.io/TIPOS_V3.0/daily-challenge/':'https://www.theirishpar.com/DailyChallenge/';
+  return `<header class="tip-app-header" id="appHeader">
     <div class="tip-app-header__row">
       <a class="tip-app-header__identity" href="./" id="tipHomeLink" aria-label="TIPWars home">
         <span class="tip-app-header__mark" aria-hidden="true"><svg viewBox="0 0 24 26" aria-hidden="true" focusable="false"><path d="M3 2.5 Q7.5 5.2 12 2.5 Q16.5 5.2 21 2.5 V13 C21 17.8 18.3 20.2 12 24 C5.7 20.2 3 17.8 3 13 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
@@ -13,7 +15,7 @@ export function productHeader(){return `<header class="tip-app-header" id="appHe
       <div class="tip-product-nav__head"><h2>Explore The Irish Par</h2><button class="tip-product-nav__close" type="button" id="tip-products-close" aria-label="Close product navigation">×</button></div>
       <a class="tip-product-nav__link" href="https://www.theirishpar.com/" data-tip-external><span>The Irish Par<small>Golf. Beyond the Course.</small></span><span aria-hidden="true">↗</span></a>
       <h3>TIP Games</h3>
-      <a class="tip-product-nav__link" href="https://www.theirishpar.com/DailyChallenge/" data-tip-external><span>TIPDaily<small>Daily Challenge</small></span><span aria-hidden="true">↗</span></a>
+      <a class="tip-product-nav__link" href="${tipDailyHref}" data-tip-external><span>TIPDaily<small>Daily Challenge</small></span><span aria-hidden="true">↗</span></a>
       <span class="tip-product-nav__link tip-product-nav__current" aria-current="page"><span>TIPWars<small>Golf Strategy Simulation</small></span><span class="tip-product-nav__status">Current</span></span>
       <h3>TIPOS</h3>
       <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIPOS_V3.0/" data-tip-external><span>TIPCoach<small>Tell · Ask · Explore</small></span><span aria-hidden="true">↗</span></a>

@@ -33,3 +33,12 @@ test('approved browser crest assets and metadata are unchanged and local',()=>{
  const html=read('index.html').toString();assert.match(html,/data-design-system="1.1.0"/);assert.match(html,/<title>TIPWars \| The Irish Par<\/title>/);assert.match(html,/theme-color" content="#181B1E"/);assert.match(html,/twitter:image/);assert.match(html,/Playable Preview/);
  const card=read('identity/tipwars-share.png');assert.equal(card.readUInt32BE(16),1200);assert.equal(card.readUInt32BE(20),630);
 });
+
+test('TIPDaily navigation uses preview URL exclusively on the GitHub Pages host',()=>{
+ const live='https://www.theirishpar.com/DailyChallenge/',preview='https://gavinolearygh.github.io/TIPOS_V3.0/daily-challenge/';
+ for(const [hostname,expected] of [['gavinolearygh.github.io',preview],['www.theirishpar.com',live],['theirishpar.com',live],['localhost',live],['gavinolearygh.github.io.example.net',live]]){
+  const menu=productHeader(hostname);
+  assert.ok(menu.includes('href="'+expected+'" data-tip-external><span>TIPDaily'));
+  assert.equal(menu,productHeader('www.theirishpar.com').replace(live,expected));
+ }
+});

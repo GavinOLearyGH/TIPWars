@@ -1,4 +1,4 @@
-import {productHeader,bindProductNavigation} from './product-shell.js?v=1.1.0';
+import {productHeader,bindProductNavigation} from './product-shell.js?v=1.1.0-daily-preview';
 import {competitionSharpness} from './readiness.js?v=0.25';
 import {consolidationSummary} from './consolidation.js?v=0.25';
 import {specialistReview,reviewRecord,specialistTip} from './campaign-review.js?v=0.25';
