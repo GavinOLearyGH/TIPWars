@@ -97,7 +97,7 @@ test('repeated recovery keeps restoration but confidence only rises on first ses
 });
 test('course experience rewards play and competitive exposure, with a hard cap',()=>{
  const s=newCampaign('course-xp'),a=performActivity(s,'nine');assert.equal(courseExperience(s),0);assert.equal(courseExperience(a),1);
- const d={...s,decisions:[{id:'competition',result:{score:36}}]};assert.equal(courseExperience(d),1.5);assert.ok(golfProfile(d).accuracy>golfProfile(s).accuracy);
+ const d={...s,decisions:[{id:'competition',result:{score:36}}]};assert.equal(courseExperience(d),2.5);assert.ok(golfProfile(d).accuracy>golfProfile(s).accuracy);
  const max={...s,actions:Array.from({length:25},()=>({id:'nine'}))};assert.equal(courseExperience(max),12);
 });
 test('V0.4 migration preserves active campaign unchanged except version and migration flag',()=>{

@@ -36,4 +36,4 @@ export function play(e,seed,profile,policy){
 export function report(e,count=40){
  const all={};for(const policy of POLICIES){let sums={score:0,money:0,load:0,setbacks:0,rounds:0,actions:0,underPar:0,stretch:0,strength:0,swing:0,skill:0};for(let i=0;i<count;i++){const s=play(e,'policy-'+i,profiles[i%profiles.length],policy);sums.score+=s.tournament.relative;sums.money+=s.money;sums.load+=s.trainingLoad;sums.setbacks+=s.consequences.length;sums.rounds+=s.actions.filter(a=>['nine','twilight'].includes(a.id)).length+s.decisions.filter(d=>d.result).length;sums.actions+=s.actions.length;sums.underPar+=Number(s.tournament.relative<0);for(const k of e.DIMENSIONS)sums[k]+=s.stats[k]}all[policy]=Object.fromEntries(Object.entries(sums).map(([k,v])=>[k,Math.round(v/count*10)/10]));}return all;
 }
-if(process.argv[1]?.endsWith('balance.mjs'))console.table(report(engine,Number(process.argv[2])||40));
+if(process.argv[1]?.split('/').at(-1)==='balance.mjs')console.table(report(engine,Number(process.argv[2])||40));

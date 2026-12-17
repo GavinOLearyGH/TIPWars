@@ -1,5 +1,5 @@
 // Presentation-only helpers. Never mutate or advance the game, never draw RNG.
-export const UI_VERSION='0.7';
+export const UI_VERSION='0.8';
 const rounded=n=>Math.round(n*10)/10;
 const names={stretch:'Stretch',strength:'Strength',swing:'Swing',skill:'Skill',money:'Cash',time:'Time',energy:'Energy',fatigue:'Fatigue',confidence:'Confidence',form:'Form',trainingLoad:'Load'};
 export function stateChanges(before,after){
