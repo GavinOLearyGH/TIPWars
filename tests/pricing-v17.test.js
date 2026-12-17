@@ -21,7 +21,7 @@ test('new fixed prices preserve all other effects and legacy rules',()=>{
  }
 });
 test('all 30 daily markets keep the fixed prices and identical other seeded offers; final scoring unchanged for identical golfer',()=>{
- let a=rules.newCampaign('comparison'),b=rules.newCampaign('comparison','balanced','0.14.0');
+ let a=rules.newCampaign('comparison','balanced',rules.PRICING_VERSION),b=rules.newCampaign('comparison','balanced','0.14.0');
  while(a.phase==='playing'){
   assert.deepEqual({...a.market,rates:{...a.market.rates,mobility:0,rest:0}},b.market);
   assert.equal(a.market.rates.mobility,8);assert.equal(a.market.rates.rest,12);
@@ -30,13 +30,13 @@ test('all 30 daily markets keep the fixed prices and identical other seeded offe
  assert.ok(rules.validateSave(a));assert.deepEqual(a.tournament,b.tournament);
 });
 test('weekly test starts on V0.17 immediately and replays verify',()=>{
- assert.equal(definitionFor('2026-12-14').version,rules.VERSION);
- assert.equal(definitionFor('2026-12-21').version,rules.VERSION);
+ assert.equal(definitionFor('2026-12-14').version,rules.PRICING_VERSION);
+ assert.equal(definitionFor('2026-12-21').version,rules.PRICING_VERSION);
  const now='2026-12-20T23:00:00Z';let a=createWeeklyRun('2026-12-21','official','new',now);
  assert.equal(rules.getActivity(a.game,'mobility').cost,8);
  a=applyWeeklyCommand(a,{type:'activity',id:'mobility'},now);
  const data=new Map(),db={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
- saveRun(db,a,{start:true});assert.equal(readWeek(db,a.week).official.game.version,rules.VERSION);
+ saveRun(db,a,{start:true});assert.equal(readWeek(db,a.week).official.game.version,rules.PRICING_VERSION);
  while(a.game.phase==='playing')a=applyWeeklyCommand(a,{type:'end'},now);
  assert.deepEqual(verifyReceipt(weeklyReceipt(a)),a.game.tournament);
 });

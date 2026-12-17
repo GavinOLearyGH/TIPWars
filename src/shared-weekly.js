@@ -1,5 +1,5 @@
 // Independent guest identity; never shares or uploads Classic or practice saves.
-import {definitionFor} from './weekly.js?v=0.17';
+import {definitionFor} from './weekly.js?v=0.18';
 export const ENDPOINT='https://theirishpar.com/TIPWars/api/weekly';
 const TOKEN='tipwars.shared.identity.v1',REVEAL='tipwars.shared.reveal.v1';
 function identity(){

@@ -1,5 +1,5 @@
 // Presentation-only helpers. Never mutate or advance the game, never draw RNG.
-export const UI_VERSION='0.17.3';
+export const UI_VERSION='0.18';
 const rounded=n=>Math.round(n*10)/10;
 const names={stretch:'Stretch',strength:'Strength',swing:'Swing',skill:'Skill',money:'Cash',time:'Time',energy:'Energy',fatigue:'Fatigue',confidence:'Confidence',form:'Form',trainingLoad:'Load'};
 export function stateChanges(before,after){
@@ -144,5 +144,5 @@ export function reportObservation(text){
 export const REPORT_DAYS=Object.freeze([1,8,16,24]);
 export function pendingReportDay(day,seen=[]){return REPORT_DAYS.includes(day)&&!seen.includes(day)?day:null}
 export function courseObservation(intel){
- return ({long:'Long approaches and demanding par 5s await.',precision:'Narrow landing areas leave little room for misses.',short:'Small greens and challenging surrounds await.',links:'Exposed holes and uneven lies await.',balanced:'The course presents a varied mix of challenges.'})[intel.id]||intel.description;
+ return intel.observation||({long:'Long approaches and demanding par 5s await.',precision:'Narrow landing areas leave little room for misses.',short:'Small greens and challenging surrounds await.',links:'Exposed holes and uneven lies await.',balanced:'The course presents a varied mix of challenges.'})[intel.id]||intel.description;
 }

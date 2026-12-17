@@ -54,7 +54,7 @@ test('the same final golfer faces different course demands with measurable but b
 });
 test('weekly cutoff version is explicit and old rules cannot enter the new board',()=>{
  assert.equal(definitionFor('2026-12-07').version,'0.10.0');
- assert.equal(definitionFor('2026-12-14').version,rules.VERSION);
+ assert.equal(definitionFor('2026-12-14').version,rules.PRICING_VERSION);
  const now='2026-12-16T12:00:00Z';let r=createWeeklyRun('2026-12-14','official','test',now);
  for(let i=0;i<30;i++)r=applyWeeklyCommand(r,{type:'end'},now);
  assert.deepEqual(verifyReceipt(weeklyReceipt(r)),r.game.tournament);

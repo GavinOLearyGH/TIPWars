@@ -446,3 +446,7 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .card-round-summary,.card-footnote{margin:7px 0 0;font-size:11px;line-height:1.45;color:#bfc3c7}
 .decision-history b{color:#e5c681}
 @media(min-width:560px){.golf-scorecard{font-size:13px}.golf-scorecard th:first-child{width:52px;font-size:12px;padding-left:8px}.golf-scorecard th:last-child,.golf-scorecard td:last-child{width:48px}.golf-scorecard td,.golf-scorecard th{padding:7px 0}.score-mark{width:24px;height:24px}.card-round-summary,.card-footnote,.card-legend{font-size:12px}}
+.course-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
+.course-layout>div{display:grid;grid-template-columns:1.5rem 1fr;gap:2px 6px;padding:8px;background:var(--panel,#30353a);border:1px solid #484d52;border-radius:6px;font-size:.85rem}
+.course-layout>div>b{color:#d4b675;grid-row:span 2}
+.course-layout>div>span:last-child{color:#c1c5c8;line-height:1.25}

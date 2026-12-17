@@ -208,22 +208,22 @@ export function golfProfile(s,hole=1){
 }
 // Draw exactly seven values per hole, keyed only to the campaign, event and hole.
 // Changing training choices never changes which random draws the golfer faces.
-function simulateGolf(s,count,scope,adjustProfile){
+function simulateGolf(s,count,scope,adjustProfile,layout=GOLF_HOLES){
  const holes=[];
  for(let i=0;i<count;i++){
-  const hole=i+1,{par,difficulty}=GOLF_HOLES[i%9],raw=golfProfile(s,hole),p=adjustProfile?adjustProfile(raw,par):raw;
+  const hole=i+1,setup=layout[i%layout.length],{par,difficulty}=setup,raw=golfProfile(s,hole),p=adjustProfile?adjustProfile(raw,par,setup):raw;
   let rng=hashSeed([s.seed,'golf-v4',scope,s.day,hole].join('|'));
   const u=Array.from({length:7},()=>{const r=randomNext(rng);rng=r.seed;return r.value});
-  const fairway=par===3?null:u[0]<chance(.29+p.accuracy*.006+p.stability*.0015-difficulty);
-  const penalty=u[1]<chance(.13-p.accuracy*.0008-p.stability*.0004+difficulty*.25,.005,.25)?1:0;
-  const green=u[2]<chance(.145+p.accuracy*.0044+p.drive*.0018+(fairway===true?.10:fairway===false?-.07:0)-difficulty-penalty*.10);
-  const reachable=par===5&&green&&fairway&&!penalty&&u[3]<chance((p.drive-35)*.010+p.accuracy*.001,.00,.65);
+  const fairway=par===3?null:u[0]<chance(.29+p.accuracy*.006+p.stability*.0015-difficulty-(setup.fairway||0));
+  const penalty=u[1]<chance(.13-p.accuracy*.0008-p.stability*.0004+difficulty*.25+(setup.penalty||0)+(setup.type==='narrow'?(85-raw.accuracy)*.002:0),.005,.25)?1:0;
+  const green=u[2]<chance(.145+p.accuracy*.0044+p.drive*.0018+(fairway===true?.10:fairway===false?-.07:0)-difficulty-(setup.approach||0)+(setup.type==='exposed'?(p.stability-75)*.006:setup.type==='long'?(p.drive-75)*.006:setup.type==='narrow'?(raw.accuracy-85)*.007:0)-penalty*.10);
+  const reachable=par===5&&green&&fairway&&!penalty&&u[3]<chance((p.drive-35)*.010+p.accuracy*.001+(setup.reach||0)+(setup.type==='long'?(p.drive-75)*.004:0),.00,.65);
   const approachStrokes=par-2-(reachable?1:0);
-  const recoveryStrokes=green?0:1+(u[4]<chance(.34-p.touch*.0028,.02,.35)?1:0);
+  const recoveryStrokes=green?0:1+(u[4]<chance(.34-p.touch*.0028+(setup.recovery||0),.02,setup.type ? .42 : .35)?1:0);
   // A missed green makes the first putt shorter on average; one-putt thresholds
   // never overlap the three-putt range, preserving the scoring benefit of GIR.
-  const onePutt=chance(.06+p.touch*.00365+(green?0:.18)+(reachable?-.035:0)-difficulty*.25,.04,.78);
-  const threePutt=chance(.235-p.touch*.0019+difficulty*.18,.025,.30);
+  const onePutt=chance(.06+p.touch*.00365+(green?0:.18)+(reachable?-.035:0)-difficulty*.25-(setup.putting||0),.04,.78);
+  const threePutt=chance(.235-p.touch*.0019+difficulty*.18+(setup.putting||0),.025,setup.type ? .35 : .30);
   const putts=u[5]<onePutt?1:u[5]>1-threePutt?3:2;
   // Rare short-game hole-out: only on a clean one-stroke recovery and would-be one putt.
   const chipIn=!green&&recoveryStrokes===1&&putts===1&&u[6]<chance(p.touch*.0007,0,.07);
@@ -232,14 +232,14 @@ function simulateGolf(s,count,scope,adjustProfile){
   // A penalty stroke can mean GIR is lost even if the approach reached the green.
   const greens=green&&approachStrokes+penalty<=par-2;
   holes.push({hole,par,score,relative:score-par,fairway,green:greens,approachStrokes,recoveryStrokes,putts:actualPutts,penalties:penalty,
-   scramble:!greens&&score<=par,reachable,strain:p.strain});
+   scramble:!greens&&score<=par,reachable,strain:p.strain,...(setup.type?{characteristic:setup.label}: {})});
  }
  const score=holes.reduce((n,h)=>n+h.score,0),par=holes.reduce((n,h)=>n+h.par,0);
  const summary=holes.reduce((a,h)=>{a.fairways+=Number(h.fairway===true);a.fairwayChances+=Number(h.fairway!==null);a.greens+=Number(h.green);a.scrambles+=Number(h.scramble);a.scrambleChances+=Number(!h.green);a.putts+=h.putts;a.penalties+=h.penalties;a.birdies+=Number(h.relative===-1);a.eagles+=Number(h.relative<=-2);a.bogeys+=Number(h.relative===1);a.doublePlus+=Number(h.relative>=2);return a},{fairways:0,fairwayChances:0,greens:0,scrambles:0,scrambleChances:0,putts:0,penalties:0,birdies:0,eagles:0,bogeys:0,doublePlus:0});
  return {holes,score,par,relative:score-par,rating:performanceRating(s),summary};
 }
-export function simulateTournament(s,adjustProfile){
- const t=simulateGolf(s,36,'championship',adjustProfile);
+export function simulateTournament(s,adjustProfile,layout){
+ const t=simulateGolf(s,36,'championship',adjustProfile,layout);
  return {...t,first:t.holes.slice(0,18).reduce((n,h)=>n+h.score,0),second:t.holes.slice(18).reduce((n,h)=>n+h.score,0)};
 }
 export function endDay(state){if(state.phase!=='playing')throw new Error('Campaign complete');let s=copy(state),actions=s.actions.filter(a=>a.day===s.day);const decision=currentDecision(s);if(decision&&!decision.result){s.decisions.push({day:s.day,id:decision.id,title:decision.title,option:'expired',label:'Expired',cost:0,time:0,energy:0,result:null})}const chosen=s.decisions.find(d=>d.day===s.day);if(!actions.length&&(!chosen||['decline','expired'].includes(chosen.option)))s.confidence=clamp(s.confidence-2,0,100);s.history.push({day:s.day,actions:actions.map(a=>a.id),market:{rates:{...s.market.rates},stock:{...s.market.stock},specials:[...s.market.specials]},money:s.money,stats:{...s.stats},fatigue:s.fatigue,trainingLoad:s.trainingLoad,decision:chosen?.option||null,rating:performanceRating(s),unusedTime:s.time});

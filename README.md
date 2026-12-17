@@ -217,3 +217,17 @@ Upcoming notices live once in TIP Says, with full terms and a trade-off observat
 
 ### V0.17.3 — Championship scorecard
 Completed campaigns show a traditional four-nine scorecard with round totals, conventional score symbols, putts, GIR, scrambling and penalties. The second round uses course hole numbers 1–18 again. Decision history is chronological and combines announced competition notices with the corresponding decision. Final attributes are only repeated where comparisons require them; on-course recovery is labelled recovery shots. Presentation only; Rules V0.17, saved results, and gameplay are unchanged.
+
+## V0.18 — Championship Identity
+New Classic campaigns now use five fictional 18-hole layouts (each par 72,
+with four par 3s and four par 5s), repeated over two rounds. Long approaches,
+narrow landings, challenging surrounds, demanding greens and exposed terrain
+change specific scoring probabilities. Course selection and TIP's reports are
+still seeded; the daily market, preparation effects, training strain and club
+competitions are unchanged. TIP's briefings remain milestone-only observations;
+the final intelligence archive includes the full layout. Old campaigns and the
+existing Weekly Challenge retain their original rules and best-score records.
+
+Run `node scripts/championship-balance.mjs 40` for matched-policy comparisons
+and a 2,000-seed marginal-attribute sensitivity check. These are simulator
+diagnostics, not predicted real golf scores or optimal human training plans.
