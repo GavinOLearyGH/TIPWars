@@ -377,3 +377,11 @@ deadline, official and practice flows are unchanged. My Campaigns and
 How to Play remain available. This is a UI-only release; Classic rules
 remain V0.23, Weekly rules remain V0.17, and existing saves retain their
 original rules.
+
+## V0.23.2 — Compact Classic setup
+
+Reduced mobile setup spacing and removed redundant introductory copy. All
+four selectable golfer profiles, stats, base cash and confidence remain
+visible. Start Campaign now precedes a compact optional seed disclosure,
+so expanding the seed does not push the primary action down. No rules,
+profile values, scoring, Weekly Challenge or save formats changed.

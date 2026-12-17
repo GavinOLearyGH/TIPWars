@@ -485,3 +485,29 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .home-screen .classic-card{border-color:#a78b52}
 .home-screen .weekly-card{border-color:#484d53}
 .home-screen .classic-play-line{color:#e5c681;font-weight:650}
+
+/* V0.23.2: compact Classic setup, with the optional seed below the primary action. */
+.classic-setup-screen{gap:8px;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.classic-setup-screen .menu-title{font-size:25px;line-height:1.15;margin:0}
+.classic-setup-screen .menu-header{margin:0}
+.classic-setup-screen .profile-panel{padding:10px;gap:7px}
+.classic-setup-screen .profile-choices legend{margin-bottom:7px;font-size:14px}
+.classic-setup-screen .profile-grid{gap:7px}
+.classic-setup-screen .profile-card{gap:5px;padding:8px}
+.classic-setup-screen .profile-name{min-height:0;line-height:1.2}
+.classic-setup-screen .profile-description{min-height:0;line-height:1.25}
+.classic-setup-screen .profile-stats{gap:5px 6px}
+.classic-setup-screen .profile-stat{gap:2px}
+.classic-setup-screen .profile-funds{padding-top:5px;gap:2px}
+.classic-setup-screen .profile-option>input{top:8px;right:8px}
+.classic-setup-screen .profile-note{font-size:11px;line-height:1.25}
+.classic-setup-screen .classic-launch{display:grid;gap:3px;padding:0}
+.classic-setup-screen .classic-launch .primary{width:100%;min-height:48px}
+.classic-setup-screen .classic-launch .seed-options{padding:0;background:transparent;border:0}
+.classic-setup-screen .classic-launch .seed-options summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#bfc3c7;list-style:none}
+.classic-setup-screen .seed-options summary::-webkit-details-marker{display:none}
+.classic-setup-screen .seed-options summary::before{content:'›';color:#d9b975;font-size:18px;line-height:1}
+.classic-setup-screen .seed-options[open] summary::before{transform:rotate(90deg)}
+.classic-setup-screen .seed-options label{display:block;padding:0 4px 6px}
+.classic-setup-screen .seed-options input{font-size:16px}
+@media(max-width:350px){.classic-setup-screen .profile-panel{padding:8px}.classic-setup-screen .profile-card{padding:7px 6px}.classic-setup-screen .profile-name{font-size:13px}.classic-setup-screen .profile-option>input{right:6px}}
