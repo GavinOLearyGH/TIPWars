@@ -46,14 +46,14 @@ test('competition confidence and form feedback exactly match committed effects',
   assert.equal(Math.round((n.form-s.form)*10)/10,r.form);
  }
 });
-test('legacy active and completed games remain exactly on original rules, and new games use V0.8',()=>{
+test('legacy active and completed games remain exactly on original rules, and explicit V0.8 games use original rules',()=>{
  let s=v5.newCampaign('legacy-save');assert.ok(rules.validateSave(s));
  for(let day=1;day<=30;day++){
   const a=rules.performActivity(s,'mobility');assert.deepEqual(a,v5.performActivity(s,'mobility'));
   assert.deepEqual(rules.endDay(a),v5.endDay(a));s=rules.endDay(a);
  }
  assert.ok(rules.validateSave(s));assert.equal(s.version,v5.VERSION);
- assert.equal(rules.newCampaign('new').version,v8.VERSION);
+ assert.equal(rules.newCampaign('new','balanced',v8.VERSION).version,v8.VERSION);
  const h=[{id:'old',seed:'same',profile:'balanced',relative:-5}];
  const newRecord={id:'new',seed:'same',profile:'balanced',version:v8.VERSION,relative:2};
  assert.equal(updateHistory(h,newRecord).prior,null);

@@ -1,4 +1,4 @@
-# TIPwars · Classic V0.5
+# TIPwars · Classic V0.9
 
 A standalone, mobile-first, 30-day virtual golf strategy game for The Irish Par.
 
@@ -98,3 +98,25 @@ Removed the duplicate daily campaign-progress accordion. Rating now displays the
 - Overnight energy recovery is 38 plus up to 8 from unused hours; no overnight recovery on Day 30. Low energy has a slightly higher effect on playing strain. Competition experience increases from 1.5 to 2.5, with modestly stronger accuracy/touch effects from all course experience. Competition fees, fatigue, load and prizes are unchanged; results affect form/confidence more noticeably.
 - Golf still uses identical per-hole random draws for a given seed, day and scope. No artificial cap on lucky or unlucky rounds. Core score arithmetic and hole templates are unchanged. Ratings and scores across rules versions are not directly comparable. The mobile styling and layout remain unchanged.
 - Run `node scripts/compare-balance.mjs 80` for paired heuristic playtests across eight strategies and 80 matched seed/profile combinations each, comparing both rules versions. This is a calibration aid, not proof of no optimal strategy.
+
+## V0.9 — Opportunity & Anticipation
+
+V0.9 is an additive planning layer over the unchanged V0.8 engine. The original
+market, events, competitions, training, recovery and golf formulas are retained.
+Two competition notices appear three days ahead. Three selected existing market
+offers (when available) are announced two days ahead, with actual seeded prices,
+time and energy requirements. Nothing is reserved; the player still needs
+resources to act on the day. The rest of the market remains unpredictable.
+
+Two visits on separate days in one training route (Academy, Range, Short Game
+Area or Course) can earn a one-slot follow-up invitation 2–4 days later. At most
+two invitations per campaign, never overlapping an active invitation or replacing
+an original market slot. Follow-ups use existing activity definitions and accounting;
+their provisional prices are $100 Masterclass, $48 Launch Monitor, $52 Putting Lab,
+and $32 Twilight Nine. Notices appear in the existing event panel, and the
+market labels earned invitations. The existing results recap counts opportunities
+taken and missed. These are playtest parameters, not validated balance targets.
+
+Rules V0.9 has its own personal best; previous V0.8 and V0.5 active and completed
+saves retain their original rules and records. Replaying older seeds starts under
+the latest rules, and cross-version comparisons are labelled accordingly.
