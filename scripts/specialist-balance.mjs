@@ -9,10 +9,10 @@ const targets={long:['distance'],precision:['flight'],short:['scramble','pace'],
 const results={};
 for(let i=0;i<count;i++){
  const seed='specialist-policy-'+i,profile=rules.STARTING_PROFILES[i%rules.STARTING_PROFILES.length].id;
- const course=rules.championshipIntelligence(seed,1,rules.VERSION).id;
+ const course=rules.championshipIntelligence(seed,1,rules.SPECIALIST_VERSION).id;
  let base;
  for(const strategy of strategies){
-  const e={...rules,performActivity(s,id){
+  const e={...rules,newCampaign:(seed,profile)=>rules.newCampaign(seed,profile,rules.SPECIALIST_VERSION),performActivity(s,id){
    if(strategy==='general'||s.day>=27)return rules.performActivity(s,id);
    const levels=specialtyLevels(s),options=rules.focusOptions(s,id);
    const eligible=options.filter(f=>rules.specialtyGain(s,id,f.id)>0&&(strategy==='every-session'||levels[f.id]<8)&&(

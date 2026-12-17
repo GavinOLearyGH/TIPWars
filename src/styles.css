@@ -471,3 +471,5 @@ main.play{display:flex;flex-direction:column;gap:9px;padding:9px 12px calc(98px 
 .specialty-track{height:5px;grid-column:1/-1;background:#41464c;border-radius:9px;overflow:hidden}
 .specialty-track i{height:100%;display:block;background:#d9b975}
 .specialty-note{font-size:12px;color:#bfc3c7;line-height:1.45;margin:10px 0 0}
+
+.focus-choice .focus-price{color:#e5c681;font-weight:650}.focus-choice .focus-unavailable{color:#edb49f}

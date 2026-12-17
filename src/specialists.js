@@ -1,5 +1,5 @@
 // Optional practice focus trades part of broad development for a specific skill.
-// The parent session still consumes its original time, cash, energy and stock.
+// V0.21 adds a premium; the session still shares its parent booking.
 export const SPECIALTIES=Object.freeze([
  {id:'distance',parent:'range',name:'Distance control',description:'Long approaches and reaching par 5s.'},
  {id:'flight',parent:'range',name:'Ball-flight control',description:'Narrow landing areas and crosswinds.'},
@@ -9,7 +9,8 @@ export const SPECIALTIES=Object.freeze([
 ]);
 export const SPECIALTY_MAX=12;
 export const GENERAL_FACTOR=.65;
-export const hasSpecialists=s=>s?.version==='0.20.0';
+export const hasSpecialists=s=>['0.20.0','0.21.0'].includes(s?.version);
+export const focusPremium=s=>s?.version==='0.21.0'?{cost:8,time:1}:{cost:0,time:0};
 const round=x=>Math.round(x*10)/10;
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 export const specialtyLevels=s=>Object.fromEntries(SPECIALTIES.map(f=>[f.id,round((s.actions||[]).filter(a=>a.focus===f.id).reduce((n,a)=>n+a.focusGain,0))]));
@@ -27,7 +28,10 @@ export function applyFocus(before,after,id,focus,normal){
  if(gain<=0)throw Error('Specialty fully developed');
  const gains=focusedGains(normal);
  for(const [k,value] of Object.entries(gains))after.stats[k]=round(before.stats[k]+value);
- Object.assign(after.actions.at(-1),{focus,focusGain:gain});
+ const premium=focusPremium(before),action=after.actions.at(-1);
+ after.money-=premium.cost;after.time-=premium.time;
+ action.cost+=premium.cost;action.time+=premium.time;
+ Object.assign(action,{focus,focusGain:gain});
  return after;
 }
 export function validateFocus(s){
@@ -40,6 +44,15 @@ export function specialistLayout(s,layout){
  return layout.map(h=>{
   const d=levels.distance/12*.7,f=levels.flight/12*.7,r=levels.scramble/12*.7,p=levels.pace/12*.7,l=levels.lies/12*.7;
   const long=h.type==='long',narrow=h.type==='narrow',exposed=h.type==='exposed',rough=h.type==='recovery'||h.surface==='Thick rough',fast=h.type==='green'||h.weather==='Dry and fast'||h.surface==='Firm greens',wind=h.weather==='Crosswinds',wet=h.weather==='Wet'||h.surface==='Soft fairways';
+  if(s.version==='0.21.0')return {...h,
+   fairway:(h.fairway||0)-f*(narrow?.14:wind?.095:0)-l*(exposed?.055:0),
+   penalty:(h.penalty||0)-f*(narrow?.045:wind?.025:0),
+   approach:(h.approach||0)-d*(h.par===3?0:long?.17:wet?.10:0)-l*(exposed?.145:0)-f*((wind||narrow)?.065:0),
+   reach:(h.reach||0)+d*(long?.23:wet?.15:0),
+   recovery:(h.recovery||0)-r*(h.type==='recovery'?.22:rough?.12:0)-l*(exposed?.09:0),
+   recoveryPutt:r*(h.type==='recovery'?.17:rough?.08:0),
+   putting:(h.putting||0)-p*(h.type==='green'?.09:fast?.038:0)
+  };
   return {...h,
    fairway:(h.fairway||0)-f*(narrow?.075:wind?.055:.012)-l*(exposed?.035:0),
    penalty:(h.penalty||0)-f*(narrow?.025:wind?.015:.003),

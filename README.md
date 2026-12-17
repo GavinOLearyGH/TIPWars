@@ -276,3 +276,39 @@ putting-only, +3.80 diversified, +3.43 every eligible session. Course-focused
 preparation beat the broad policy on the Short Game Test by 1.72 strokes,
 but did not do so on every course. These are heuristic results, not optimal
 play or proof of final balance.
+
+## V0.21 — Standard vs specialist trade-offs
+
+New Classic sessions retain the standard choice (100% of general gains) and
+offer an explicit specialist alternative within each eligible activity.
+Focused sessions cost the current market price plus $8 and use one additional
+hour. They retain 65% of normal attribute gains, share the same inventory
+and energy, and accumulate the same capped specialist experience as V0.20.
+The premium is checked before booking, included in the actual action ledger,
+and excluded from the parent-session discount calculation. The market still
+sorts by standard prices, lowest first.
+
+V0.21 increases the relevant shot effects for distance on long/soft/wet
+holes, flight on narrow/crosswind holes, recovery in difficult surrounds,
+and uneven lies on exposed holes. Pace is concentrated on demanding and
+fast greens. Off-target skills no longer receive incidental bonuses on
+unrelated holes; there is no artificial negative skill modifier. The
+opportunity cost (foregone general development, money and time) can make
+the wrong specialty worse than standard practice. TIP remains observational.
+V0.20 and earlier replays and the V0.17 Weekly Challenge are unchanged.
+
+Reproducible checks:
+- `npm test`: 100 tests, including pricing, shared inventory, legacy
+  equivalence, UI navigation and relevant/non-relevant shot modifiers.
+- `node scripts/specialist-fit.mjs 200`: controlled late-campaign comparison
+  (200 seeds per course/conditions cohort, four matched standard vs focused
+  sessions). Firm-green Short Game Test: V0.21 distance +0.52 strokes,
+  pace -0.81. Soft-fairway Long Track: distance -2.04, pace -0.04.
+- `node scripts/specialist-tradeoff.mjs 6`: matched heuristic campaigns
+  across 120 seeds, all five courses and four starting profiles.
+- `node scripts/specialist-tradeoff.mjs 15 limited`: independent 300 seeds,
+  four policies, capped at six focused bookings. Relative to standard:
+  report-aware +0.15 strokes, mismatched +1.77, blind +1.29. The report-aware
+  strategy is near parity, not a guaranteed improvement. These heuristic
+  policies deliberately favor eligible parent sessions to expose trade-offs;
+  they are not optimal play.

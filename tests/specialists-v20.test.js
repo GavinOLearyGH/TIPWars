@@ -5,7 +5,7 @@ import {SPECIALTIES,specialtyLevels,specialtyGain,SPECIALTY_MAX} from '../src/sp
 import {simulateWeatherChampionship} from '../src/championship.js';
 test('ordinary V0.20 campaign exactly matches V0.19 mechanics and results',()=>{
  for(let i=0;i<12;i++){
-  let a=rules.newCampaign('classic-'+i),b=rules.newCampaign(a.seed,a.profile,rules.WEATHER_VERSION);
+  let a=rules.newCampaign('classic-'+i,'balanced',rules.SPECIALIST_VERSION),b=rules.newCampaign(a.seed,a.profile,rules.WEATHER_VERSION);
   while(a.phase==='playing'){
    assert.deepEqual({...a,version:b.version},b);
    for(const id of ['help','meet','enter','recover'])if(!rules.decisionAvailability(a,id)){a=rules.resolveDecision(a,id);b=rules.resolveDecision(b,id);break}
@@ -17,7 +17,7 @@ test('ordinary V0.20 campaign exactly matches V0.19 mechanics and results',()=>{
 });
 test('specialist practice consumes same booking and resources, trades general gains, respects caps and saves',()=>{
  for(const f of SPECIALTIES){
-  let s=rules.newCampaign('special-'+f.id);s.money=2000;s.energy=100;s.time=8;
+  let s=rules.newCampaign('special-'+f.id,'balanced',rules.SPECIALIST_VERSION);s.money=2000;s.energy=100;s.time=8;
   let n=0;
   while(s.phase==='playing'){
    if(!rules.activityAvailability(s,f.parent)&&specialtyGain(s,f.parent,f.id)>0){
@@ -38,7 +38,7 @@ test('specialist practice consumes same booking and resources, trades general ga
 test('specialties affect relevant scoring stages, with seeded repeatability and rating unchanged',()=>{
  const totals={};
  for(let i=0;i<1200;i++){
-  const s={...rules.newCampaign('marginal-'+i),day:30,stats:{stretch:70,strength:70,swing:72,skill:74},energy:100,fatigue:0,trainingLoad:0};
+  const s={...rules.newCampaign('marginal-'+i,'balanced',rules.SPECIALIST_VERSION),day:30,stats:{stretch:70,strength:70,swing:72,skill:74},energy:100,fatigue:0,trainingLoad:0};
   const course=rules.championshipIntelligence(s.seed,30,s.version).id;
   const group=totals[course]??={n:0};group.n++;
   const base=simulateWeatherChampionship(s);

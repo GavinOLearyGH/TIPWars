@@ -1,6 +1,6 @@
 // V0.10 campaign layer. V0.8 scoring and V0.9 opportunity logic remain intact.
-import * as base from './engine.js?v=0.20';
-import * as planning from './opportunities.js?v=0.20';
+import * as base from './engine.js?v=0.21';
+import * as planning from './opportunities.js?v=0.21';
 export const VERSION='0.10.0';
 const scenarios=[
  {id:'standard',name:'Open schedule',description:'Standard starting resources.',cash:0,energy:0,fatigue:0,load:0,days:[]},
