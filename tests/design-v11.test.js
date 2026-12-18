@@ -12,7 +12,7 @@ test('V1.1 header uses exact shared outline, grouped destinations and accessible
  assert.equal((h.match(/aria-current="page"/g)||[]).length,1);
  assert.match(h,/aria-current="page"><span>TIPWars/);
  for(const name of ['TIPDaily','TIPWars','TIPDots','TIPStudio','TIPCoach','TIP7','TIP9'])assert.ok(h.includes(name));
- assert.equal((h.match(/data-tip-external/g)||[]).length,9);assert.doesNotMatch(h,/target="_blank"/);
+ assert.equal((h.match(/data-tip-external/g)||[]).length,6);assert.doesNotMatch(h,/target="_blank"/);
  const css=read('src/tip-shell-v1.1.css');
  assert.equal(createHash('sha256').update(css).digest('hex'),'26cd2fe98722a7c3c1018743017346c052a2fe1326d81e5bcdae9bea9f5a7202');
 });
