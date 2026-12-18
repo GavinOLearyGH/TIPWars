@@ -209,3 +209,9 @@ html:has(.play) { scroll-padding-bottom: 110px; }
   .home-screen .home-footer {flex-direction:row;justify-content:space-between;gap:6px}
   .home-screen .master-brand {text-align:right}
 }
+.home-screen .home-format {align-items:baseline;gap:3px 7px}
+.home-screen .home-format span::before {content:"·";margin-right:7px}
+@media(max-height:800px) {
+ .home-screen .menu-card {padding:10px 12px;gap:5px}
+ .home-screen .home-intro .home-explainer {line-height:1.3}
+}
