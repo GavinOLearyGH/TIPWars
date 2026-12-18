@@ -136,3 +136,33 @@ html:has(.play) { scroll-padding-bottom: 110px; }
 #app .tip-product-nav__current {cursor:default}
 @media(max-width:350px){.menu-screen > .tip-app-header {margin-bottom:calc(24px - 9px)}.home-screen > .tip-app-header{margin-bottom:calc(24px - 6px)}}
 @media(max-height:720px) and (max-width:560px){.home-screen > .tip-app-header{margin-bottom:18px}}
+
+
+/* V0.25.5: first-visit hierarchy; navigation and game rules unchanged. */
+.home-screen .home-intro .home-explainer {
+  color:var(--tip-muted);font-size:var(--tip-type-sm);line-height:1.35;margin:0 0 5px;
+}
+.home-screen .home-format {color:var(--tip-action-primary);font-weight:650}
+.home-screen .home-tagline {font-size:clamp(19px,5vw,23px)}
+.home-screen .home-utilities {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.home-utilities .menu-record-button {min-width:0;gap:6px;padding:8px 12px}
+.home-utilities .menu-text-button {padding-inline:8px;white-space:nowrap;font-weight:650}
+.home-screen .home-footer {flex-direction:column;align-items:center;gap:4px;text-align:center;line-height:1.35}
+.home-screen .master-brand {font-size:12px}
+.help-quickstart ol {margin:0;padding-left:1.4em;display:grid;gap:8px;color:var(--tip-muted)}
+.help-quickstart li::marker {color:var(--tip-action-primary);font-weight:800}
+.help-quickstart li b {color:var(--tip-text)}
+@media(max-height:720px) and (max-width:560px){
+  .home-screen .menu-card {gap:5px;padding:10px}
+  .home-screen .home-intro .pillar-label {margin-bottom:4px}
+  .home-screen .home-tagline {font-size:19px}
+  .home-screen .home-explainer {line-height:1.3}
+  .home-screen .menu-card p {line-height:1.3}
+  .home-screen .home-footer {gap:2px}
+}
+@media(max-height:720px) and (max-width:560px){
+  .home-screen .home-footer span,.home-screen .master-brand {font-size:11px}
+  .home-screen .home-footer {gap:1px}
+  .home-screen .menu-status {padding-top:5px;padding-bottom:0}
+}
+.home-screen strong.classic-play-line {color:var(--tip-action-primary);font-weight:650}

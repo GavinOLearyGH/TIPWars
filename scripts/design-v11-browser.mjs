@@ -26,14 +26,41 @@ try {
    console.log(width+'x'+height,screen,JSON.stringify(m));
   };
   await check('home');
+  assert.match(await page.locator('#classic-entry').textContent(),/START YOUR FIRST CAMPAIGN/);
+  assert.equal(await page.locator('.classic-card .menu-status').count(),0);
+  assert.match(await page.locator('.home-explainer').textContent(),/30 virtual days.*simulates a 36-hole championship/);
+  const fit=await page.evaluate(()=>({height:innerHeight,content:Math.ceil(document.querySelector('.home-screen').getBoundingClientRect().bottom),classic:Math.ceil(document.querySelector('#classic-entry').getBoundingClientRect().bottom),weekly:Math.ceil(document.querySelector('#weekly-entry').getBoundingClientRect().bottom),help:Math.ceil(document.querySelector('#how-to-play').getBoundingClientRect().bottom)}));
+  console.log('first-time landing fit',width+'x'+height,JSON.stringify(fit));
+  if(height>=667)assert.ok(fit.content<=height,'First-time landing should fit '+width+'x'+height+'; '+JSON.stringify(fit));
+  if(height>=568)assert.ok(fit.classic<=height,'Classic CTA visible');
   await page.locator('#tip-products-toggle').click();assert.equal(await page.locator('#tip-product-navigation').isVisible(),true);assert.equal(await page.locator('[aria-current="page"]').textContent(),'TIPWarsGolf Strategy SimulationCurrent');
   await page.keyboard.press('Escape');assert.equal(await page.locator('#tip-product-navigation').isVisible(),false);
   assert.equal(await page.locator('#tip-products-toggle').evaluate(e=>e===document.activeElement),true);
   await page.locator('#classic-entry').click();await check('setup');await page.locator('#home-back').click();
-  await page.locator('#how-to-play').click();await check('help');await page.locator('#home-back').click();
+  await page.locator('#how-to-play').click();await check('help');assert.equal(await page.locator('.help-quickstart li').count(),3);await page.locator('#home-back').click();
   await page.evaluate(g=>{localStorage.setItem('tipwars.v05.save',JSON.stringify(g));localStorage.setItem('tipwars.v11.view',JSON.stringify({mode:'classic'}))},complete);
   await page.reload();await page.locator('.completed-campaign').waitFor();await check('results');
   assert.equal(await page.locator('.golf-scorecard').count(),4);
+  if(width===390&&height===844){
+   await page.evaluate(()=>localStorage.setItem('tipwars.v11.view',JSON.stringify({mode:'home'})));
+   await page.reload();await page.locator('#classic-entry').waitFor();
+   assert.match(await page.locator('#classic-entry').textContent(),/NEW CAMPAIGN/);
+   assert.match(await page.locator('.classic-card .menu-status').textContent(),/Personal best/);
+   assert.equal(await page.locator('#classic-last').count(),1);
+   await page.screenshot({path:'browser-evidence/390x844-returning-home.png'});
+   let active=newCampaign('first-time-resume-fixture','balanced');for(let i=0;i<7;i++)active=endDay(active);
+   active.attemptId='first-time-resume-fixture';
+   await page.evaluate(g=>localStorage.setItem('tipwars.v05.save',JSON.stringify(g)),active);
+   await page.reload();await page.locator('#classic-entry').waitFor();
+   assert.match(await page.locator('#classic-entry').textContent(),/RESUME CAMPAIGN/);
+   assert.match(await page.locator('.classic-card .menu-status').textContent(),/Day 8\/30/);
+   assert.equal(await page.locator('#classic-new').count(),1);
+   await page.screenshot({path:'browser-evidence/390x844-resume-home.png'});
+   await page.locator('#classic-entry').click();await page.locator('.play').waitFor();
+   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('tipwars.v05.save')));
+   assert.equal(saved.day,8);assert.equal(saved.seed,active.seed);
+  }
   assert.deepEqual(errors,[]);await page.close();
  }
 }finally{await browser?.close();server.kill()}
+
