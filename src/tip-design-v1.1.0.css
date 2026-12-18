@@ -166,3 +166,13 @@ html:has(.play) { scroll-padding-bottom: 110px; }
   .home-screen .menu-status {padding-top:5px;padding-bottom:0}
 }
 .home-screen strong.classic-play-line {color:var(--tip-action-primary);font-weight:650}
+/* Keep utility and identity rows compact, without reducing action touch targets. */
+.home-screen .home-footer {flex-direction:row;justify-content:space-between;gap:6px}
+.home-screen .home-footer span {flex:none}
+.home-screen .master-brand {text-align:right}
+@media(max-height:720px) and (max-width:560px){
+ .home-screen .menu-card {padding:8px 10px;gap:4px}
+ .home-screen .home-explainer {margin-bottom:3px}
+ .home-screen .menu-status {padding-top:4px}
+ .home-screen {padding-bottom:calc(8px + var(--tip-safe-bottom))}
+}
