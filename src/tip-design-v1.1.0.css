@@ -176,3 +176,36 @@ html:has(.play) { scroll-padding-bottom: 110px; }
  .home-screen .menu-status {padding-top:4px}
  .home-screen {padding-bottom:calc(8px + var(--tip-safe-bottom))}
 }
+
+/* V0.25.6 — comfortable home hierarchy, responsive to available height.
+   Keep the universal header, 48px controls and normal document scrolling. */
+.home-screen {gap:12px;padding-bottom:calc(16px + var(--tip-safe-bottom))}
+.home-screen > .tip-app-header {margin-bottom:12px}
+.home-screen .home-intro .pillar-label {margin-bottom:8px}
+.home-screen .home-tagline {font-size:clamp(23px,6vw,28px);line-height:1.12;margin-bottom:8px;letter-spacing:-.65px}
+.home-screen .home-intro .home-explainer {line-height:1.4;margin-bottom:8px}
+.home-screen .home-format {display:flex;flex-wrap:wrap;gap:3px 8px;line-height:1.35;font-weight:400;color:var(--tip-muted)}
+.home-screen .home-format strong {color:var(--tip-action-primary);font-weight:700}
+.home-screen .menu-card {padding:14px;gap:8px}
+.home-screen .menu-card h2 {font-size:var(--tip-type-h2)}
+.home-screen .menu-card p {line-height:1.4}
+.home-screen .menu-card .weekly-official-line {font-size:var(--tip-type-xs);color:var(--tip-muted)}
+.home-screen .home-utilities {grid-template-columns:1fr;gap:8px}
+.home-screen .home-utilities .menu-record-button {padding:10px 14px;font-size:var(--tip-type-sm)}
+.home-screen .home-footer {flex-direction:column-reverse;align-items:center;gap:3px}
+.home-screen .master-brand {text-align:center}
+/* On shorter screens place the two independent navigation actions side by side.
+   Do not squeeze type or touch targets to fit an arbitrary screen height. */
+@media(max-height:800px) {
+  .home-screen {gap:8px;padding-bottom:calc(10px + var(--tip-safe-bottom))}
+  .home-screen > .tip-app-header {margin-bottom:16px}
+  .home-screen .home-intro .pillar-label {margin-bottom:5px}
+  .home-screen .home-tagline {font-size:clamp(21px,5.5vw,25px);margin-bottom:5px}
+  .home-screen .home-intro .home-explainer {margin-bottom:5px;line-height:1.35}
+  .home-screen .menu-card {padding:10px 12px;gap:6px}
+  .home-screen .menu-card h2 {font-size:20px}
+  .home-screen .home-utilities {grid-template-columns:1fr 1fr;gap:8px}
+  .home-screen .home-utilities .menu-record-button {padding:8px 10px;gap:4px}
+  .home-screen .home-footer {flex-direction:row;justify-content:space-between;gap:6px}
+  .home-screen .master-brand {text-align:right}
+}

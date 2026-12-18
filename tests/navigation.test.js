@@ -38,11 +38,11 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.ok(app.html.indexOf('id="weekly-entry"')<app.html.indexOf('id="my-campaigns"'));
  assert.match(app.html,/<button class="primary" id="classic-entry">RESUME CAMPAIGN/);
  assert.match(app.html,/<button class="ghost mode-button" id="weekly-entry">ENTER WEEKLY CHALLENGE/);
- assert.match(app.html,/Play anytime. Unlimited campaigns/);assert.match(app.html,/V0\.25\.5<\/span>/);
+ assert.match(app.html,/Play anytime. Unlimited campaigns/);assert.match(app.html,/V0\.25\.6<\/span>/);
 assert.match(app.html,/<header class="tip-app-header"/);assert.match(app.html,/<span class="tip-app-header__mark"/);
  assert.match(app.html,/<span class="tip-app-header__name">TIP<strong>Wars<\/strong><\/span><span class="tip-app-header__descriptor">Golf Strategy Simulation<\/span>/);
  assert.match(app.html,/<\/header>\s*<div class="home-intro"><p class="pillar-label">TIP Games · Play the Game\.<\/p>/);
- assert.match(app.html,/Build your golfer. Go low./);assert.match(app.html,/<svg viewBox="0 0 24 26"[^>]+aria-hidden="true"/);assert.match(app.html,/stroke="currentColor"/);assert.doesNotMatch(app.html,/tip-crest-field|tip-crest\.png/);assert.match(app.html,/30 virtual days.*simulates a 36-hole championship/);assert.match(app.html,/One official attempt · Shared leaderboard/);assert.match(app.html,/Everyone starts equal: same golfer, time, budget and opportunities. Same championship/);assert.match(app.html,/id="how-to-play"/);assert.match(app.html,/Closes Sunday · 6 PM ET/);
+ assert.match(app.html,/Build your golfer.<br>Master your strategy./);assert.match(app.html,/<svg viewBox="0 0 24 26"[^>]+aria-hidden="true"/);assert.match(app.html,/stroke="currentColor"/);assert.doesNotMatch(app.html,/tip-crest-field|tip-crest\.png/);assert.match(app.html,/30 virtual days.*simulated 36-hole championship/);assert.match(app.html,/One official attempt · Shared leaderboard/);assert.match(app.html,/Compete against other players in our open weekly championship. Every player starts with the same golfer, resources and conditions/);assert.match(app.html,/id="how-to-play"/);assert.match(app.html,/Same starting point. Your strategy./);assert.match(app.html,/Closes Sunday · 6 PM ET/);
  const classic=local.get('tipwars.v05.save');
  const menu=el('tip-products-toggle'),panel=el('tip-product-navigation');assert.equal(panel.hidden,true);menu.onclick();assert.equal(panel.hidden,false);el('appHeader').onkeydown({key:'Escape',preventDefault(){}});assert.equal(panel.hidden,true);assert.match(app.html,/aria-current="page"><span>TIPWars/);assert.equal(local.get('tipwars.v05.save'),classic);
  el('how-to-play').onclick();assert.match(app.html,/<header class="tip-app-header"/);assert.match(app.html,/How to Play/);assert.match(app.html,/Get started in three steps/);assert.match(app.html,/You manage the golfer; the game simulates the championship/);assert.match(app.html,/Everyone starts with the same golfer, starting cash, time, energy, attributes and initial opportunities/);assert.match(app.html,/same championship/);assert.match(app.html,/Unlimited unranked practice/);assert.match(app.html,/Sunday at 6 PM ET/);assert.match(app.html,/Days 1, 8, 16 and 24/);assert.match(app.html,/standard or specialist preparation/);assert.match(app.html,/extra \$8 and 1 hour/);assert.match(app.html,/36-hole championship/);assert.equal(local.get('tipwars.v05.save'),classic);el('home-back').onclick();assert.match(app.html,/RESUME CAMPAIGN/);
@@ -61,7 +61,7 @@ assert.match(app.html,/<header class="tip-app-header"/);assert.match(app.html,/<
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get((d.version==="0.14.0"?V14_WEEKLY_PREFIX:WEEKLY_PREFIX)+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.25\.5/);assert.match(app.html,/<header class="top"><div class="brand product-brand"><svg class="tip-crest"/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.25\.6/);assert.match(app.html,/<header class="top"><div class="brand product-brand"><svg class="tip-crest"/);
  assert.doesNotMatch(app.html,/Campaign insights/);assert.match(app.html,/Specialist preparation/);
  el("tip-briefing-close").onclick();assert.match(el("activities").innerHTML,/Specialist options · \$8|Specialist options · \+\$8/);assert.match(el("activities").innerHTML,/STANDARD/);assert.match(el("activities").innerHTML,/65% of normal development/);
  const focus=el("activities").querySelectorAll("[data-action]").find(b=>b.dataset.focus==="pace");
@@ -76,6 +76,6 @@ assert.match(app.html,/<header class="tip-app-header"/);assert.match(app.html,/<
 
  // First-time state is derived from existing saved data, not a new storage flag.
  for(const k of ['tipwars.v05.save','tipwars.v05.history','tipwars.v25.best'])local.delete(k);
- el('reset').onclick();assert.match(app.html,/START YOUR FIRST CAMPAIGN/);assert.doesNotMatch(app.html,/Personal best · Rules V0.25/);assert.match(app.html,/id="how-to-play"/);
+ el('reset').onclick();assert.match(app.html,/PLAY CLASSIC/);assert.doesNotMatch(app.html,/Personal best · Rules V0.25/);assert.match(app.html,/id="how-to-play"/);
 });
 
