@@ -13,15 +13,12 @@ export function productHeader(hostname=globalThis.location?.hostname){
     </div>
     <nav class="tip-product-nav" id="tip-product-navigation" aria-label="TIP products" hidden>
       <div class="tip-product-nav__head"><h2>Explore The Irish Par</h2><button class="tip-product-nav__close" type="button" id="tip-products-close" aria-label="Close product navigation">×</button></div>
-      <a class="tip-product-nav__link" href="https://www.theirishpar.com/" data-tip-external><span>The Irish Par<small>Golf. Beyond the Course.</small></span><span class="tip-product-nav__status">Live</span></a>
       <h3>TIP Games · Play the Game</h3>
-      <a class="tip-product-nav__link" href="https://www.theirishpar.com/DailyChallenge/" data-tip-external><span>TIPDaily<small>Daily Challenge</small></span><span class="tip-product-nav__status">Live</span></a>
+      <a class="tip-product-nav__link" href="${hostname==='gavinolearygh.github.io'?'https://gavinolearygh.github.io/TIPOS_V3.0/daily-challenge/':'https://www.theirishpar.com/DailyChallenge/'}" data-tip-external><span>TIPDaily<small>Daily Challenge</small></span><span class="tip-product-nav__status">${hostname==='gavinolearygh.github.io'?'Playable Preview':'Live'}</span></a>
       <span class="tip-product-nav__link tip-product-nav__current" aria-current="page"><span>TIPWars<small>Golf Strategy Simulation</small></span><span class="tip-product-nav__status">Current · Playable Preview</span></span>
       <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIPDots/" data-tip-external><span>TIPDots<small>The Card Table</small></span><span class="tip-product-nav__status">Playable Preview</span></a>
-      <a class="tip-product-nav__link" href="https://www.theirishpar.com/games/#events" data-tip-external><span>Special Events<small>Seasonal and signature-hole challenges</small></span><span class="tip-product-nav__status">Existing capability</span></a>
-      <a class="tip-product-nav__link" href="https://www.theirishpar.com/DailyChallenge/#tgn" data-tip-external><span>TIP Golf News<small>Scoring highlights and Pin Watch</small></span><span class="tip-product-nav__status">Live</span></a>
       <h3>TIP Studio · Build the Bag</h3>
-      <a class="tip-product-nav__link" href="https://www.theirishpar.com/studio/" data-tip-external><span>TIP Studio<small>Build the Bag.</small></span><span class="tip-product-nav__status">Existing service offering</span></a>
+      <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIPStudio/" data-tip-external><span>TIPStudio<small>Build the Bag</small></span><span class="tip-product-nav__status">Product Preview</span></a>
       <h3>TIPOS · Build the Player</h3>
       <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIPOS_V3.0/" data-tip-external><span>TIPCoach<small>Tell · Ask · Explore</small></span><span class="tip-product-nav__status">Product Preview</span></a>
       <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIP7_v0.1/" data-tip-external><span>TIP7<small>Stretch &amp; Strength</small></span><span class="tip-product-nav__status">Product Preview</span></a>
