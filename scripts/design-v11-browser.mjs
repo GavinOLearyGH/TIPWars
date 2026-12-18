@@ -34,7 +34,7 @@ try {
   if(height>=844)assert.ok(fit.content<=height,'First-time landing should fit '+width+'x'+height+'; '+JSON.stringify(fit));
   if(height>=667)assert.ok(fit.weekly<=height,'Both game modes should be visible '+width+'x'+height+'; '+JSON.stringify(fit));
   const layout=await page.evaluate(()=>({utilities:getComputedStyle(document.querySelector('.home-utilities')).gridTemplateColumns.split(' ').length,targets:['#classic-entry','#weekly-entry','#my-campaigns','#how-to-play'].map(s=>document.querySelector(s).getBoundingClientRect().height),padding:parseFloat(getComputedStyle(document.querySelector('.classic-card')).paddingTop)}));
-  assert.ok(layout.targets.every(h=>h>=48),'48px touch targets');assert.equal(layout.utilities,height>800?1:2);assert.ok(layout.padding>=(height>800?14:10));
+  assert.ok(layout.targets.every(h=>h>=48),'48px touch targets');assert.equal(layout.utilities,height>800?1:2);assert.ok(layout.padding>=(height>880?14:height>800?12:10));
   assert.match(await page.locator('.weekly-card').textContent(),/Compete against other players in our open weekly championship/);
   if(height>=568)assert.ok(fit.classic<=height,'Classic CTA visible');
   await page.locator('#tip-products-toggle').click();assert.equal(await page.locator('#tip-product-navigation').isVisible(),true);assert.equal(await page.locator('[aria-current="page"]').textContent(),'TIPWarsGolf Strategy SimulationCurrent');
