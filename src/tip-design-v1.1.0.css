@@ -228,3 +228,44 @@ html:has(.play) { scroll-padding-bottom: 110px; }
  .home-screen .home-footer {flex-direction:row;justify-content:space-between;gap:6px}
  .home-screen .master-brand {text-align:right}
 }
+
+
+/* V0.26.2 – a mode picker, not a stack of promotional cards. */
+.home-screen {gap:12px; padding-bottom:calc(16px + var(--tip-safe-bottom))}
+.home-screen > .tip-app-header {margin-bottom:12px}
+.home-screen .home-intro .home-explainer {font-size:var(--tip-type-sm);line-height:1.4}
+.home-screen .home-format {display:block;color:var(--tip-action-primary);font-weight:650}
+.home-mode-group {display:grid;gap:2px;min-width:0}
+#app .home-mode-card {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%; min-width:0; padding:16px; text-align:left; white-space:normal;
+  border:1px solid var(--tip-border-control); border-radius:var(--tip-radius-lg);
+  background:var(--tip-surface);color:var(--tip-text);
+  font-family:inherit; font-weight:400; line-height:1.35;
+}
+#app .home-mode-card.classic-card {border-color:var(--tip-action-primary)}
+.home-mode-copy {display:grid;gap:5px;flex:1;min-width:0}
+.home-mode-title {font-size:var(--tip-type-h2);font-weight:800;line-height:1.15}
+.classic-card .home-mode-title,.classic-card .home-mode-chevron {color:var(--tip-action-primary)}
+.home-mode-detail {font-size:var(--tip-type-sm);color:var(--tip-text)}
+.home-mode-meta {font-size:var(--tip-type-xs);color:var(--tip-muted)}
+.home-mode-chevron {font-size:32px;line-height:1;color:var(--tip-muted);flex:none}
+.home-weekly-window {display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;border-top:1px solid var(--tip-border-subtle);padding-top:7px;margin-top:3px;font-size:var(--tip-type-xs);color:var(--tip-muted)}
+.home-weekly-window span:last-child {color:var(--tip-action-primary);font-weight:650}
+.home-mode-progress {height:5px;border-radius:5px;background:var(--tip-border-subtle);overflow:hidden;margin-top:4px}
+.home-mode-progress i {display:block;height:100%;background:var(--tip-action-primary)}
+#app .home-mode-secondary {justify-self:end;min-height:48px}
+.home-screen .home-utilities {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.home-screen .home-utilities .menu-record-button {padding:8px 10px;min-width:0;gap:4px;text-align:left}
+.home-screen .home-footer {flex-direction:row;justify-content:space-between;gap:8px}
+.home-screen .master-brand {text-align:right}
+.classic-setup-screen .setup-brief {margin:0 0 8px;color:var(--tip-muted);font-size:var(--tip-type-xs)}
+@media (hover:hover) and (pointer:fine) {#app .home-mode-card:hover {background:var(--tip-surface-raised)}}
+#app .home-mode-card:active {background:var(--tip-surface-raised)}
+@media (max-height:720px) and (max-width:560px) {
+  .home-screen {gap:8px;padding-bottom:calc(8px + var(--tip-safe-bottom))}
+  .home-screen > .tip-app-header {margin-bottom:16px}
+  #app .home-mode-card {padding:12px;gap:8px}
+  .home-mode-copy {gap:3px}
+  .home-mode-title {font-size:20px}
+}
