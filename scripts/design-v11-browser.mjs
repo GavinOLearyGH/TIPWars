@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
-import {newCampaign,endDay} from '../src/rules.js';
+import {newCampaign,endDay,performActivity,getActivity} from '../src/rules.js';
 const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
 const base='http://127.0.0.1:8765/';
 let browser;
@@ -63,6 +63,30 @@ try {
    await page.locator('#classic-entry').click();await page.locator('.play').waitFor();
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('tipwars.v05.save')));
    assert.equal(saved.day,8);assert.equal(saved.seed,active.seed);
+   const fresh=newCampaign('feedback-test','balanced');fresh.attemptId='feedback-browser';
+   await page.evaluate(g=>localStorage.setItem('tipwars.v05.save',JSON.stringify(g)),fresh);
+   await page.reload();await page.locator('.play').waitFor();
+   await page.locator('#tip-briefing-close').click();
+   await page.locator('[data-action="range"]:not([data-focus])').click();
+   const expected=performActivity(fresh,'range');
+   const actual=await page.evaluate(()=>JSON.parse(localStorage.getItem('tipwars.v05.save')));
+   assert.equal(actual.money,expected.money);assert.equal(actual.time,expected.time);assert.deepEqual(actual.stats,expected.stats);
+   assert.match(await page.locator('.activity-receipt').textContent(),/Range Practice · Confirmed/);
+   assert.match(await page.locator('.resources>div').first().textContent(),new RegExp('−\\$'+getActivity(fresh,'range').cost));
+   assert.ok(await page.locator('.golfer-tile .feedback-delta').count()>0);
+   assert.match(await page.locator('.actionlog').textContent(),/Cash −\$/);
+   await page.screenshot({path:'browser-evidence/390x844-market-feedback.png'});
+   await page.reload();await page.locator('.activity-receipt').waitFor();
+   await page.locator('.daily-feedback summary').click();
+   assert.match(await page.locator('.daily-feedback').textContent(),/since this day opened/);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   await page.screenshot({path:'browser-evidence/390x844-daily-feedback.png'});
+   await page.locator('#advance').click();
+   assert.equal(await page.locator('.activity-receipt').count(),0);
+   assert.match(await page.locator('.daily-feedback summary').textContent(),/0 changed/);
+   assert.match(await page.locator('.actionlog').textContent(),/Day 2 opened/);
+   console.log('V0.26 browser decision receipt, reload, daily reset and resource regression passed');
+
   }
   assert.deepEqual(errors,[]);await page.close();
  }

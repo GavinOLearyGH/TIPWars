@@ -5,7 +5,7 @@ import {weeklyDefinition,createWeeklyRun,applyWeeklyCommand,WEEKLY_PREFIX,V14_WE
 test('homepage, offline/practice and shared navigation preserve Classic saves',async()=>{
  const local=new Map(),elements=new Map();
  const app={html:'',set innerHTML(v){this.html=v;elements.clear()},get innerHTML(){return this.html},querySelectorAll(){return []}};
- const el=id=>{if(id==='app')return app;if(!app.html.includes('id="'+id+'"')&&![...elements.values()].some(e=>e.innerHTML.includes('id="'+id+'"')))return null;if(!elements.has(id))elements.set(id,{innerHTML:'',querySelectorAll(){return id==='filters'?(this.buttons??=[...app.html.matchAll(/<button data-filter="([^"]+)"/g)].map(m=>({dataset:{filter:m[1]}}))):id==='activities'?(this.focusButtons??=[...this.innerHTML.matchAll(/data-action="([^"]+)" data-focus="([^"]+)"\s*>/g)].map(m=>({dataset:{action:m[1],focus:m[2]}}))):[]},style:{},scrollIntoView(){}});return elements.get(id)};
+ const el=id=>{if(id==='app')return app;if(!app.html.includes('id="'+id+'"')&&![...elements.values()].some(e=>e.innerHTML.includes('id="'+id+'"')))return null;if(!elements.has(id))elements.set(id,{innerHTML:'',querySelectorAll(){return id==='filters'?(this.buttons??=[...app.html.matchAll(/<button data-filter="([^"]+)"/g)].map(m=>({dataset:{filter:m[1]}}))):id==='activities'?(this.focusButtons??=[...this.innerHTML.matchAll(/data-action="([^"]+)"(?: data-focus="([^"]+)")?\s*>/g)].map(m=>({dataset:{action:m[1],focus:m[2]}}))):[]},style:{},scrollIntoView(){}});return elements.get(id)};
  globalThis.document={getElementById:el,querySelector:()=>null};
  globalThis.localStorage={getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k),get length(){return local.size},key:i=>[...local.keys()][i]};
  globalThis.window={scrollTo(){}};let approve=true;globalThis.confirm=()=>approve;globalThis.alert=msg=>{throw Error(msg)};
@@ -38,7 +38,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.ok(app.html.indexOf('id="weekly-entry"')<app.html.indexOf('id="my-campaigns"'));
  assert.match(app.html,/<button class="primary" id="classic-entry">RESUME CAMPAIGN/);
  assert.match(app.html,/<button class="ghost mode-button" id="weekly-entry">ENTER WEEKLY CHALLENGE/);
- assert.match(app.html,/Play anytime. Unlimited campaigns/);assert.match(app.html,/V0\.25\.6<\/span>/);
+ assert.match(app.html,/Play anytime. Unlimited campaigns/);assert.match(app.html,/V0\.26<\/span>/);
 assert.match(app.html,/<header class="tip-app-header"/);assert.match(app.html,/<span class="tip-app-header__mark"/);
  assert.match(app.html,/<span class="tip-app-header__name">TIP<strong>Wars<\/strong><\/span><span class="tip-app-header__descriptor">Golf Strategy Simulation<\/span>/);
  assert.match(app.html,/<\/header>\s*<div class="home-intro"><p class="pillar-label">TIP Games · Play the Game\.<\/p>/);
@@ -56,16 +56,20 @@ assert.match(app.html,/<header class="tip-app-header"/);assert.match(app.html,/<
  el('offers').onclick();assert.match(app.html,/id="offers" class="all-locations active"/);el('all-locations').onclick();assert.match(el('activities').innerHTML,/Range Practice/);
  el('advance').onclick();el('reset').onclick();el('weekly-menu-entry').onclick();online=true;el('home-back').onclick();el('weekly-menu-entry').onclick();await tick();
  el('weekly-player-name').value='Gavin';await el('weekly-official').onclick();assert.match(app.html,/WEEKLY · OFFICIAL/);
+ const booking=el('activities').querySelectorAll('[data-action]').find(b=>b.dataset.action==='range'&&!b.dataset.focus);
+ assert.ok(booking?.onclick);booking.onclick();await tick();
+ assert.equal(attempt.run.game.actions.at(-1).id,'range');assert.equal(attempt.run.game.uiFeedback,undefined);
+ assert.match(app.html,/Range Practice · Confirmed/);assert.match(el('activities').innerHTML,/activity-receipt/);
  for(let day=1;day<=30;day++){readOnly();if([1,8,16,24].includes(day)){assert.ok(el("tip-briefing-close"));el("tip-briefing-close").onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/)}el('advance').onclick();await tick()}
  assert.match(app.html,/ROUND 1 OF 2/);el('round-two').onclick();assert.match(app.html,/Official result posted to shared leaderboard/);assert.match(app.html,/<header class="tip-app-header"/);assert.match(app.html,/Campaign insights/);assert.match(app.html,/Try this in Classic or unranked practice/);assert.match(app.html,/Campaign details/);assert.ok(app.html.indexOf('id="same-seed"')<app.html.indexOf('Campaign details'));
  assert.equal(local.get('tipwars.v05.save'),classic);assert.equal(local.has('tipwars.v05.history'),false);
  const ledger=JSON.parse(local.get((d.version==="0.14.0"?V14_WEEKLY_PREFIX:WEEKLY_PREFIX)+d.week));assert.equal(ledger.official,null);assert.equal(ledger.practice.game.day,2);
  el('same-seed').onclick();await tick();assert.match(el('weekly-board').innerHTML,/Gavin/);assert.match(el('shared-entry').innerHTML,/VIEW OFFICIAL RESULT/);
- el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.25\.6/);assert.match(app.html,/<header class="top"><div class="brand product-brand"><svg class="tip-crest"/);
+ el('home-back').onclick();el('classic-entry').onclick();assert.match(app.html,/CLASSIC · V0\.26/);assert.match(app.html,/<header class="top"><div class="brand product-brand"><svg class="tip-crest"/);
  assert.doesNotMatch(app.html,/Campaign insights/);assert.match(app.html,/Specialist preparation/);
  el("tip-briefing-close").onclick();assert.match(el("activities").innerHTML,/Specialist options · \$8|Specialist options · \+\$8/);assert.match(el("activities").innerHTML,/STANDARD/);assert.match(el("activities").innerHTML,/65% of normal development/);
  const focus=el("activities").querySelectorAll("[data-action]").find(b=>b.dataset.focus==="pace");
- assert.ok(focus?.onclick);focus.onclick();assert.equal(JSON.parse(local.get("tipwars.v05.save")).actions.at(-1).focus,"pace");assert.match(app.html,/Putting pace/);
+ assert.ok(focus?.onclick);focus.onclick();assert.equal(JSON.parse(local.get("tipwars.v05.save")).actions.at(-1).focus,"pace");assert.match(app.html,/Putting pace/);assert.match(el("activities").innerHTML,/activity-receipt/);assert.match(app.html,/Today’s development/);
  for(let day=1;day<=30;day++){readOnly();if(day===8){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Next report · Day 16/)}if(day===24){assert.match(app.html,/id="tip-briefing"/);assert.match(app.html,/Final conditions confirmed/)}if([8,16,24].includes(day)){el('tip-briefing-close').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/);el('all-locations').onclick();assert.doesNotMatch(app.html,/id="tip-briefing"/)}else assert.doesNotMatch(app.html,/id="tip-briefing"/);el('advance').onclick();}
  assert.match(app.html,/ROUND 1 OF 2/);assert.doesNotMatch(app.html,/Campaign insights/);el('round-two').onclick();
  assert.match(app.html,/Campaign insights/);assert.match(app.html,/Replay the same seed to test your strategy/);assert.match(app.html,/REPLAY SAME SEED/);
