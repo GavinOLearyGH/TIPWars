@@ -37,7 +37,7 @@ try {
   assert.ok(layout.targets.every(h=>h>=48),'48px touch targets');assert.equal(layout.utilities,height>800?1:2);assert.ok(layout.padding>=(height>880?14:height>800?12:10));
   assert.match(await page.locator('.weekly-card').textContent(),/Compete against other players in our open weekly championship/);
   if(height>=568)assert.ok(fit.classic<=height,'Classic CTA visible');
-  await page.locator('#tip-products-toggle').click();assert.equal(await page.locator('#tip-product-navigation').isVisible(),true);assert.equal(await page.locator('[aria-current="page"]').textContent(),'TIPWarsGolf Strategy SimulationCurrent');
+  await page.locator('#tip-products-toggle').click();assert.equal(await page.locator('#tip-product-navigation').isVisible(),true);assert.equal(await page.locator('[aria-current="page"]').textContent(),'TIPWarsGolf Strategy SimulationCurrent · Playable Preview');
   await page.keyboard.press('Escape');assert.equal(await page.locator('#tip-product-navigation').isVisible(),false);
   assert.equal(await page.locator('#tip-products-toggle').evaluate(e=>e===document.activeElement),true);
   await page.locator('#classic-entry').click();await check('setup');await page.locator('#home-back').click();

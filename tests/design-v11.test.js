@@ -11,8 +11,8 @@ test('V1.1 header uses exact shared outline, grouped destinations and accessible
  assert.equal((h.match(/<rect /g)||[]).length,4);
  assert.equal((h.match(/aria-current="page"/g)||[]).length,1);
  assert.match(h,/aria-current="page"><span>TIPWars/);
- for(const name of ['The Irish Par','TIPDaily','TIPWars','TIPCoach','TIP7','TIP9'])assert.ok(h.includes(name));
- assert.equal((h.match(/data-tip-external/g)||[]).length,5);assert.doesNotMatch(h,/target="_blank"/);
+ for(const name of ['The Irish Par','TIPDaily','TIPWars','TIPDots','TIP Studio','TIP Golf News','Special Events','TIPCoach','TIP7','TIP9'])assert.ok(h.includes(name));
+ assert.equal((h.match(/data-tip-external/g)||[]).length,9);assert.doesNotMatch(h,/target="_blank"/);
  const css=read('src/tip-shell-v1.1.css');
  assert.equal(createHash('sha256').update(css).digest('hex'),'26cd2fe98722a7c3c1018743017346c052a2fe1326d81e5bcdae9bea9f5a7202');
 });
@@ -34,11 +34,6 @@ test('approved browser crest assets and metadata are unchanged and local',()=>{
  const card=read('identity/tipwars-share.png');assert.equal(card.readUInt32BE(16),1200);assert.equal(card.readUInt32BE(20),630);
 });
 
-test('TIPDaily navigation uses preview URL exclusively on the GitHub Pages host',()=>{
- const live='https://www.theirishpar.com/DailyChallenge/',preview='https://gavinolearygh.github.io/TIPOS_V3.0/daily-challenge/';
- for(const [hostname,expected] of [['gavinolearygh.github.io',preview],['www.theirishpar.com',live],['theirishpar.com',live],['localhost',live],['gavinolearygh.github.io.example.net',live]]){
-  const menu=productHeader(hostname);
-  assert.ok(menu.includes('href="'+expected+'" data-tip-external><span>TIPDaily'));
-  assert.equal(menu,productHeader('www.theirishpar.com').replace(live,expected));
- }
+test('TIPDaily uses the official public Registry destination',()=>{
+ assert.match(productHeader(),/href="https:\/\/www\.theirishpar\.com\/DailyChallenge\/" data-tip-external/);
 });

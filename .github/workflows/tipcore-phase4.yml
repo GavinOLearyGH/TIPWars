@@ -1,0 +1,27 @@
+name: TIPCore Phase 4 validation
+on:
+  push:
+    branches: [phase4-tipcore]
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/tipcore-phase4-integrity.mjs
+      - run: npm test
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install chromium --with-deps
+      - run: node scripts/design-v11-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tipcore-phase4-browser-evidence
+          path: browser-evidence/
