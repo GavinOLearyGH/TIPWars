@@ -1,5 +1,5 @@
 // TIPCore: generated static menu snapshot plus shared live renderer; host draft guards remain.
-import {fillProductPanel} from '../tipcore-panel.mjs';
+import {fillProductPanel} from '../tipcore-panel.mjs?v=brand015';
 export function productHeader(hostname=globalThis.location?.hostname){
   return `<header class="tip-app-header" id="appHeader">
     <div class="tip-app-header__row">
@@ -19,7 +19,7 @@ export function productHeader(hostname=globalThis.location?.hostname){
       <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIPDots/" data-tip-external><span>TIPDots<small>The Card Table</small></span><span class="tip-product-nav__status">Playable Preview</span></a>
       <h3>TIP Studio · Build the Bag</h3>
       <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIPStudio/" data-tip-external><span>TIPStudio<small>Build the Bag</small></span><span class="tip-product-nav__status">Product Preview</span></a>
-      <h3>TIPOS · Build the Player</h3>
+      <h3>TIP Training · Build the Player</h3>
       <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIPOS_V3.0/" data-tip-external><span>TIPCoach<small>Tell · Ask · Explore</small></span><span class="tip-product-nav__status">Product Preview</span></a>
       <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIP7_v0.1/" data-tip-external><span>TIP7<small>Stretch &amp; Strength</small></span><span class="tip-product-nav__status">Product Preview</span></a>
       <a class="tip-product-nav__link" href="https://gavinolearygh.github.io/TIP9_v0.1/" data-tip-external><span>TIP9<small>Swing &amp; Skill</small></span><span class="tip-product-nav__status">Product Preview</span></a>
