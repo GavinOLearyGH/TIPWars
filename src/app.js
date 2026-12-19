@@ -1,5 +1,5 @@
 import {FEEDBACK_KEY,recordFor,transitionRecord,dailyChanges,formatDelta} from './decision-feedback.js?v=0.26';
-import {productHeader,bindProductNavigation} from './product-shell.js?v=1.1.0-daily-preview';
+import {productHeader,bindProductNavigation} from './product-shell.js?v=1.1.0-daily-preview-brand015';
 import {competitionSharpness} from './readiness.js?v=0.25';
 import {consolidationSummary} from './consolidation.js?v=0.25';
 import {specialistReview,reviewRecord,specialistTip} from './campaign-review.js?v=0.25';
