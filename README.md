@@ -536,3 +536,6 @@ Internal headers use the same product lockup with existing navigation and
 mode/version indicators. Competition colours, game rules and saves are unchanged.
 
 Design System: **1.1.0** (Competition theme). UI release 0.25.4; simulation rules remain V0.25. See [design alignment assessment](docs/design-system-v1.1.md).
+
+### TIPCore Activity Status 1.1.0 (TIPCore 0.1.7)
+Classic and current Weekly practice use existing device saves. A server-confirmed active official attempt is represented only by a local, expiring receipt bound to the existing identity; the direct Resume route performs the original read-only resume request, never start. Sunday 6 PM ET expiry follows the existing Weekly definition. Completed or invalid saves do not advertise. If more than one mode is available the last selected valid activity wins, with fallback to another valid activity. No gameplay, rules, leaderboards, or save format changes. The Clubhouse normal launcher uses home=1; ordinary TIPWars root retains the existing last-screen behavior.
