@@ -1,0 +1,10 @@
+{
+  "repository": "TIPWars",
+  "products": [
+    "tipwars"
+  ],
+  "activeImports": {
+    "src/product-shell.js": "tipcore-panel.mjs?v=core040",
+    "tipcore-panel.mjs": "tipcore-0.4.0/registry/products.generated.mjs"
+  }
+}

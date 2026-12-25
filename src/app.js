@@ -1,6 +1,6 @@
 import {syncWars,warsResume,confirmedOfficial,verifyOfficialResume,TOKEN} from './activity-resume.js?v=1.1.0';
 import {FEEDBACK_KEY,recordFor,transitionRecord,dailyChanges,formatDelta} from './decision-feedback.js?v=0.26';
-import {productHeader,bindProductNavigation} from './product-shell.js?v=1.1.0-daily-preview-brand015';
+import {productHeader,bindProductNavigation} from './product-shell.js?v=1.1.0-daily-preview-core040';
 import {competitionSharpness} from './readiness.js?v=0.25';
 import {consolidationSummary} from './consolidation.js?v=0.25';
 import {specialistReview,reviewRecord,specialistTip} from './campaign-review.js?v=0.25';
@@ -158,7 +158,7 @@ function splash(){
  const weeklyDetail=activeWeekly?(activeWeekly.game.phase==='complete'?'Round 2 to reveal':'Day '+activeWeekly.game.day+' of 30 · Unranked practice'):'Compete against other players.';
  $('app').innerHTML=`<section class="menu-screen home-screen">
  ${productHeader()}
- <div class="home-intro"><p class="pillar-label">TIP Games · Play the Game.</p><h1 class="home-tagline">Build your golfer.<br>Master your strategy.</h1><p class="home-explainer">Manage training, recovery, time and money to prepare for a simulated championship.</p><p class="home-format">30 virtual days · 36 holes · About 15 min</p></div>
+ <div class="home-intro"><p class="pillar-label">TIPGames · Play the Game.</p><h1 class="home-tagline">Build your golfer.<br>Master your strategy.</h1><p class="home-explainer">Manage training, recovery, time and money to prepare for a simulated championship.</p><p class="home-format">30 virtual days · 36 holes · About 15 min</p></div>
  <div class="home-mode-group"><button type="button" class="home-mode-card classic-card" id="classic-entry"><span class="home-mode-copy"><strong class="home-mode-title">${classicTitle}</strong><span class="home-mode-detail">${classicDetail}</span>${active?`<span class="home-mode-progress" aria-hidden="true"><i style="width:${classic.day/30*100}%"></i></span>`:pending?'':'<span class="home-mode-meta">Play anytime · Unlimited campaigns</span>'}</span><span class="home-mode-chevron" aria-hidden="true">›</span></button>${active||pending?'<button class="menu-text-button home-mode-secondary" id="classic-new">New campaign</button>':classic?'<button class="menu-text-button home-mode-secondary" id="classic-last">View last result</button>':''}</div>
  <div class="home-mode-group"><button type="button" class="home-mode-card weekly-card" id="weekly-entry"><span class="home-mode-copy"><strong class="home-mode-title">${weeklyTitle}</strong><span class="home-mode-detail">${weeklyDetail}</span>${activeWeekly?'':'<span class="home-mode-meta">Same starting conditions · One official attempt</span>'}<span class="home-weekly-window"><span>${formatWeeklyRange(d)}</span><span>${weeklyStatus}</span></span></span><span class="home-mode-chevron" aria-hidden="true">›</span></button>${activeWeekly?'<button class="menu-text-button home-mode-secondary" id="weekly-menu-entry">Weekly competition &amp; leaderboard</button>':''}</div>
  <div class="home-utilities"><button class="menu-record-button" id="my-campaigns"><strong>My Campaigns${count?' ('+count+')':''}</strong><span aria-hidden="true">›</span></button><button class="menu-record-button" id="how-to-play"><strong>How to Play</strong><span aria-hidden="true">›</span></button></div>

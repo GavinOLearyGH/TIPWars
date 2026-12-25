@@ -41,7 +41,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.match(app.html,/Day 1 of 30 · Campaign in progress/);assert.match(app.html,/V0\.26\.2<\/span>/);
 assert.match(app.html,/<header class="tip-app-header"/);assert.match(app.html,/<span class="tip-app-header__mark"/);
  assert.match(app.html,/<span class="tip-app-header__name">TIP<strong>Wars<\/strong><\/span><span class="tip-app-header__descriptor">Golf Strategy Simulation<\/span>/);
- assert.match(app.html,/<\/header>\s*<div class="home-intro"><p class="pillar-label">TIP Games · Play the Game\.<\/p>/);
+ assert.match(app.html,/<\/header>\s*<div class="home-intro"><p class="pillar-label">TIPGames · Play the Game\.<\/p>/);
  assert.match(app.html,/Build your golfer.<br>Master your strategy./);assert.match(app.html,/<svg viewBox="0 0 24 26"[^>]+aria-hidden="true"/);assert.match(app.html,/stroke="currentColor"/);assert.doesNotMatch(app.html,/tip-crest-field|tip-crest\.png/);assert.match(app.html,/30 virtual days · 36 holes · About 15 min/);assert.match(app.html,/Same starting conditions · One official attempt/);assert.match(app.html,/Compete against other players\./);assert.match(app.html,/id="how-to-play"/);assert.doesNotMatch(app.html,/One championship. One starting point. Your strategy./);assert.match(app.html,/Closes Sunday · 6 PM ET/);
  const classic=local.get('tipwars.v05.save');
  const menu=el('tip-products-toggle'),panel=el('tip-product-navigation');assert.equal(panel.hidden,true);menu.onclick();assert.equal(panel.hidden,false);el('appHeader').onkeydown({key:'Escape',preventDefault(){}});assert.equal(panel.hidden,true);assert.match(app.html,/aria-current="page"><span>TIPWars/);assert.equal(local.get('tipwars.v05.save'),classic);
