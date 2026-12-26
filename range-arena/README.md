@@ -25,3 +25,6 @@ Select Play 3 or Play 9 in the hub or arena setup. Play 9 uses the existing 9×9
 
 ## V0.1C.1 — Competitive Course Views
 Target Course is the hidden opponent layout; Your Course shows your own full layout and TIP's shots. Both competitors receive independent legal layouts of the selected format. TIP receives only attack knowledge. Play 9 is the player-facing name; the original front-nine route and internal format remain compatible. See [design and verification](docs/v0.1c1-competitive-course-views.md).
+
+## V0.1C.2 — The War Wall
+TIP's committed shots are presented on the rear wall (Your Course), then the arena returns to the player's prior view. Target, Rough, Clear and newly completed holes have distinct visual treatments; Normal, Fast and reduced-motion pacing are supported. The public hub promotes Play 3 and Play 9 only. Existing legacy deep links remain as a compatibility boundary.

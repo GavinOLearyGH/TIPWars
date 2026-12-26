@@ -16,7 +16,7 @@ try{
   try{
    for(const format of ['play-3','front-nine'])for(const [width,height] of [[320,568],[375,812],[390,844],[1024,768]]){
     const front=format==='front-nine',size=front?9:7,total=size*size;
-    const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'});
+    const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:width===320?'no-preference':'reduce'});
     const page=await context.newPage(),errors=[],requests=[];page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>requests.push(r.url()));
     await page.goto(url+(front?'/?format='+ (width===320?'front-nine':'play-9'):''));await page.locator('#start').waitFor();await page.waitForFunction(count=>document.querySelectorAll('.cell').length===count,total);
     assert.equal(await page.locator('.cell').count(),total);
@@ -44,9 +44,20 @@ try{
     await page.locator('[data-cell="0"]').click();assert.equal(await page.locator('.cell[aria-pressed=true]').count(),1);
     await page.locator('#own-view').click();assert.ok(await page.locator('#hit').isDisabled());
     await page.locator('#target-view').click();assert.equal(await page.locator('.cell[aria-pressed=true]').count(),1);
+    await page.evaluate(()=>{
+     window.firstImpact=null;
+     const board=document.querySelector('#board');
+     const observer=new MutationObserver(()=>{
+      const e=board.querySelector('[data-impact]');if(!e)return;
+      window.firstImpact={view:board.dataset.view,count:board.querySelectorAll('[data-impact]').length,kind:e.dataset.impact,shot:e.dataset.tipShot,enabled:board.querySelectorAll('.cell:not([disabled])').length,hitDisabled:document.querySelector('#hit').disabled,viewDisabled:document.querySelector('#target-view').disabled,state:document.querySelector('#state-label').textContent,motion:getComputedStyle(e,'::after').animationName};observer.disconnect();
+     });observer.observe(board,{subtree:true,attributes:true,attributeFilter:['data-impact']});
+    });
     await page.locator('#hit').click();assert.ok(await page.locator('#hit').isDisabled());
     await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');
-    assert.equal(await page.locator('#player-shots').textContent(),'1 shot');assert.equal(await page.locator('#tip-shots').textContent(),'1 shot');assert.ok(await page.locator('[data-cell="0"]').isDisabled());
+    const observed=await page.evaluate(()=>window.firstImpact);
+    assert.ok(observed,JSON.stringify({errors,feedback:await page.locator('#feedback').textContent()}));
+    assert.deepEqual(observed,{view:'own',count:1,kind:observed.shot,shot:observed.shot,enabled:0,hitDisabled:true,viewDisabled:true,state:'TIP SHOT',motion:width===320?'rear-impact':'none'});
+    assert.equal(await page.locator('#board').getAttribute('data-view'),'target');assert.equal(await page.locator('.cell[data-impact]').count(),0);assert.equal(await page.locator('#player-shots').textContent(),'1 shot');assert.equal(await page.locator('#tip-shots').textContent(),'1 shot');assert.ok(await page.locator('[data-cell="0"]').isDisabled());
     assert.equal(await page.locator('.cell[data-kind="hidden"]').count(),total-1);
     await page.locator('#own-view').click();
     assert.equal(await page.locator('[data-tip-shot]').count(),1);
@@ -62,16 +73,35 @@ try{
     if(front){const own=await page.locator('.nine-scorecard tbody tr').nth(1).locator('td').allTextContents();const found=own.reduce((n,x)=>n+Number(x.split('/')[0]),0);assert.equal(found,Number(await page.locator('#player-found').textContent()));}
     if(process.env.ARENA_SCREENSHOT&&width===390&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT.replace('.png','-'+format+'.png'),fullPage:true});
     if(width===390){
+     // Observe all visible committed impacts, including a completed hole.
+     await page.evaluate(()=>{
+      window.impactEvidence=[];
+      const board=document.querySelector('#board');
+      new MutationObserver(()=>{
+       const e=board.querySelector('[data-impact]');
+       if(!e)return;
+       const record={cell:e.dataset.cell,kind:e.dataset.impact,shot:e.dataset.tipShot,flashes:board.querySelectorAll('[data-hole-flash]').length,view:board.dataset.view};
+       const last=window.impactEvidence.at(-1);
+       if(!last||last.cell!==record.cell)window.impactEvidence.push(record);
+      }).observe(board,{subtree:true,attributes:true,attributeFilter:['data-impact']});
+     });
      // A complete human-vs-TIP match using visible legal cells only.
      for(let turn=0;turn<total&&await page.locator('#state-label').textContent()!=='COMPLETE';turn++){
       const target=page.locator('.cell:not([disabled])').first();await target.click();await page.locator('#hit').click();
       await page.waitForFunction(()=>['YOUR TURN','FINAL REPLY','COMPLETE'].includes(document.querySelector('#state-label').textContent)&&document.querySelector('#hit').textContent!=='In play…' );
      }
      assert.equal(await page.locator('#state-label').textContent(),'COMPLETE');
+     const evidence=await page.evaluate(()=>window.impactEvidence);
+     assert.equal(evidence.length,Number((await page.locator('#tip-shots').textContent()).split(' ')[0])-1);
+     assert.ok(evidence.every(e=>e.kind===e.shot&&e.view==='own'));
+     assert.ok(evidence.some(e=>e.kind==='target'));
+     assert.ok(evidence.some(e=>e.kind==='rough'||e.kind==='clear'));
+     assert.ok(evidence.some(e=>e.flashes>=2));
+     console.log(name,format,'impact kinds',Array.from(new Set(evidence.map(e=>e.kind))).join(','),'completed holes',evidence.filter(e=>e.flashes).length);
      assert.equal(await page.locator('#player-shots').textContent(),await page.locator('#tip-shots').textContent());
      await page.locator('#own-view').click();assert.equal(await page.locator('.cell:not([disabled])').count(),0);assert.equal(await page.locator('#hit').textContent(),'Play again');await page.locator('#hit').click();assert.equal(await page.locator('#player-shots').textContent(),'0 shots');assert.equal(await page.locator('#board').getAttribute('data-view'),'target');
     }
-    if(width===375){await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#settings-toggle').click();await page.locator('#live-pace').selectOption('normal');await page.locator('#settings-toggle').click();await page.locator('.cell:not([disabled])').first().click();await page.locator('#hit').click();await page.locator('.flight-ball').waitFor({state:'visible'});assert.ok(await page.locator('#hit').isDisabled());assert.ok(await page.locator('#own-view').isDisabled());await page.locator('.flight-ball').waitFor({state:'detached'});await page.locator('#own-view').click();assert.ok(await page.locator('#hit').isDisabled());await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');assert.equal(await page.locator('[data-tip-shot]').count(),2);await page.locator('#target-view').click();}
+    if(width===375){await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#settings-toggle').click();await page.locator('#live-pace').selectOption('normal');await page.locator('#settings-toggle').click();await page.locator('.cell:not([disabled])').first().click();await page.locator('#hit').click();await page.locator('.flight-ball').waitFor({state:'visible'});assert.ok(await page.locator('#hit').isDisabled());assert.ok(await page.locator('#own-view').isDisabled());await page.locator('.flight-ball').waitFor({state:'detached'});await page.locator('#own-view').click();assert.ok(await page.locator('#hit').isDisabled());await page.locator('.cell[data-impact]').waitFor();assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationName),'rear-impact');assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationDuration),'0.74s');if(process.env.ARENA_SCREENSHOT&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT.replace('.png','-'+format+'-impact.png'),fullPage:true});await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');assert.equal(await page.locator('[data-tip-shot]').count(),2);await page.locator('#target-view').click();}
     await page.locator('#settings-toggle').click();await page.locator('#new-match').click();assert.ok(await page.locator('#restart').isVisible());await page.locator('#cancel-new').click();assert.ok(await page.locator('#setup').isHidden());await page.locator('#new-match').click();await page.locator('#confirm-new').click();assert.ok(await page.locator('#setup').isVisible());
     await page.locator('#match-format').selectOption(front?'play-3':'front-nine');assert.equal(await page.locator('.cell').count(),front?49:81);assert.equal(await page.locator('#pace').inputValue(),front?'normal':'fast');
     assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),0);

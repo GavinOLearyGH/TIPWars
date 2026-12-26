@@ -31,3 +31,27 @@ main{max-width:580px;margin:auto;padding:12px 12px max(14px,env(safe-area-inset-
 .cell .hit-mark{position:absolute;top:0;right:2px;font-size:.65rem;line-height:1;color:#ffe2a2}
 .cell.latest-tip{outline:2px solid #ffe2a2;outline-offset:-2px}
 .board[data-view=own] .cell.completed{background:#427348;border-color:#f5d88e}
+
+/* The rear-wall shot is presentation of an already committed engine result.
+   No coordinates from the hidden target course are used here. */
+.arena[data-war-phase]:not([data-war-phase=idle]) .wall-light{background:#e2be78;box-shadow:0 0 17px 3px #e2be7866}
+.arena[data-war-phase=incoming] .board,.arena[data-war-phase=returning] .board{animation:wall-reveal 200ms ease-out both}
+.arena[data-pace=fast] .board{--impact-time:260ms}
+.arena[data-pace=normal] .board{--impact-time:740ms}
+@keyframes wall-reveal{from{opacity:.5}to{opacity:1}}
+.arena[data-pace=fast][data-war-phase=incoming] .board,.arena[data-pace=fast][data-war-phase=returning] .board{animation-duration:90ms}
+.cell[data-impact]{z-index:2;overflow:visible;outline:2px solid var(--impact-color);outline-offset:-2px;box-shadow:inset 0 0 12px var(--impact-color)}
+.cell[data-impact=target]{--impact-color:#ffd18a;--impact-halo:#ff9a49aa}
+.cell[data-impact=rough]{--impact-color:#dfbb77;--impact-halo:#d4af6766}
+.cell[data-impact=clear]{--impact-color:#c3d6cc;--impact-halo:#d1e8dc44}
+.cell[data-impact]::after{content:"";position:absolute;z-index:3;pointer-events:none;inset:12%;border:2px solid var(--impact-color);border-radius:50%;box-shadow:0 0 9px var(--impact-halo);animation:rear-impact var(--impact-time,740ms) ease-out both}
+.cell[data-impact=target]::after{border-width:3px}
+.cell[data-impact=clear]::after{border-width:1px}
+@keyframes rear-impact{0%{transform:scale(.38);opacity:1}38%{opacity:.9}100%{transform:scale(1.65);opacity:0}}
+.cell[data-hole-flash=true]{outline:2px solid #f6de96;outline-offset:-2px;animation:hole-impact var(--impact-time,740ms) ease-out both}
+@keyframes hole-impact{0%,28%{background:#8d8049;box-shadow:inset 0 0 12px #ffe3a4}100%{background:#427348}}
+@media(prefers-reduced-motion:reduce){
+ .arena[data-war-phase] .board,.cell[data-hole-flash=true]{animation:none!important}
+ .cell[data-impact]::after{animation:none!important;transform:none;opacity:0}
+ .cell[data-impact],.cell[data-hole-flash=true]{outline:2px solid #ffe2a2;outline-offset:-2px}
+}
