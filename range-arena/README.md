@@ -19,3 +19,6 @@ No DOM, persistence, network calls, product registry changes or competition reco
 Serve from the repository root with `python3 -m http.server 8000` and open `http://localhost:8000/range-arena/`. This is a standalone buildless prototype; the existing root application is not imported or modified. The private independent review copy contains only this directory's required runtime assets. No persistence, accounts, backend calls, Daily Touch, registry or competition behavior. Front Nine presentation follows in V0.1C.
 
 Run the real browser journey with `node range-arena/scripts/arena-browser.mjs` after installing Playwright and Chromium/WebKit locally. The suite checks four viewport sizes, legal selection, lock, actual animation, replay and abandonment.
+
+## V0.1C — Front Nine
+Select Play 3 or Front Nine in the hub or arena setup. Front Nine uses the existing 9×9 engine and par-36 course, compact scorecard, and defaults to Fast pace. Both formats use the same deterministic shot and final-reply rules. See [verification and design decisions](docs/v0.1c-front-nine.md).

@@ -14,25 +14,34 @@ try{
  for(const [name,engine] of engines){
   const browser=await engine.launch({headless:true,...(name==='chromium'&&process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:name==='webkit'&&process.env.WEBKIT_PATH?{executablePath:process.env.WEBKIT_PATH}:{})});
   try{
-   for(const [width,height] of [[320,568],[375,812],[390,844],[1024,768]]){
+   for(const format of ['play-3','front-nine'])for(const [width,height] of [[320,568],[375,812],[390,844],[1024,768]]){
+    const front=format==='front-nine',size=front?9:7,total=size*size;
     const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'});
     const page=await context.newPage(),errors=[],requests=[];page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>requests.push(r.url()));
-    await page.goto(url);await page.locator('#start').waitFor();
-    assert.equal(await page.locator('.cell').count(),49);
+    await page.goto(url+(front?'/?format=front-nine':''));await page.locator('#start').waitFor();await page.waitForFunction(count=>document.querySelectorAll('.cell').length===count,total);
+    assert.equal(await page.locator('.cell').count(),total);
+    assert.equal(await page.locator('#match-format').inputValue(),format);
+    assert.equal(await page.locator('#pace').inputValue(),front?'fast':'normal');
+    assert.equal(await page.locator('.target-total').first().textContent(),front?'/ 27':'/ 9');
+    if(front)assert.equal(await page.locator('.nine-scorecard thead th').count(),10);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
     await page.locator('#setup-help').click();assert.ok(await page.locator('#rules').isVisible());await page.locator('#close-rules').click();
     await page.locator('#difficulty').selectOption(width===390?'tour':'club');await page.locator('#pace').selectOption('fast');await page.locator('#start').click();
     assert.ok(await page.locator('#setup').isHidden());assert.ok(await page.locator('#hit').isDisabled());
-    assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.cell')].every(x=>x.getBoundingClientRect().width>=32)),'undersized tile');
+    assert.equal(await page.locator('.cell').last().getAttribute('aria-label'),(front?'I9':'G7')+', unplayed');
+    await page.locator('[data-cell="0"]').focus();await page.keyboard.press('ArrowDown');assert.equal(await page.evaluate(()=>document.activeElement.dataset.cell),String(size));
+    assert.equal(await page.locator('.cell[data-kind=hidden]').evaluateAll(es=>es.filter(e=>e.textContent.trim()||e.querySelector('[data-golf-symbol]')).length),0);
+    assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.cell')].every(x=>x.getBoundingClientRect().width>=(document.body.dataset.format==='front-nine'?28:32))),'undersized tile');
     await page.locator('[data-cell="0"]').click();assert.equal(await page.locator('[aria-pressed=true]').count(),1);
     await page.locator('#hit').click();assert.ok(await page.locator('#hit').isDisabled());
     await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');
     assert.equal(await page.locator('#player-shots').textContent(),'1 shot');assert.equal(await page.locator('#tip-shots').textContent(),'1 shot');assert.ok(await page.locator('[data-cell="0"]').isDisabled());
-    assert.equal(await page.locator('.cell[data-kind="hidden"]').count(),48);
-    if(process.env.ARENA_SCREENSHOT&&width===390&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT,fullPage:true});
+    assert.equal(await page.locator('.cell[data-kind="hidden"]').count(),total-1);
+    if(front){const own=await page.locator('.nine-scorecard tbody tr').nth(1).locator('td').allTextContents();const found=own.reduce((n,x)=>n+Number(x.split('/')[0]),0);assert.equal(found,Number(await page.locator('#player-found').textContent()));}
+    if(process.env.ARENA_SCREENSHOT&&width===390&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT.replace('.png','-'+format+'.png'),fullPage:true});
     if(width===390){
      // A complete human-vs-TIP match using visible legal cells only.
-     for(let turn=0;turn<49&&await page.locator('#state-label').textContent()!=='COMPLETE';turn++){
+     for(let turn=0;turn<total&&await page.locator('#state-label').textContent()!=='COMPLETE';turn++){
       const target=page.locator('.cell:not([disabled])').first();await target.click();await page.locator('#hit').click();
       await page.waitForFunction(()=>['YOUR TURN','FINAL REPLY','COMPLETE'].includes(document.querySelector('#state-label').textContent)&&document.querySelector('#hit').textContent!=='In play…' );
      }
@@ -42,8 +51,9 @@ try{
     }
     if(width===375){await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#settings-toggle').click();await page.locator('#live-pace').selectOption('normal');await page.locator('#settings-toggle').click();await page.locator('.cell:not([disabled])').first().click();await page.locator('#hit').click();await page.locator('.flight-ball').waitFor({state:'visible'});assert.ok(await page.locator('#hit').isDisabled());await page.locator('.flight-ball').waitFor({state:'detached'});await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');}
     await page.locator('#settings-toggle').click();await page.locator('#new-match').click();assert.ok(await page.locator('#restart').isVisible());await page.locator('#cancel-new').click();assert.ok(await page.locator('#setup').isHidden());await page.locator('#new-match').click();await page.locator('#confirm-new').click();assert.ok(await page.locator('#setup').isVisible());
+    await page.locator('#match-format').selectOption(front?'play-3':'front-nine');assert.equal(await page.locator('.cell').count(),front?49:81);assert.equal(await page.locator('#pace').inputValue(),front?'normal':'fast');
     assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),0);
-    console.log(name,width+'x'+height,'passed');await context.close();
+    console.log(name,format,width+'x'+height,'passed');await context.close();
    }
   }finally{await browser.close()}
  }

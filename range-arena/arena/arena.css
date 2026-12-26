@@ -10,3 +10,14 @@ main{max-width:580px;margin:auto;padding:12px 12px max(14px,env(safe-area-inset-
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important}}
 @media(max-width:600px){.masthead{min-height:58px;padding-block:7px}.scoreboard{padding-block:7px}.arena{padding-top:8px}.arena-top{margin-bottom:7px}.floor{height:48px;padding-bottom:5px}.mat{height:34px}.actions{min-height:53px;margin:7px 0}.course-panel{padding:8px}.footer{margin-top:8px}}
 .brand{text-decoration:none}.brand:focus-visible{outline:3px solid #ffdc8b;outline-offset:4px}
+.board{grid-template-columns:repeat(var(--board-size,7),minmax(0,1fr))}
+.format-select{display:block;width:100%;margin-top:3px}.setup-inner .format-select{min-height:44px}.setup-inner h1{font-size:1.75rem}.setup-inner p:not(.eyebrow){margin-bottom:12px}.setup-inner .settings{margin-bottom:10px}.setup-inner .text-button{margin-top:1px}
+[data-format="front-nine"] .board{gap:2px}
+[data-format="front-nine"] .cell .tip-golf-symbol__label,[data-format="front-nine"] .cell .clear-label{display:none}
+[data-format="front-nine"] .cell .tip-golf-symbol__mark{width:1.35em;height:1.35em}
+[data-format="front-nine"] .cell .hole{font-size:.58rem;top:0;left:2px}
+[data-format="front-nine"] .scorecard{display:block}
+.nine-scorecard{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:2px;font-size:.68rem;text-align:center;font-variant-numeric:tabular-nums}
+.nine-scorecard th,.nine-scorecard td{padding:4px 0;min-width:0;color:#d9e8dc;background:#10251d;border:1px solid #3c6250;border-radius:3px;line-height:1.15}
+.nine-scorecard th:first-child{width:32px;font-size:.66rem}.nine-scorecard thead th{color:#eccb86;font-weight:750}.nine-scorecard tbody th{font-weight:700;color:#c1d0c4}.nine-scorecard .hole-done{border-color:var(--gold);background:#345b39;color:#f9e6b5;font-weight:800;text-decoration:underline}
+@media(max-width:360px){[data-format="front-nine"] .arena{padding-inline:4px}[data-format="front-nine"] .wall-shell{padding:4px}[data-format="front-nine"] .cell .tip-golf-symbol__mark{width:1.12em;height:1.12em}[data-format="front-nine"] .cell .clear-mark{font-size:1.3rem}.nine-scorecard{font-size:.6rem;border-spacing:1px}.nine-scorecard th:first-child{width:28px}.setup-inner{padding:12px}.setup-inner h1{font-size:1.5rem}.setup-inner p:not(.eyebrow){font-size:.8rem;margin-bottom:8px}}
