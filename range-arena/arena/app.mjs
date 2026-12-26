@@ -102,3 +102,5 @@ $('new-match').addEventListener('click',()=>{if(busy)return;if(started&&match?.v
 $('cancel-new').addEventListener('click',()=>$('restart').close());$('confirm-new').addEventListener('click',()=>{$('restart').close();reset()});
 grid.addEventListener('keydown',e=>{const i=Number(e.target.dataset.cell);const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!Number.isInteger(i)||d===undefined)return;e.preventDefault();for(let j=i+d;j>=0&&j<49;j+=d){if(Math.abs(d)===1&&Math.floor(j/7)!==Math.floor(i/7))break;if(cells[j].disabled)continue;cells[j].focus();break}});
 render();
+
+$('arena-hub-link').addEventListener('click',e=>{if(busy){e.preventDefault();return}if(match&&match.view('player').phase!=='complete'&&!confirm('Leave this match? Your current match is not saved.'))e.preventDefault()});

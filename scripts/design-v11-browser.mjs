@@ -6,11 +6,11 @@ import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import {newCampaign,endDay,performActivity,getActivity} from '../src/rules.js';
 const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
-const base='http://127.0.0.1:8765/';
+const base='http://127.0.0.1:8765/legacy.html';
 let browser;
 try {
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
- browser=await chromium.launch({headless:true});
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  await mkdir('browser-evidence',{recursive:true});
  let complete=newCampaign('design-v11-fixture','balanced');for(let i=0;i<30;i++)complete=endDay(complete);
  complete.attemptId='design-v11-fixture';complete.uiReveal='final';

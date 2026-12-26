@@ -5,7 +5,7 @@ import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
 import {newCampaign,endDay,performActivity} from '../src/rules.js';
 import {weeklyDefinition,createWeeklyRun,applyWeeklyCommand,WEEKLY_PREFIX} from '../src/weekly.js';
-const base='https://gavinolearygh.github.io/TIPWars/',hub='https://gavinolearygh.github.io/TIPClubhouse/';
+const base='https://gavinolearygh.github.io/TIPWars/legacy.html',hub='https://gavinolearygh.github.io/TIPClubhouse/';
 const clock=new Date('2026-12-26T14:00:00Z'),current=weeklyDefinition(clock),root=resolve('.');
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});

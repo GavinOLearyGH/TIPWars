@@ -30,7 +30,7 @@ test('disclosure opens, returns focus by Escape or Close, and prevents leaving a
 test('approved browser crest assets and metadata are unchanged and local',()=>{
  const hashes={'apple-touch-icon.png':'40bfb30f3794e0fe8fca7046b4994733fb22447b8396be6ed1ca4916dd0bf1bc','favicon-32.png':'555a65fb961f5649ba11d61413bdfb350cba9089ac69ed501063a2380ae3b30b','favicon-48.png':'ca1e12a9a51992a9dcca671af5f7c498d6e2eeb2fb06cc10d1726f3fbecc2c0b','favicon.ico':'18aef2656c7efc22875b2d805b4e230921a3bba50f573c60ae354bdf6c9d5df7','master-crest.png':'6762ea33f9edc230c98ba3f7c2d002d1f4b2020bbe19546a6e77003feb7d57d9'};
  for(const [name,hash] of Object.entries(hashes))assert.equal(createHash('sha256').update(read('identity/'+name)).digest('hex'),hash);
- const html=read('index.html').toString();assert.match(html,/data-design-system="1.1.0"/);assert.match(html,/<title>TIPWars \| The Irish Par<\/title>/);assert.match(html,/theme-color" content="#181B1E"/);assert.match(html,/twitter:image/);assert.match(html,/Playable Preview/);
+ const html=read('legacy.html').toString();assert.match(html,/data-design-system="1.1.0"/);assert.match(html,/<title>TIPWars \| The Irish Par<\/title>/);assert.match(html,/theme-color" content="#181B1E"/);assert.match(html,/twitter:image/);assert.match(html,/Playable Preview/);
  const card=read('identity/tipwars-share.png');assert.equal(card.readUInt32BE(16),1200);assert.equal(card.readUInt32BE(20),630);
 });
 

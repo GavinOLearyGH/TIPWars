@@ -3,7 +3,7 @@ import {readFileSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve,extname,sep} from 'node:path';
 import {chromium,webkit} from 'playwright';
-const repo="TIPWars", cases=[{"id": "TIPWars", "path": ""}];
+const repo="TIPWars", cases=[{"id": "TIPWars", "path": "legacy.html"}];
 const stylesheet='vendor/tipcore-0.1.4/design/focus.css';
 const pin=JSON.parse(readFileSync('vendor/tipcore-0.1.4/PIN.json','utf8'));
 assert.equal(createHash('sha256').update(readFileSync(stylesheet)).digest('hex'),pin.sha256['design/focus.css']);

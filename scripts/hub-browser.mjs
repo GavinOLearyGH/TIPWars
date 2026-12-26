@@ -1,0 +1,36 @@
+// Synthetic same-origin Pages routing; no live competition calls or user records.
+import {chromium,webkit} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync,statSync} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+import {newCampaign,endDay} from '../src/rules.js';
+import {syncWars,CLASSIC} from '../src/activity-resume.js';
+const base='https://gavinolearygh.github.io/TIPWars/',root=resolve('.');
+const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.ico':'image/x-icon'};
+const fixture=endDay(newCampaign('hub-preservation-check','balanced'));fixture.attemptId='hub-preservation-check';
+const values=new Map([[CLASSIC,JSON.stringify(fixture)]]);
+const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+assert.equal(syncWars(storage,'classic')?.resumeId,'classic');
+for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+ const path=name==='chromium'?process.env.CHROMIUM_PATH:process.env.WEBKIT_PATH;
+ const browser=await engine.launch({headless:true,...(path?{executablePath:path}:{})});
+ try{for(const width of [320,390,1024]){
+  const ctx=await browser.newContext({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/*',async route=>{const u=new URL(route.request().url());if(!route.request().url().startsWith(base)||route.request().method()!=='GET')return route.abort();try{let p=resolve(root,decodeURIComponent(u.pathname.slice('/TIPWars/'.length)));if(p!==root&&!p.startsWith(root+sep))throw Error('bad path');if(statSync(p).isDirectory())p=resolve(p,'index.html');await route.fulfill({status:200,contentType:mime[extname(p)]??'application/octet-stream',body:readFileSync(p)})}catch{await route.fulfill({status:404,body:'Not found'})}});
+  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto(base);await page.locator('#arena-entry').waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await page.locator('#arena-entry').getAttribute('href'),'./range-arena/');
+  await page.locator('#tip-products-toggle').click();await page.locator('[data-tip-clubhouse]').waitFor();await page.keyboard.press('Escape');assert.ok(await page.locator('#tip-product-navigation').isHidden());
+  await page.evaluate(entries=>{for(const [key,value] of entries)localStorage.setItem(key,value)},[...values]);
+  const before=await page.evaluate(()=>({...localStorage}));
+  await page.locator('#arena-entry').click();await page.locator('#start').waitFor();await page.locator('#pace').selectOption('fast');await page.locator('#start').click();
+  await page.locator('[data-cell="0"]').click();await page.locator('#hit').click();await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),before);
+  page.once('dialog',d=>d.accept());await page.locator('#arena-hub-link').click();await page.locator('#legacy-entry').waitFor();
+  await page.locator('#legacy-entry').click();await page.locator('#classic-entry').waitFor();assert.match(await page.locator('#classic-entry').textContent(),/Resume Classic/);
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),CLASSIC),values.get(CLASSIC));
+  // Preserve the original Clubhouse deep-link parameters, not redirect to Arena.
+  await page.goto(base+'?resume=1&activity=classic&source='+encodeURIComponent(CLASSIC));await page.locator('.play').waitFor();assert.ok(page.url().includes('/TIPWars/legacy.html'));assert.equal(await page.evaluate(k=>localStorage.getItem(k),CLASSIC),values.get(CLASSIC));
+  await page.goto(base+'?home=1');await page.locator('#classic-entry').waitFor();assert.ok(page.url().includes('/TIPWars/legacy.html'));
+  assert.deepEqual(errors,[]);console.log(name,width,'hub, arena, storage isolation, classic and original Resume/home routes passed');await ctx.close();
+ }}finally{await browser.close()}
+}
