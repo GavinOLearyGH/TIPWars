@@ -1,7 +1,7 @@
 // Explicit developer-only CLI: never included in player bundles. No network/storage.
 import {generateCourse,validateCourse,courseSignature,targetAt} from '../src/course.mjs';
 import {FORMATS} from '../src/geometry.mjs';
-import {createMatchFromCourse} from '../src/match.mjs';
+import {createMatchFromCourses,generateMatchCourses} from '../src/match.mjs';
 import {chooseShot} from '../src/opponent.mjs';
 const args=process.argv.slice(2),operation=args[0]??'simulate';
 const opt=(k,f)=>args.find(x=>x.startsWith('--'+k+'='))?.split('=').slice(1).join('=')??f;
@@ -21,11 +21,11 @@ for(const format of formats){
  }else if(operation==='simulate'){
   const stats={format,layouts:count,matches:0,player,tip,clues,playerWins:0,tipWins:0,halves:0,playerShots:0,tipShots:0,finalReplies:0,minShots:Infinity,maxShots:0};
   for(let i=0;i<count;i++){
-   const c=generateCourse(format,seed+'-'+i);
-   // Swap starting seat on identical seeded layout, preserving both policies.
-   for(const first of ['player','tip']){
-    const m=createMatchFromCourse(c,{first,clues});let replies=0;
-    for(let j=0;j<2*c.size*c.size;j++){
+   const pair=generateMatchCourses(format,seed+'-'+i);
+   // Balance both starting seats and both layout assignments.
+   for(const courses of [pair,{player:pair.tip,tip:pair.player}])for(const first of ['player','tip']){
+    const m=createMatchFromCourses(courses,{first,clues});let replies=0;
+    for(let j=0;j<2*courses.player.size*courses.player.size;j++){
      const v=m.view('player');if(v.phase==='complete')break;
      if(v.phase==='final-reply')replies++;
      const seat=v.turn,cell=chooseShot(m.knowledge(seat),{difficulty:seat==='player'?player:tip,tieSeed:'policy-v1-'+i+':'+seat});

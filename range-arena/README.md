@@ -8,7 +8,7 @@ From repository root:
 - `node range-arena/scripts/lab.mjs validate --count=1000`
 - `node range-arena/scripts/lab.mjs simulate --count=100 --player=club --tip=tour`
 
-Use `--format=front-nine` or `--format=all`, `--rough=off`, `--clear=off` to explore experimental clues. Inspection is developer-only and must never be imported by the player UI. Simulations pair both starting positions on each layout.
+Use `--format=front-nine` or `--format=all`, `--rough=off`, `--clear=off` to explore experimental clues. Inspection is developer-only and must never be imported by the player UI. Simulations balance both starting positions and both layout assignments per course pair.
 
 ## Public engine boundary
 `createMatch({format, seed, first, clues})` returns `view(seat)`, `knowledge(seat)`, `legalShots(seat)`, `shoot({seat,cell,expectedRevision})`. Cell indexes are zero-based row-major. Render only the viewer's own shot records and aggregate opponent progress. Pass only `knowledge('tip')` into `chooseShot` with difficulty and a policy tie-break seed independent of the layout. Await the next revision before accepting another command.
@@ -21,4 +21,7 @@ Serve from the repository root with `python3 -m http.server 8000` and open `http
 Run the real browser journey with `node range-arena/scripts/arena-browser.mjs` after installing Playwright and Chromium/WebKit locally. The suite checks four viewport sizes, legal selection, lock, actual animation, replay and abandonment.
 
 ## V0.1C — Front Nine
-Select Play 3 or Front Nine in the hub or arena setup. Front Nine uses the existing 9×9 engine and par-36 course, compact scorecard, and defaults to Fast pace. Both formats use the same deterministic shot and final-reply rules. See [verification and design decisions](docs/v0.1c-front-nine.md).
+Select Play 3 or Play 9 in the hub or arena setup. Play 9 uses the existing 9×9 engine and par-36 course, compact scorecard, and defaults to Fast pace. Both formats use the same deterministic shot and final-reply rules. See [verification and design decisions](docs/v0.1c-front-nine.md).
+
+## V0.1C.1 — Competitive Course Views
+Target Course is the hidden opponent layout; Your Course shows your own full layout and TIP's shots. Both competitors receive independent legal layouts of the selected format. TIP receives only attack knowledge. Play 9 is the player-facing name; the original front-nine route and internal format remain compatible. See [design and verification](docs/v0.1c1-competitive-course-views.md).

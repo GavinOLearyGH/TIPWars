@@ -8,10 +8,11 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const randomSeed=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('');
 
 const grid=$('board'),cells=[];
-const requested=new URLSearchParams(location.search).get('format');
+const routeFormat=new URLSearchParams(location.search).get('format');
+const requested=routeFormat==='play-9'?'front-nine':routeFormat;
 let format=Object.hasOwn(FORMATS,requested)?formatFor(requested):FORMATS['play-3'];
-const formatName=()=>format.id==='front-nine'?'Front Nine':'Play 3';
-let match=null,selected=null,busy=false,pace='normal',difficulty='club',policySeed='',lastTip=null,started=false,serial=0;
+const formatName=()=>format.id==='front-nine'?'Play 9':'Play 3';
+let match=null,selected=null,busy=false,pace='normal',difficulty='club',policySeed='',lastTip=null,started=false,serial=0,courseView='target',flying=false;
 const text=(id,value)=>{$(id).textContent=value};
 function labelCell(i){return String.fromCharCode(65+i%format.size)+(1+Math.floor(i/format.size))}
 function description(s){if(!s)return '';if(s.kind==='target')return 'Hole '+s.hole+' · Par '+s.par+' · '+shotSymbol(s).label;return s.kind==='rough'?'A target is directly adjacent.':'No target is directly adjacent.'}
@@ -25,7 +26,7 @@ function buildBoard(){
  }
 }
 function select(i){
- if(!match||busy||match.view('player').turn!=='player'||!match.legalShots('player').includes(i))return;
+ if(!match||busy||courseView!=='target'||match.view('player').turn!=='player'||!match.legalShots('player').includes(i))return;
  selected=i;render();feedback('Target '+labelCell(i)+' selected','Confirm your shot.');
 }
 function createText(className,value){const el=document.createElement('span');el.className=className;el.textContent=value;return el}
@@ -33,7 +34,7 @@ function updateCard(v){
  const panel=$('scorecard');panel.replaceChildren();
  const pars=format.pars;
  if(format.id==='front-nine'){
-  const table=document.createElement('table');table.className='nine-scorecard';table.setAttribute('aria-label','Front Nine course progress');
+  const table=document.createElement('table');table.className='nine-scorecard';table.setAttribute('aria-label','Play 9 course progress');
   const head=table.createTHead().insertRow();const corner=document.createElement('th');corner.scope='col';corner.textContent='Hole';head.append(corner);
   for(let i=0;i<pars.length;i++){const th=document.createElement('th');th.scope='col';th.textContent=i+1;head.append(th)}
   const body=table.createTBody();
@@ -51,28 +52,40 @@ function updateCard(v){
  }
 }
 function render(){
- const v=match?.view('player'),shots=new Map(v?.shots.map(s=>[s.cell,s])??[]),legal=new Set(v&&!busy?match.legalShots('player'):[]);
+ const v=match?.view('player'),defending=courseView==='own'&&!!v;
+ const shots=new Map((defending?v.defense.shots:v?.shots??[]).map(s=>[s.cell,s]));
+ const ownTiles=new Map((defending?v.defense.tiles:[]).map(t=>[t.cell,t]));
+ const legal=new Set(v&&!busy&&!defending?match.legalShots('player'):[]);
+ grid.setAttribute('aria-label',(defending?'Your course, read only':'Target course')+', '+format.size+' by '+format.size+' grid');
+ grid.dataset.view=defending?'own':'target';
+ for(const [id,view] of [['target-view','target'],['own-view','own']]){
+  const button=$(id);button.disabled=!v||flying;button.setAttribute('aria-pressed',String(courseView===view));
+ }
  for(let i=0;i<cells.length;i++){
-  const b=cells[i],shot=shots.get(i),complete=shot?.kind==='target'&&v.own.holes[shot.hole-1].complete;
-  b.className='cell'+(selected===i?' selected':'')+(complete?' completed':'');b.disabled=!legal.has(i);b.setAttribute('aria-pressed',String(selected===i));
-  b.setAttribute('aria-label',labelCell(i)+', '+(shot?description(shot)+(complete?', hole complete':''):'unplayed'));b.dataset.kind=shot?.kind??'hidden';
+  const b=cells[i],shot=shots.get(i),tile=ownTiles.get(i),shown=defending?(tile?{...tile,kind:'target'}:shot):shot;
+  const complete=shown?.kind==='target'&&(defending?v.opponent:v.own).holes[shown.hole-1].complete;
+  const hit=defending&&shot?.kind==='target',latest=defending&&v.defense.previousShot?.cell===i,chosen=!defending&&selected===i;
+  b.className='cell'+(chosen?' selected':'')+(complete?' completed':'')+(hit?' defense-hit':'')+(latest?' latest-tip':'');b.disabled=!legal.has(i);b.setAttribute('aria-pressed',String(chosen));
+  b.setAttribute('aria-label',labelCell(i)+', '+(shown?description(shown)+(complete?', hole complete':''):(defending?'empty':'unplayed'))+(defending?(shot?', TIP '+(hit?'hit':'missed'):', not played by TIP'):'')+(latest?', latest TIP shot':''));
+  b.dataset.kind=shown?.kind??(defending?'empty':'hidden');
+  if(defending&&shot)b.dataset.tipShot=shot.kind;else delete b.dataset.tipShot;
   b.replaceChildren();
-  if(shot?.kind==='target'){b.append(createText('hole',String(shot.hole)),renderGolfSymbol(shot.terrain))}
-  if(shot?.kind==='rough')b.append(renderGolfSymbol('rough'));
-  if(shot?.kind==='clear'){const mark=document.createElement('span');mark.className='clear-result';mark.append(createText('clear-mark','×'),createText('clear-label','Clear'));b.append(mark)}
+  if(shown?.kind==='target'){b.append(createText('hole',String(shown.hole)),renderGolfSymbol(shown.terrain));if(hit)b.append(createText('hit-mark','✓'))}
+  if(shown?.kind==='rough')b.append(renderGolfSymbol('rough'));
+  if(shown?.kind==='clear'){const mark=document.createElement('span');mark.className='clear-result';mark.append(createText('clear-mark','×'),createText('clear-label','Clear'));b.append(mark)}
  }
  for(const [seat,key] of [['player','own'],['tip','opponent']]){const p=v?.[key];text(seat+'-found',p?.found??0);text(seat+'-shots',(p?.shots??0)+((p?.shots??0)===1?' shot':' shots'));text(seat+'-holes',(p?.completedHoles??0)+((p?.completedHoles??0)===1?' hole':' holes'))}
  text('state-label',!v?formatName().toUpperCase():v.phase==='complete'?'COMPLETE':v.phase==='final-reply'?'FINAL REPLY':v.turn==='player'?'YOUR TURN':'TIP TURN');
  text('difficulty-label',difficulty.toUpperCase());updateCard(v);
- $('hit').disabled=!v||busy||v.turn!=='player'||selected===null||!legal.has(selected);
- if(v?.phase==='complete'){$('hit').disabled=false;text('hit','Play again')}else text('hit',busy?'In play…':'Hit shot');
+ $('hit').disabled=!v||busy||defending||v.turn!=='player'||selected===null||!legal.has(selected);
+ if(v?.phase==='complete'){$('hit').disabled=false;text('hit','Play again')}else text('hit',busy?'In play…':defending?'View only':'Hit shot');
  $('new-match').disabled=busy;$('live-pace').disabled=busy;$('settings-toggle').disabled=busy;
 }
 function start(){
  if(busy)return;
  difficulty=$('difficulty').value;pace=$('pace').value;$('live-pace').value=pace;
- try{match=createMatch({format:format.id,seed:randomSeed()});policySeed=randomSeed()}catch{feedback('Unable to set up the course','Try starting another match.');return}
- serial++;selected=null;busy=false;started=true;lastTip=null;$('setup').hidden=true;render();feedback('Your shot','Select a square on the target wall.');cells[0].focus({preventScroll:true});
+ try{match=createMatch({format:format.id,seed:randomSeed(),opponentSeed:randomSeed()});policySeed=randomSeed()}catch{feedback('Unable to set up the course','Try starting another match.');return}
+ serial++;selected=null;busy=false;flying=false;courseView='target';started=true;lastTip=null;$('setup').hidden=true;render();feedback('Your shot','Select a square on the target wall.');cells[0].focus({preventScroll:true});
 }
 function pause(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function animateFlight(cell){
@@ -89,28 +102,45 @@ function finish(v){
 async function fire(){
  if(!match||busy)return;
  const v=match.view('player');if(v.phase==='complete'){start();return}
- if(selected===null||v.turn!=='player'||!match.legalShots('player').includes(selected))return;
- const cell=selected,round=serial;busy=true;render();feedback('Shot away','Target '+labelCell(cell));
+ if(courseView!=='target'||selected===null||v.turn!=='player'||!match.legalShots('player').includes(selected))return;
+ const cell=selected,round=serial;busy=true;flying=true;render();feedback('Shot away','Target '+labelCell(cell));
  try{
   await animateFlight(cell);if(round!==serial)return;
-  const result=match.shoot({seat:'player',cell,expectedRevision:v.revision});selected=null;
+  flying=false;const result=match.shoot({seat:'player',cell,expectedRevision:v.revision});selected=null;
   feedback(result.shot.kind==='target'?'Target found!':result.shot.kind==='rough'?'Rough':'Clear',description(result.shot));render();
   if(result.phase==='complete'){busy=false;finish(match.view('player'));return}
   await pause(reduced()?200:pace==='fast'?220:850);
   const after=match.view('player');
   if(after.turn==='tip'){
-   feedback(after.phase==='final-reply'?'TIP’s final reply':'TIP is lining up','Your last shot: '+labelCell(cell)+' · '+description(result.shot));
+   showViewFeedback(after);
    const reply=chooseShot(match.knowledge('tip'),{difficulty,tieSeed:policySeed});
    await pause(pace==='fast'||reduced()?150:650);
    const outcome=match.shoot({seat:'tip',cell:reply,expectedRevision:after.revision});lastTip=outcome.shot;
-   // Do not surface coordinates or terrain of TIP's shot on the shared course.
+   // TIP attacks the player's separate course. Its latest shot is shown only in defense view.
   }
   busy=false;const current=match.view('player');render();
   if(current.phase==='complete')finish(current);
-  else feedback(current.phase==='final-reply'?'Your final reply':'Your next shot','Last: '+description(result.shot)+' · TIP '+(lastTip?.kind==='target'?'found a target':'missed')+'.');
- }catch(error){busy=false;render();feedback('Shot interrupted','Select an available target to continue.');console.error(error)}
+  else showViewFeedback(current);
+ }catch(error){busy=false;flying=false;render();feedback('Shot interrupted','Select an available target to continue.');console.error(error)}
 }
-function reset(){if(busy)return;match=null;selected=null;started=false;lastTip=null;$('setup').hidden=false;$('match-settings').hidden=true;$('settings-toggle').setAttribute('aria-expanded','false');render();feedback('Ready to play','Choose your format and opponent to begin.');$('difficulty').focus({preventScroll:true})}
+function reset(){if(busy)return;match=null;selected=null;courseView='target';flying=false;started=false;lastTip=null;$('setup').hidden=false;$('match-settings').hidden=true;$('settings-toggle').setAttribute('aria-expanded','false');render();feedback('Ready to play','Choose your format and opponent to begin.');$('difficulty').focus({preventScroll:true})}
+function showViewFeedback(v){
+ if(v.phase==='complete')return;
+ if(courseView==='own'){
+  const shot=v.defense.previousShot;
+  feedback(busy?'TIP is in play':'Your Course',shot?'TIP '+(shot.kind==='target'?'hit':'missed')+' '+labelCell(shot.cell)+' · '+description(shot):'Your layout · TIP has not taken a shot.');
+ }else if(busy){
+  feedback(v.phase==='final-reply'?'TIP’s final reply':'TIP is lining up','Your last shot: '+description(v.shots.at(-1)));
+ }else if(selected!==null){
+  feedback('Target '+labelCell(selected)+' selected','Confirm your shot.');
+ }else{
+  const shot=v.shots.at(-1);
+  feedback(v.phase==='final-reply'?'Your final reply':shot?'Your next shot':'Your shot',shot?'Last: '+description(shot)+' · TIP '+(lastTip?.kind==='target'?'found a target':'missed')+'.':'Select a square on the target wall.');
+ }
+}
+function switchView(view){if(!match||flying)return;courseView=view;render();showViewFeedback(match.view('player'))}
+$('target-view').addEventListener('click',()=>switchView('target'));
+$('own-view').addEventListener('click',()=>switchView('own'));
 $('start').addEventListener('click',start);$('hit').addEventListener('click',fire);
 $('help').addEventListener('click',()=>$('rules').showModal());$('setup-help').addEventListener('click',()=>$('rules').showModal());$('close-rules').addEventListener('click',()=>$('rules').close());
 $('settings-toggle').addEventListener('click',()=>{const isOpen=$('match-settings').hidden;$('match-settings').hidden=!isOpen;$('settings-toggle').setAttribute('aria-expanded',String(isOpen))});

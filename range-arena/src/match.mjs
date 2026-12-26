@@ -1,18 +1,33 @@
-import {VERSION,formatFor,validCell} from './geometry.mjs';
-import {generateCourse,validateCourse,resolveShot} from './course.mjs';
+import {VERSION,formatFor,validCell,hash} from './geometry.mjs';
+import {generateCourse,validateCourse,resolveShot,targetAt} from './course.mjs';
 export const SEATS=Object.freeze(['player','tip']);
 const other=p=>p==='player'?'tip':'player';
 const clone=structuredClone;
 const validSeat=p=>SEATS.includes(p);
-export function createMatch({format='play-3',seed,first='player',clues={rough:true,clear:true}}={}){
-  return createMatchFromCourse(generateCourse(format,seed),{first,clues});
+// Independent boards, identical format and construction constraints. Reject even
+// geometrically identical occupancy with different labels/orientation.
+const occupancy=c=>c.holes.flatMap(h=>h.cells).sort((a,b)=>a-b).join(',');
+export function generateMatchCourses(format,seed,opponentSeed){
+  if(typeof seed!=='string'||!seed.length||seed.length>256)throw new TypeError('Provide a nonempty seed string');
+  if(opponentSeed!==undefined&&(typeof opponentSeed!=='string'||!opponentSeed.length||opponentSeed.length>256))throw new TypeError('Invalid opponent seed');
+  const derived=(s,label)=>label+':'+s.slice(0,220)+':'+hash(s);
+  const player=generateCourse(format,derived(seed,'player-course'));
+  for(let i=0;i<8;i++){
+    const tip=generateCourse(format,derived(opponentSeed??seed,'tip-course-'+i));
+    if(occupancy(player)!==occupancy(tip))return {player,tip};
+  }
+  throw new Error('Unable to produce distinct courses');
 }
-// Trusted factory: the course is copied into a closure, not exposed in views/snapshots.
-// Same course for both seats, separate observations. No seed or opposing coordinates in public views.
-export function createMatchFromCourse(input,{first='player',clues={rough:true,clear:true}}={}){
-  if(validateCourse(input).length)throw new Error('Invalid course');
+export function createMatch({format='play-3',seed,opponentSeed,first='player',clues={rough:true,clear:true}}={}){
+  return createMatchFromCourses(generateMatchCourses(format,seed,opponentSeed),{first,clues});
+}
+// Trusted authority factory. A seat attacks the other seat's course; a view may
+// show its own course only. The AI receives knowledge(), never view() or seeds.
+export function createMatchFromCourses(input,{first='player',clues={rough:true,clear:true}}={}){
+  if(!input||SEATS.some(seat=>validateCourse(input[seat]).length)||input.player.format!==input.tip.format||occupancy(input.player)===occupancy(input.tip))throw new Error('Invalid or identical courses');
   if(!validSeat(first)||typeof clues?.rough!=='boolean'||typeof clues?.clear!=='boolean')throw new TypeError('Invalid match settings');
-  const course=clone(input),f=formatFor(course.format),settings={rough:clues.rough,clear:clues.clear};
+  const courses=clone(input),f=formatFor(courses.player.format),settings={rough:clues.rough,clear:clues.clear};
+  const ownTiles=Object.fromEntries(SEATS.map(seat=>[seat,Array.from({length:f.size*f.size},(_,cell)=>({cell,...targetAt(courses[seat],cell)})).filter(t=>t.kind==='target')]));
   const shots={player:[],tip:[]};let turn=first,revision=0,phase='playing',finisher=null,outcome=null;
   function progress(seat){
     const found=shots[seat].filter(s=>s.kind==='target');
@@ -26,7 +41,8 @@ export function createMatchFromCourse(input,{first='player',clues={rough:true,cl
   function view(seat){
     const k=knowledge(seat);
     return {...k,revision,phase,turn,first,finalReply:phase==='final-reply',outcome,
-      own:progress(seat),opponent:progress(other(seat)),previousShot:clone(shots[seat].at(-1)??null)};
+      own:progress(seat),opponent:progress(other(seat)),previousShot:clone(shots[seat].at(-1)??null),
+      defense:clone({tiles:ownTiles[seat],shots:shots[other(seat)],previousShot:shots[other(seat)].at(-1)??null})};
   }
   function legalShots(seat){
     if(!validSeat(seat))throw new RangeError('Invalid seat');
@@ -40,7 +56,7 @@ export function createMatchFromCourse(input,{first='player',clues={rough:true,cl
     if(turn!==seat)throw new Error('Out of turn');
     if(!validCell(cell,f.size))throw new RangeError('Invalid cell');
     if(shots[seat].some(s=>s.cell===cell))throw new Error('Repeated shot');
-    const shot={cell,...resolveShot(course,cell,settings)};shots[seat].push(shot);revision++;
+    const shot={cell,...resolveShot(courses[other(seat)],cell,settings)};shots[seat].push(shot);revision++;
     const complete=progress(seat).found===f.targets;
     if(phase==='final-reply'){
       outcome=complete?'halved':finisher;phase='complete';turn=null;

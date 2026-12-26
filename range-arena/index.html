@@ -15,25 +15,25 @@
 <div class="score tip-score"><div class="score-label">TIP</div><div class="score-count"><strong id="tip-found">0</strong><small class="target-total">/ 9</small></div><div class="score-details"><span id="tip-shots">0 shots</span><span id="tip-holes">0 holes</span></div></div>
 </section>
 <section class="arena" aria-label="Range arena">
-<div class="arena-top"><span class="arena-label">TARGET COURSE</span><span class="bay-label">BAY 01</span></div>
+<div class="arena-top"><div class="course-views" role="group" aria-label="Course view"><button id="target-view" type="button" aria-pressed="true" disabled>Target Course</button><button id="own-view" type="button" aria-pressed="false" disabled>Your Course</button></div></div>
 <div class="wall-shell"><div class="wall-light"></div><div id="board" class="board" role="group" aria-label="Target course, 7 by 7 grid"></div></div>
 <div class="floor"><div class="floor-line"></div><div class="mat"><span class="mat-line"></span><span id="ball" class="ball"></span><span class="mat-line"></span></div></div>
 <div id="setup" class="setup">
-<div class="setup-inner"><label for="match-format">Match format</label><select id="match-format" class="format-select"><option value="play-3">Play 3 · Par 12</option><option value="front-nine">Front Nine · Par 36</option></select><h1>Find the course.</h1><p id="format-description">Three hidden holes. Nine targets. Beat TIP to the final green.</p>
+<div class="setup-inner"><label for="match-format">Match format</label><select id="match-format" class="format-select"><option value="play-3">Play 3 · Par 12</option><option value="front-nine">Play 9 · Par 36</option></select><h1>Find the course.</h1><p id="format-description">Three hidden holes. Nine targets. Beat TIP to the final green.</p>
 <label for="difficulty">Opponent</label><div class="settings"><select id="difficulty"><option value="club">Club</option><option value="tour">Tour</option></select><label class="sr-only" for="pace">Shot pace</label><select id="pace"><option value="normal">Normal pace</option><option value="fast">Fast pace</option></select></div>
 <button class="primary" id="start">Enter the arena</button><button class="text-button" id="setup-help">How to play</button></div>
 </div>
 </section>
 <section class="actions" aria-label="Shot controls"><div class="feedback" id="feedback" aria-live="polite" aria-atomic="true"><strong id="feedback-title">Ready to play</strong><span id="feedback-detail">Choose your format and opponent to begin.</span></div><button class="primary shot" id="hit" disabled>Hit shot</button></section>
 <section class="course-panel" aria-label="Course scorecard">
-<div class="panel-head"><h2>Your Course</h2><button class="text-button" id="settings-toggle" aria-expanded="false" aria-controls="match-settings">Settings</button></div>
+<div class="panel-head"><h2>Match scorecard</h2><button class="text-button" id="settings-toggle" aria-expanded="false" aria-controls="match-settings">Settings</button></div>
 <div id="scorecard" class="scorecard"></div>
 <div class="legend" aria-label="Terrain legend"><span class="legend-symbol target">⊤ Tee</span><span class="legend-symbol target">≋ Fairway</span><span class="legend-symbol target">⚑ Green</span><span class="legend-symbol rough">≋ Rough</span><span class="legend-symbol clear">× Clear</span></div>
 <div id="match-settings" hidden><label for="live-pace">Shot pace</label><select id="live-pace"><option value="normal">Normal</option><option value="fast">Fast</option></select><button id="new-match" class="secondary">New match</button></div>
 </section>
-<div class="footer"><span>THE IRISH PAR · TIPGAMES</span><span>V0.1C · PLAYTEST</span></div>
+<div class="footer"><span>THE IRISH PAR · TIPGAMES</span><span>V0.1C.1 · PLAYTEST</span></div>
 </main>
-<dialog id="rules"><div class="dialog-inner"><h2>How to play</h2><p>Select an unplayed target, then hit your shot. Every target belongs to one of the hidden golf holes. Play 3 has 9 targets; Front Nine has 27.</p><ul><li><b>Target found:</b> tee, fairway or green, with its hole number.</li><li><b>Rough:</b> a target is directly above, below, left or right.</li><li><b>Clear:</b> no target is directly adjacent.</li></ul><p>Holes are straight or have one dogleg; different holes never touch along an edge. Find all the targets before TIP. The second player gets an equal-shot reply; both finishing on equal shots means a half.</p><button id="close-rules" class="primary">Got it</button></div></dialog>
+<dialog id="rules"><div class="dialog-inner"><h2>How to play</h2><p>Select an unplayed target, then hit your shot. You and TIP have separate courses. Target Course is where you shoot; Your Course shows your layout and TIP’s shots. Play 3 has 9 targets; Play 9 has 27.</p><ul><li><b>Target found:</b> tee, fairway or green, with its hole number.</li><li><b>Rough:</b> a target is directly above, below, left or right.</li><li><b>Clear:</b> no target is directly adjacent.</li></ul><p>Holes are straight or have one dogleg; different holes never touch along an edge. Find all the targets on TIP’s course before TIP completes yours. The second player gets an equal-shot reply; both finishing on equal shots means a half.</p><button id="close-rules" class="primary">Got it</button></div></dialog>
 <dialog id="restart"><div class="dialog-inner"><h2>Start a new match?</h2><p>Your current match will be abandoned. Playtest matches are not saved.</p><button id="confirm-new" class="primary">New match</button><button id="cancel-new" class="secondary">Keep playing</button></div></dialog>
 <script type="module" src="./arena/app.mjs"></script>
 </body></html>

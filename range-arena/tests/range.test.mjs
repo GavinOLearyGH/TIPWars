@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {FORMATS,VERSION,PRODUCT_ID,neighbors,placements,roleAt} from '../src/geometry.mjs';
 import {generateCourse,validateCourse,courseSignature,resolveShot,targetAt} from '../src/course.mjs';
-import {createMatch,createMatchFromCourse} from '../src/match.mjs';
+import {createMatch,createMatchFromCourses,generateMatchCourses} from '../src/match.mjs';
 import {chooseShot} from '../src/opponent.mjs';
 import {shotSymbol} from '../src/symbols.mjs';
 import {GOLF_SYMBOL_CATALOG,validateGolfSymbolCatalog} from '../vendor/tipcore-0.7.0/golf-symbols/1.0.0/catalog.mjs';
@@ -13,7 +13,9 @@ const fixture={version:VERSION,format:'play-3',size:7,holes:[
 ]};
 const targets=fixture.holes.flatMap(h=>h.cells);
 const act=(m,seat,cell)=>m.shoot({seat,cell,expectedRevision:m.view(seat).revision});
-const ready=(first='player')=>createMatchFromCourse(fixture,{first});
+const mirrored=c=>({...c,holes:c.holes.map(h=>({...h,cells:h.cells.map(i=>Math.floor(i/c.size)*c.size+c.size-1-i%c.size)}))});
+const defense=mirrored(fixture),defTargets=defense.holes.flatMap(h=>h.cells);
+const ready=(first='player')=>createMatchFromCourses({player:defense,tip:fixture},{first});
 test('exact formats, integer dimensions, par and target counts; no Play 18',()=>{
  assert.deepEqual(FORMATS['play-3'].pars,[3,4,5]);assert.deepEqual(FORMATS['front-nine'].pars,[4,4,3,5,4,4,3,5,4]);
  for(const f of Object.values(FORMATS)){assert.equal(f.pars.reduce((a,b)=>a+b),f.par);assert.equal(f.pars.reduce((a,b)=>a+b-1,0),f.targets)}
@@ -70,28 +72,29 @@ test('legal shot authorization and revision are atomic, repeated cell prohibited
  for(const cmd of [{seat:'tip',cell:0,expectedRevision:0},{seat:'player',cell:-1,expectedRevision:0},{seat:'player',cell:49,expectedRevision:0},{seat:'player',cell:0.5,expectedRevision:0},{seat:'player',cell:0,expectedRevision:1}]){
   assert.throws(()=>m.shoot(cmd));assert.deepEqual(m.view('player'),initial);
  }
- act(m,'player',0);act(m,'tip',0);const before=m.view('player');assert.throws(()=>act(m,'player',0));assert.deepEqual(m.view('player'),before);
+ act(m,'player',0);act(m,'tip',defTargets[0]);const before=m.view('player');assert.throws(()=>act(m,'player',0));assert.deepEqual(m.view('player'),before);
  assert.equal(m.legalShots('tip').length,0);assert.equal(m.legalShots('player').length,48);
  assert.equal(before.own.shots,1);assert.equal(before.own.holes[0].found,1);
 });
 test('same-shot finish is halved; equal-shot final reply only once; both starting seats',()=>{
  for(const first of ['player','tip']){
-  const m=ready(first),second=first==='player'?'tip':'player';
-  for(const cell of targets.slice(0,-1)){act(m,first,cell);act(m,second,cell)}
-  const r=act(m,first,targets.at(-1));assert.equal(r.phase,'final-reply');assert.equal(r.turn,second);
-  assert.throws(()=>act(m,first,3));const final=act(m,second,targets.at(-1));assert.equal(final.phase,'complete');assert.equal(final.outcome,'halved');assert.equal(m.view(first).own.shots,9);assert.equal(m.view(first).opponent.shots,9);
+  const m=ready(first),second=first==='player'?'tip':'player',attack={player:targets,tip:defTargets};
+  for(let i=0;i<targets.length-1;i++){act(m,first,attack[first][i]);act(m,second,attack[second][i])}
+  const r=act(m,first,attack[first].at(-1));assert.equal(r.phase,'final-reply');assert.equal(r.turn,second);
+  assert.throws(()=>act(m,first,3));const final=act(m,second,attack[second].at(-1));assert.equal(final.phase,'complete');assert.equal(final.outcome,'halved');assert.equal(m.view(first).own.shots,9);assert.equal(m.view(first).opponent.shots,9);
   assert.throws(()=>act(m,first,3));assert.deepEqual(m.legalShots(second),[]);
  }
 });
 test('first seat wins on final reply miss, second seat can win immediately on equal shots',()=>{
- const a=ready();for(const cell of targets.slice(0,-1)){act(a,'player',cell);act(a,'tip',cell)}
- act(a,'player',targets.at(-1));assert.equal(act(a,'tip',3).outcome,'player');
- const b=ready();act(b,'player',3);act(b,'tip',targets[0]);
- for(let i=1;i<targets.length;i++){act(b,'player',targets[i-1]);act(b,'tip',targets[i])}
+ const miss=Array.from({length:49},(_,i)=>i).find(i=>!defTargets.includes(i));
+ const a=ready();for(let i=0;i<targets.length-1;i++){act(a,'player',targets[i]);act(a,'tip',defTargets[i])}
+ act(a,'player',targets.at(-1));assert.equal(act(a,'tip',miss).outcome,'player');
+ const b=ready();act(b,'player',3);act(b,'tip',defTargets[0]);
+ for(let i=1;i<targets.length;i++){act(b,'player',targets[i-1]);act(b,'tip',defTargets[i])}
  assert.equal(b.view('player').outcome,'tip');assert.equal(b.view('player').phase,'complete');
 });
 test('progress highlights completed holes without exposing hidden positions',()=>{
- const m=ready();act(m,'player',1);act(m,'tip',14);act(m,'player',0);
+ const m=ready();act(m,'player',1);act(m,'tip',defTargets[2]);act(m,'player',0);
  const v=m.view('player'),k=m.knowledge('player');assert.equal(v.own.holes[0].complete,true);assert.equal(v.own.completedHoles,1);
  assert.equal(v.opponent.holes[1].found,1);assert.deepEqual(Object.keys(k).sort(),['clues','format','shots','version']);
  assert.equal(k.shots.length,2);assert.equal(k.shots[0].terrain,'green');assert.equal(k.shots[1].terrain,'tee');
@@ -108,7 +111,7 @@ test('opponent chooses solely from own revealed info: counterfactual worlds with
   }
   assert.equal(candidates.length,6);
   for(const b of candidates){
-   const x=createMatchFromCourse(a),y=createMatchFromCourse(b);
+   const t=generateCourse(format,'tip-fixed-fairness'),x=createMatchFromCourses({player:a,tip:t}),y=createMatchFromCourses({player:b,tip:t});
    act(x,'player',2);act(y,'player',3);
    for(const difficulty of ['club','tour'])assert.equal(chooseShot(x.knowledge('tip'),{difficulty}),chooseShot(y.knowledge('tip'),{difficulty}));
    act(x,'tip',firstCell);act(y,'tip',firstCell);act(x,'player',4);act(y,'player',5);
@@ -146,7 +149,7 @@ test('symbol catalog exact pin, shared semantic IDs and distinct noncolour disti
 test('mixed target, rough and clear knowledge is counterfactually identical',()=>{
  const other=structuredClone(fixture);other.holes[2].cells=[32,33,34,41];
  assert.deepEqual(validateCourse(other),[]);
- const a=createMatchFromCourse(fixture),b=createMatchFromCourse(other);
+ const a=createMatchFromCourses({player:fixture,tip:defense}),b=createMatchFromCourses({player:other,tip:defense});
  for(const [i,cell] of [0,2,4].entries()){
   act(a,'player',32+i);act(b,'player',41+i);
   act(a,'tip',cell);act(b,'tip',cell);
@@ -155,15 +158,50 @@ test('mixed target, rough and clear knowledge is counterfactually identical',()=
  assert.deepEqual(a.knowledge('tip').shots.map(s=>s.kind),['target','rough','clear']);
  for(const difficulty of ['club','tour'])assert.equal(chooseShot(a.knowledge('tip'),{difficulty}),chooseShot(b.knowledge('tip'),{difficulty}));
 });
-test('Front Nine has the same equal-shot final reply and immediate second-seat finish',()=>{
- const c=generateCourse('front-nine','final-paths'),ts=c.holes.flatMap(h=>h.cells),miss=Array.from({length:81},(_,i)=>i).find(i=>!ts.includes(i));
- for(const finalCell of [ts.at(-1),miss]){
-  const m=createMatchFromCourse(c);
-  for(const cell of ts.slice(0,-1)){act(m,'player',cell);act(m,'tip',cell)}
+test('Play 9 has the same equal-shot final reply and immediate second-seat finish',()=>{
+ const {player,tip}=generateMatchCourses('front-nine','final-paths'),ts=tip.holes.flatMap(h=>h.cells),ds=player.holes.flatMap(h=>h.cells);
+ const miss=Array.from({length:81},(_,i)=>i).find(i=>!ds.includes(i)),playerMiss=Array.from({length:81},(_,i)=>i).find(i=>!ts.includes(i));
+ for(const finalCell of [ds.at(-1),miss]){
+  const m=createMatchFromCourses({player,tip});
+  for(let i=0;i<ts.length-1;i++){act(m,'player',ts[i]);act(m,'tip',ds[i])}
   assert.equal(act(m,'player',ts.at(-1)).phase,'final-reply');
   assert.equal(act(m,'tip',finalCell).outcome,finalCell===miss?'player':'halved');
  }
- const n=createMatchFromCourse(c);act(n,'player',miss);act(n,'tip',ts[0]);
- for(let i=1;i<ts.length;i++){act(n,'player',ts[i-1]);act(n,'tip',ts[i])}
+ const n=createMatchFromCourses({player,tip});act(n,'player',playerMiss);act(n,'tip',ds[0]);
+ for(let i=1;i<ts.length;i++){act(n,'player',ts[i-1]);act(n,'tip',ds[i])}
  assert.equal(n.view('player').outcome,'tip');
+});
+test('2,000 deterministic competitive pairs: legal, equivalent formats, distinct target occupancy',()=>{
+ for(const f of Object.values(FORMATS))for(let i=0;i<1000;i++){
+  const p=generateMatchCourses(f.id,'pair-'+i),again=generateMatchCourses(f.id,'pair-'+i);
+  assert.deepEqual(p,again);
+  for(const c of Object.values(p)){assert.deepEqual(validateCourse(c),[]);assert.equal(c.holes.flatMap(h=>h.cells).length,f.targets)}
+  assert.notDeepEqual(p.player.holes.flatMap(h=>h.cells).sort((a,b)=>a-b),p.tip.holes.flatMap(h=>h.cells).sort((a,b)=>a-b));
+ }
+ assert.throws(()=>createMatchFromCourses({player:fixture,tip:fixture}),/identical/);
+ const reordered=structuredClone(fixture);reordered.holes[0].cells.reverse();assert.throws(()=>createMatchFromCourses({player:fixture,tip:reordered}),/identical/);
+});
+test('defense is visible only to its owner; cross-board shots, cloned projections and AI knowledge isolation',()=>{
+ const m=ready(),initial=m.view('player'),tip=m.view('tip');
+ assert.deepEqual(initial.defense.tiles.map(t=>t.cell).sort((a,b)=>a-b),[...defTargets].sort((a,b)=>a-b));
+ assert.deepEqual(tip.defense.tiles.map(t=>t.cell).sort((a,b)=>a-b),[...targets].sort((a,b)=>a-b));
+ assert.equal(initial.shots.length,0);assert.equal(initial.defense.shots.length,0);
+ const attackCell=targets.find(c=>!defTargets.includes(c)),defCell=defTargets.find(c=>!targets.includes(c));
+ assert.equal(act(m,'player',attackCell).shot.kind,'target');assert.equal(act(m,'tip',defCell).shot.kind,'target');
+ const v=m.view('player');assert.equal(v.defense.shots[0].cell,defCell);assert.equal(v.defense.previousShot.kind,'target');
+ assert.equal(v.shots[0].cell,attackCell);assert.equal(v.own.found,1);assert.equal(v.opponent.found,1);
+ assert.deepEqual(Object.keys(m.knowledge('tip')).sort(),['clues','format','shots','version']);
+ v.defense.tiles.splice(0);v.defense.shots[0].cell=-1;assert.equal(m.view('player').defense.tiles.length,9);assert.equal(m.view('player').defense.shots[0].cell,defCell);
+});
+test('TIP decisions cannot depend on its own defensive course or player attack results',()=>{
+ for(const format of Object.keys(FORMATS)){
+  const {player,tip}=generateMatchCourses(format,'isolation-world'),alt=generateMatchCourses(format,'other-world').tip;
+  const x=createMatchFromCourses({player,tip}),y=createMatchFromCourses({player,tip:alt});
+  const known=player.holes[0].cells[0];
+  act(x,'player',0);act(y,'player',1);act(x,'tip',known);act(y,'tip',known);
+  act(x,'player',2);act(y,'player',3);
+  assert.deepEqual(x.knowledge('tip'),y.knowledge('tip'));
+  for(const difficulty of ['club','tour'])assert.equal(chooseShot(x.knowledge('tip'),{difficulty}),chooseShot(y.knowledge('tip'),{difficulty}));
+  assert.notDeepEqual(x.view('tip').defense.tiles,y.view('tip').defense.tiles);
+ }
 });

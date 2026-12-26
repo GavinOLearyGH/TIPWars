@@ -21,3 +21,13 @@ main{max-width:580px;margin:auto;padding:12px 12px max(14px,env(safe-area-inset-
 .nine-scorecard th,.nine-scorecard td{padding:4px 0;min-width:0;color:#d9e8dc;background:#10251d;border:1px solid #3c6250;border-radius:3px;line-height:1.15}
 .nine-scorecard th:first-child{width:32px;font-size:.66rem}.nine-scorecard thead th{color:#eccb86;font-weight:750}.nine-scorecard tbody th{font-weight:700;color:#c1d0c4}.nine-scorecard .hole-done{border-color:var(--gold);background:#345b39;color:#f9e6b5;font-weight:800;text-decoration:underline}
 @media(max-width:360px){[data-format="front-nine"] .arena{padding-inline:4px}[data-format="front-nine"] .wall-shell{padding:4px}[data-format="front-nine"] .cell .tip-golf-symbol__mark{width:1.12em;height:1.12em}[data-format="front-nine"] .cell .clear-mark{font-size:1.3rem}.nine-scorecard{font-size:.6rem;border-spacing:1px}.nine-scorecard th:first-child{width:28px}.setup-inner{padding:12px}.setup-inner h1{font-size:1.5rem}.setup-inner p:not(.eyebrow){font-size:.8rem;margin-bottom:8px}}
+
+/* Both boards share the wall; active view is explicit and defense is read-only. */
+.course-views{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;padding:3px;background:#0c2119;border:1px solid #39584a;border-radius:8px}
+.course-views button{background:transparent;border:1px solid transparent;border-radius:5px;min-height:34px;padding:4px 6px;color:var(--muted);font-weight:750;font-size:.8rem;letter-spacing:0}
+.course-views button[aria-pressed=true]{background:#e2be78;color:#17251c;border-color:#f2d492}
+.board[data-view=own] .cell[data-kind=empty]{background:#14271f;border-color:#385446;box-shadow:none}
+.cell.defense-hit{border:2px solid #ffe2a2;box-shadow:inset 0 0 0 1px #f5d88e}
+.cell .hit-mark{position:absolute;top:0;right:2px;font-size:.65rem;line-height:1;color:#ffe2a2}
+.cell.latest-tip{outline:2px solid #ffe2a2;outline-offset:-2px}
+.board[data-view=own] .cell.completed{background:#427348;border-color:#f5d88e}
