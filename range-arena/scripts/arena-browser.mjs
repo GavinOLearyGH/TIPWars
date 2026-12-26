@@ -106,23 +106,31 @@ try{
      await page.waitForFunction(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');const r=await createIndexedDBStore().read();return r.summary?.today.activityCount===1});
      const receipt=await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('tipwars-arena.completion.v1.'));return {key,record:JSON.parse(localStorage.getItem(key)),keys:Object.keys(localStorage)}});
      assert.equal(receipt.keys.length,1);assert.equal(receipt.record.format,format);assert.equal(receipt.record.productId,'tipwars-arena');assert.equal(receipt.key,'tipwars-arena.completion.v1.'+receipt.record.matchId);
-     const secondTab=await context.newPage();await secondTab.goto(url+'/clubhouse/');
-     await secondTab.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes("You've touched golf today."));
-     assert.equal(await secondTab.locator('#daily-touch-current').textContent(),'1');
-     const summary=await secondTab.evaluate(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');return (await createIndexedDBStore().read()).summary});
-     assert.equal(summary.totalParticipationDays,1);assert.deepEqual(summary.today.productIds,['tipwars-arena']);
-     // Mixed contract versions use the same atomic ledger, not additional days.
-     const mixed=await secondTab.evaluate(async()=>{const {createEvent,createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');const store=createIndexedDBStore(),now=Date.now();for(const [productId,activityType] of [['tipwars','campaign-day-completed'],['tipdots','hole-completed']]){const e=await createEvent({productId,activityType,completionKey:'synthetic-browser-'+productId,completedAt:new Date(now).toISOString()},{now});await store.record(e,{now})}return (await store.read({now})).summary});
-     assert.equal(mixed.totalActivities,3);assert.equal(mixed.totalParticipationDays,1);assert.equal(mixed.invalidCount,0);await secondTab.reload();await secondTab.waitForFunction(()=>document.getElementById('daily-touch-current').textContent==='1');await secondTab.close();
-     const separate=await browser.newContext();const empty=await separate.newPage();await empty.goto(url+'/clubhouse/');await empty.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes('No local activity'));await separate.close();
      await page.locator('#own-view').click();assert.equal(await page.locator('.cell:not([disabled])').count(),0);assert.equal(await page.locator('#hit').textContent(),'Play again');await page.locator('#hit').click();assert.equal(await page.locator('#player-shots').textContent(),'0 shots');assert.equal(await page.locator('#board').getAttribute('data-view'),'target');
     }
     if(width===375){await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#settings-toggle').click();await page.locator('#live-pace').selectOption('normal');await page.locator('#settings-toggle').click();await page.locator('.cell:not([disabled])').first().click();await page.locator('#hit').click();await page.locator('.flight-ball').waitFor({state:'visible'});assert.ok(await page.locator('#hit').isDisabled());assert.ok(await page.locator('#own-view').isDisabled());await page.locator('.flight-ball').waitFor({state:'detached'});await page.locator('#own-view').click();assert.ok(await page.locator('#hit').isDisabled());await page.locator('.cell[data-impact]').waitFor();assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationName),'rear-impact');assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationDuration),'1.6s');if(process.env.ARENA_SCREENSHOT&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT.replace('.png','-'+format+'-impact.png'),fullPage:true});await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');assert.equal(await page.locator('[data-tip-shot]').count(),2);await page.locator('#target-view').click();}
     await page.locator('#settings-toggle').click();await page.locator('#new-match').click();assert.ok(await page.locator('#restart').isVisible());await page.locator('#cancel-new').click();assert.ok(await page.locator('#setup').isHidden());await page.locator('#new-match').click();await page.locator('#confirm-new').click();assert.ok(await page.locator('#setup').isVisible());
     await page.locator('#match-format').selectOption(front?'play-3':'front-nine');assert.equal(await page.locator('.cell').count(),front?49:81);assert.equal(await page.locator('#pace').inputValue(),front?'normal':'fast');
     assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),width===390?1:0);
-    if(width===390){await page.reload();await page.locator('#start').waitFor();assert.equal(await page.evaluate(()=>localStorage.length),1);const summary=await page.evaluate(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');return (await createIndexedDBStore().read()).summary});assert.equal(summary.totalActivities,3)}
+    if(width===390){await page.reload();await page.locator('#start').waitFor();assert.equal(await page.evaluate(()=>localStorage.length),1);const summary=await page.evaluate(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');return (await createIndexedDBStore().read()).summary});assert.equal(summary.totalActivities,1);
+     await page.goto(url+'/clubhouse/');
+     await page.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes("You've touched golf today."));
+     assert.equal(await page.locator('#daily-touch-current').textContent(),'1');
+     const readerSummary=await page.evaluate(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');return (await createIndexedDBStore().read()).summary});
+     assert.equal(readerSummary.totalParticipationDays,1);assert.deepEqual(readerSummary.today.productIds,['tipwars-arena']);
+     // Mixed contract versions use the same atomic ledger, not additional days.
+     const mixed=await page.evaluate(async()=>{const {createEvent,createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');const store=createIndexedDBStore(),now=Date.now();for(const [productId,activityType] of [['tipwars','campaign-day-completed'],['tipdots','hole-completed']]){const e=await createEvent({productId,activityType,completionKey:'synthetic-browser-'+productId,completedAt:new Date(now).toISOString()},{now});await store.record(e,{now})}return (await store.read({now})).summary});
+     assert.equal(mixed.totalActivities,3);assert.equal(mixed.totalParticipationDays,1);assert.equal(mixed.invalidCount,0);await page.reload();await page.waitForFunction(()=>document.getElementById('daily-touch-current').textContent==='1');
+     if(name==='chromium'){
+      const event=await page.evaluate(async()=>{const {createEvent}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');const now=Date.now();return createEvent({productId:'tipdots',activityType:'hole-completed',completionKey:'synthetic-concurrent',completedAt:new Date(now).toISOString()},{now})});
+      const other=await context.newPage();await other.goto(url+'/clubhouse/');
+      const record=(tab)=>tab.evaluate(async e=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');return createIndexedDBStore().record(e)},event);
+      const statuses=await Promise.all([record(page),record(other)]);assert.deepEqual(statuses.map(x=>x.status).sort(),['duplicate','recorded']);await other.close();
+     }
+
+    }
     console.log(name,format,width+'x'+height,'passed');await context.close();
+    if(width===390){const separate=await browser.newContext();const empty=await separate.newPage();await empty.goto(url+'/clubhouse/');await empty.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes('No local activity'));await separate.close()}
    }
   }finally{await browser.close()}
  }
