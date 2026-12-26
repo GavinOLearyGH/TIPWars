@@ -1,4 +1,4 @@
-import {wallTiming,describeImpact} from './war-wall.mjs';
+import {wallTiming,flightTiming,describeImpact} from './war-wall.mjs';
 import {createMatch} from '../src/match.mjs';
 import {FORMATS,formatFor} from '../src/geometry.mjs';
 import {chooseShot} from '../src/opponent.mjs';
@@ -99,7 +99,7 @@ async function animateFlight(cell){
  if(reduced())return;
  const b=cells[cell].getBoundingClientRect(),s=$('ball').getBoundingClientRect(),dot=document.createElement('span');dot.className='flight-ball';dot.setAttribute('aria-hidden','true');document.body.append(dot);
  const x=s.left+s.width/2-7,y=s.top+s.height/2-7,tx=b.left+b.width/2-7,ty=b.top+b.height/2-7;
- const a=dot.animate([{transform:'translate('+x+'px,'+y+'px) scale(1)'},{transform:'translate('+((x+tx)/2)+'px,'+((y+ty)/2-36)+'px) scale(.7)',offset:.52},{transform:'translate('+tx+'px,'+ty+'px) scale(.36)'}],{duration:pace==='fast'?180:560,easing:'cubic-bezier(.18,.52,.48,1)',fill:'forwards'});
+ const a=dot.animate([{transform:'translate('+x+'px,'+y+'px) scale(1)'},{transform:'translate('+((x+tx)/2)+'px,'+((y+ty)/2-36)+'px) scale(.7)',offset:.52},{transform:'translate('+tx+'px,'+ty+'px) scale(.36)'}],{duration:flightTiming(pace,reduced()),easing:'cubic-bezier(.18,.52,.48,1)',fill:'forwards'});
  try{await a.finished}catch{}finally{dot.remove()}
 }
 function finish(v){

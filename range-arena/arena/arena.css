@@ -35,11 +35,11 @@ main{max-width:580px;margin:auto;padding:12px 12px max(14px,env(safe-area-inset-
 /* The rear-wall shot is presentation of an already committed engine result.
    No coordinates from the hidden target course are used here. */
 .arena[data-war-phase]:not([data-war-phase=idle]) .wall-light{background:#e2be78;box-shadow:0 0 17px 3px #e2be7866}
-.arena[data-war-phase=incoming] .board,.arena[data-war-phase=returning] .board{animation:wall-reveal 200ms ease-out both}
-.arena[data-pace=fast] .board{--impact-time:260ms}
-.arena[data-pace=normal] .board{--impact-time:740ms}
+.arena[data-war-phase=incoming] .board,.arena[data-war-phase=returning] .board{animation:wall-reveal 300ms ease-out both}
+.arena[data-pace=fast] .board{--impact-time:740ms}
+.arena[data-pace=normal] .board{--impact-time:1600ms}
 @keyframes wall-reveal{from{opacity:.5}to{opacity:1}}
-.arena[data-pace=fast][data-war-phase=incoming] .board,.arena[data-pace=fast][data-war-phase=returning] .board{animation-duration:90ms}
+.arena[data-pace=fast][data-war-phase=incoming] .board,.arena[data-pace=fast][data-war-phase=returning] .board{animation-duration:200ms}
 .cell[data-impact]{z-index:2;overflow:visible;outline:2px solid var(--impact-color);outline-offset:-2px;box-shadow:inset 0 0 12px var(--impact-color)}
 .cell[data-impact=target]{--impact-color:#ffd18a;--impact-halo:#ff9a49aa}
 .cell[data-impact=rough]{--impact-color:#dfbb77;--impact-halo:#d4af6766}
