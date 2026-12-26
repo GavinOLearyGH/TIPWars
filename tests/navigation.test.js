@@ -38,7 +38,7 @@ test('homepage, offline/practice and shared navigation preserve Classic saves',a
  assert.ok(app.html.indexOf('id="weekly-entry"')<app.html.indexOf('id="my-campaigns"'));
  assert.match(app.html,/<button type="button" class="home-mode-card classic-card" id="classic-entry">/);
  assert.match(app.html,/<button type="button" class="home-mode-card weekly-card" id="weekly-entry">/);
- assert.match(app.html,/Day 1 of 30 · Campaign in progress/);assert.match(app.html,/V0\.26\.2<\/span>/);
+ assert.match(app.html,/Day 1 of 30 · Campaign in progress/);assert.match(app.html,/V0\.26\.3<\/span>/);
 assert.match(app.html,/<header class="tip-app-header"/);assert.match(app.html,/<span class="tip-app-header__mark"/);
  assert.match(app.html,/<span class="tip-app-header__name">TIP<strong>Wars<\/strong><\/span><span class="tip-app-header__descriptor">Golf Strategy Simulation<\/span>/);
  assert.match(app.html,/<\/header>\s*<div class="home-intro"><p class="pillar-label">TIPGames · Play the Game\.<\/p>/);
