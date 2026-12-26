@@ -25,7 +25,7 @@ for(const [name,engine] of (process.env.BROWSER==="chromium"?[["Chromium",chromi
     });
     const page=await ctx.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.clock.setFixedTime(new Date("2026-12-25T18:00:00Z"));
-    await page.goto(registry.products.find(p=>p.id===id).previewUrl,{waitUntil:"domcontentloaded"});
+    await page.goto(id==='tipwars'?registry.products.find(p=>p.id===id).previewUrl+'legacy.html':registry.products.find(p=>p.id===id).previewUrl,{waitUntil:"domcontentloaded"});
     const screen=id==="tipdaily"&&!touch?page.frameLocator("#tipdaily-preview-frame"):page;
     const button=screen.getByRole("button",{name:"Explore TIP products"}),nav=screen.locator("nav.tip-product-nav");
     await button.waitFor({state:"visible",timeout:25000});

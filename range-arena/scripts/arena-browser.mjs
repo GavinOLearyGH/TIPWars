@@ -6,7 +6,10 @@ import {fileURLToPath} from 'node:url';
 import {chromium,webkit} from 'playwright';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const mime={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.json':'application/json'};
-const server=createServer(async(req,res)=>{try{let p=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(resolve(root)+sep)&&p!==resolve(root))throw Error('path');if((await stat(p)).isDirectory())p=resolve(p,'index.html');res.setHeader('Content-Type',mime[extname(p)]??'application/octet-stream');res.end(await readFile(p))}catch{res.statusCode=404;res.end()}});
+const server=createServer(async(req,res)=>{try{
+ if(req.url==='/clubhouse/'){res.setHeader('Content-Type','text/html');return res.end('<section id="daily-touch"><p id="daily-touch-status"></p><p id="daily-touch-streak"><span id="daily-touch-current"></span></p><ol id="daily-touch-week"></ol></section><script type="module">import {mountDailyTouch} from "/components/daily-touch.mjs";mountDailyTouch();</script>')}
+ if(req.url==='/components/daily-touch.mjs'){res.setHeader('Content-Type','text/javascript');return res.end(await readFile(resolve(root,'tests/fixtures/clubhouse-v060-reader.mjs')))}
+ let p=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(resolve(root)+sep)&&p!==resolve(root))throw Error('path');if((await stat(p)).isDirectory())p=resolve(p,'index.html');res.setHeader('Content-Type',mime[extname(p)]??'application/octet-stream');res.end(await readFile(p))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
 const engines=process.env.ENGINE==='chromium'?[['chromium',chromium]]:process.env.ENGINE==='webkit'?[['webkit',webkit]]:[['chromium',chromium],['webkit',webkit]];
@@ -73,6 +76,7 @@ try{
     if(front){const own=await page.locator('.nine-scorecard tbody tr').nth(1).locator('td').allTextContents();const found=own.reduce((n,x)=>n+Number(x.split('/')[0]),0);assert.equal(found,Number(await page.locator('#player-found').textContent()));}
     if(process.env.ARENA_SCREENSHOT&&width===390&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT.replace('.png','-'+format+'.png'),fullPage:true});
     if(width===390){
+     assert.equal(await page.evaluate(()=>localStorage.length),0);
      // Observe all visible committed impacts, including a completed hole.
      await page.evaluate(()=>{
       window.impactEvidence=[];
@@ -99,12 +103,25 @@ try{
      assert.ok(evidence.some(e=>e.flashes>=2));
      console.log(name,format,'impact kinds',Array.from(new Set(evidence.map(e=>e.kind))).join(','),'completed holes',evidence.filter(e=>e.flashes).length);
      assert.equal(await page.locator('#player-shots').textContent(),await page.locator('#tip-shots').textContent());
+     await page.waitForFunction(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');const r=await createIndexedDBStore().read();return r.summary?.today.activityCount===1});
+     const receipt=await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('tipwars-arena.completion.v1.'));return {key,record:JSON.parse(localStorage.getItem(key)),keys:Object.keys(localStorage)}});
+     assert.equal(receipt.keys.length,1);assert.equal(receipt.record.format,format);assert.equal(receipt.record.productId,'tipwars-arena');assert.equal(receipt.key,'tipwars-arena.completion.v1.'+receipt.record.matchId);
+     const secondTab=await context.newPage();await secondTab.goto(url+'/clubhouse/');
+     await secondTab.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes("You've touched golf today."));
+     assert.equal(await secondTab.locator('#daily-touch-current').textContent(),'1');
+     const summary=await secondTab.evaluate(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');return (await createIndexedDBStore().read()).summary});
+     assert.equal(summary.totalParticipationDays,1);assert.deepEqual(summary.today.productIds,['tipwars-arena']);
+     // Mixed contract versions use the same atomic ledger, not additional days.
+     const mixed=await secondTab.evaluate(async()=>{const {createEvent,createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');const store=createIndexedDBStore(),now=Date.now();for(const [productId,activityType] of [['tipwars','campaign-day-completed'],['tipdots','hole-completed']]){const e=await createEvent({productId,activityType,completionKey:'synthetic-browser-'+productId,completedAt:new Date(now).toISOString()},{now});await store.record(e,{now})}return (await store.read({now})).summary});
+     assert.equal(mixed.totalActivities,3);assert.equal(mixed.totalParticipationDays,1);assert.equal(mixed.invalidCount,0);await secondTab.reload();await secondTab.waitForFunction(()=>document.getElementById('daily-touch-current').textContent==='1');await secondTab.close();
+     const separate=await browser.newContext();const empty=await separate.newPage();await empty.goto(url+'/clubhouse/');await empty.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes('No local activity'));await separate.close();
      await page.locator('#own-view').click();assert.equal(await page.locator('.cell:not([disabled])').count(),0);assert.equal(await page.locator('#hit').textContent(),'Play again');await page.locator('#hit').click();assert.equal(await page.locator('#player-shots').textContent(),'0 shots');assert.equal(await page.locator('#board').getAttribute('data-view'),'target');
     }
     if(width===375){await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#settings-toggle').click();await page.locator('#live-pace').selectOption('normal');await page.locator('#settings-toggle').click();await page.locator('.cell:not([disabled])').first().click();await page.locator('#hit').click();await page.locator('.flight-ball').waitFor({state:'visible'});assert.ok(await page.locator('#hit').isDisabled());assert.ok(await page.locator('#own-view').isDisabled());await page.locator('.flight-ball').waitFor({state:'detached'});await page.locator('#own-view').click();assert.ok(await page.locator('#hit').isDisabled());await page.locator('.cell[data-impact]').waitFor();assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationName),'rear-impact');assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationDuration),'1.6s');if(process.env.ARENA_SCREENSHOT&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT.replace('.png','-'+format+'-impact.png'),fullPage:true});await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');assert.equal(await page.locator('[data-tip-shot]').count(),2);await page.locator('#target-view').click();}
     await page.locator('#settings-toggle').click();await page.locator('#new-match').click();assert.ok(await page.locator('#restart').isVisible());await page.locator('#cancel-new').click();assert.ok(await page.locator('#setup').isHidden());await page.locator('#new-match').click();await page.locator('#confirm-new').click();assert.ok(await page.locator('#setup').isVisible());
     await page.locator('#match-format').selectOption(front?'play-3':'front-nine');assert.equal(await page.locator('.cell').count(),front?49:81);assert.equal(await page.locator('#pace').inputValue(),front?'normal':'fast');
-    assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),0);
+    assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),width===390?1:0);
+    if(width===390){await page.reload();await page.locator('#start').waitFor();assert.equal(await page.evaluate(()=>localStorage.length),1);const summary=await page.evaluate(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');return (await createIndexedDBStore().read()).summary});assert.equal(summary.totalActivities,3)}
     console.log(name,format,width+'x'+height,'passed');await context.close();
    }
   }finally{await browser.close()}

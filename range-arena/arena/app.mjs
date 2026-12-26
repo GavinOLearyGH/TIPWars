@@ -1,3 +1,4 @@
+import {createCompletionTracker} from './daily-touch.mjs';
 import {wallTiming,flightTiming,describeImpact} from './war-wall.mjs';
 import {createMatch} from '../src/match.mjs';
 import {FORMATS,formatFor} from '../src/geometry.mjs';
@@ -13,6 +14,7 @@ const routeFormat=new URLSearchParams(location.search).get('format');
 const requested=routeFormat==='play-9'?'front-nine':routeFormat;
 let format=Object.hasOwn(FORMATS,requested)?formatFor(requested):FORMATS['play-3'];
 const formatName=()=>format.id==='front-nine'?'Play 9':'Play 3';
+let completionTracker=null;
 let match=null,selected=null,busy=false,pace='normal',difficulty='club',policySeed='',lastTip=null,started=false,serial=0,courseView='target',flying=false,warPhase='idle',impact=null;
 const text=(id,value)=>{$(id).textContent=value};
 function labelCell(i){return String.fromCharCode(65+i%format.size)+(1+Math.floor(i/format.size))}
@@ -92,6 +94,7 @@ function start(){
  if(busy)return;
  difficulty=$('difficulty').value;pace=$('pace').value;$('live-pace').value=pace;
  try{match=createMatch({format:format.id,seed:randomSeed(),opponentSeed:randomSeed()});policySeed=randomSeed()}catch{feedback('Unable to set up the course','Try starting another match.');return}
+ completionTracker=createCompletionTracker();
  serial++;selected=null;busy=false;flying=false;warPhase='idle';impact=null;courseView='target';started=true;lastTip=null;$('setup').hidden=true;render();feedback('Your shot','Select a square on the target wall.');cells[0].focus({preventScroll:true});
 }
 function pause(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
@@ -113,7 +116,8 @@ async function fire(){
  const cell=selected,round=serial;busy=true;flying=true;render();feedback('Shot away','Target '+labelCell(cell));
  try{
   await animateFlight(cell);if(round!==serial)return;
-  flying=false;const result=match.shoot({seat:'player',cell,expectedRevision:v.revision});selected=null;
+  flying=false;const before=match.view('player');const result=match.shoot({seat:'player',cell,expectedRevision:v.revision});
+  void completionTracker?.accepted(before,match.view('player'),result,{directUserAction:true});selected=null;
   feedback(result.shot.kind==='target'?'Target found!':result.shot.kind==='rough'?'Rough':'Clear',description(result.shot));render();
   if(result.phase==='complete'){busy=false;finish(match.view('player'));return}
   const timing=wallTiming(pace,reduced());
@@ -126,7 +130,8 @@ async function fire(){
    warPhase='incoming';courseView='own';render();
    feedback(after.phase==='final-reply'?'TIP’s final reply':'TIP is lining up','Watch your course.');
    await pause(timing.incoming);
-   const outcome=match.shoot({seat:'tip',cell:reply,expectedRevision:after.revision});lastTip=outcome.shot;
+   const beforeReply=match.view('player');const outcome=match.shoot({seat:'tip',cell:reply,expectedRevision:after.revision});
+   void completionTracker?.accepted(beforeReply,match.view('player'),outcome);lastTip=outcome.shot;
    impact=describeImpact(after,match.view('player'),outcome.shot);
    warPhase='impact';render();
    feedback(impact.title,labelCell(lastTip.cell)+' · '+description(lastTip));
@@ -140,7 +145,7 @@ async function fire(){
   else showViewFeedback(current);
  }catch(error){busy=false;flying=false;warPhase='idle';impact=null;courseView='target';render();feedback('Shot interrupted','Select an available target to continue.');console.error(error)}
 }
-function reset(){if(busy)return;match=null;selected=null;courseView='target';flying=false;warPhase='idle';impact=null;started=false;lastTip=null;$('setup').hidden=false;$('match-settings').hidden=true;$('settings-toggle').setAttribute('aria-expanded','false');render();feedback('Ready to play','Choose your format and opponent to begin.');$('difficulty').focus({preventScroll:true})}
+function reset(){if(busy)return;match=null;completionTracker=null;selected=null;courseView='target';flying=false;warPhase='idle';impact=null;started=false;lastTip=null;$('setup').hidden=false;$('match-settings').hidden=true;$('settings-toggle').setAttribute('aria-expanded','false');render();feedback('Ready to play','Choose your format and opponent to begin.');$('difficulty').focus({preventScroll:true})}
 function showViewFeedback(v){
  if(v.phase==='complete')return;
  if(courseView==='own'){

@@ -39,7 +39,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await page.locator('.showcase-flight').count(),0);
   }
   if(process.env.HUB_SCREENSHOT)await page.screenshot({path:process.env.HUB_SCREENSHOT.replace('.png','-'+name+'-'+width+'.png'),fullPage:true});
-  await page.locator('#tip-products-toggle').click();await page.locator('[data-tip-clubhouse]').waitFor();await page.keyboard.press('Escape');assert.ok(await page.locator('#tip-product-navigation').isHidden());
+  await page.locator('#tip-products-toggle').click();await page.locator('[data-tip-clubhouse]').waitFor();assert.equal(await page.locator('#appHeader').getAttribute('data-product-id'),'tipwars-arena');assert.equal(await page.locator('[aria-current=page]').textContent(),'TIPWarsThe Range ArenaCurrent · Playable Preview');assert.equal(await page.locator('[data-tip-clubhouse]').getAttribute('href'),'https://gavinolearygh.github.io/TIPClubhouse/');assert.doesNotMatch(await page.locator('#tip-product-navigation').textContent(),/Golf Strategy Simulation|TIPTour/);await page.keyboard.press('Escape');assert.ok(await page.locator('#tip-product-navigation').isHidden());assert.ok(await page.locator('#tip-products-toggle').evaluate(e=>e===document.activeElement));
   await page.evaluate(entries=>{for(const [key,value] of entries)localStorage.setItem(key,value)},[...values]);
   const before=await page.evaluate(()=>({...localStorage}));
   await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#arena-entry').click();await page.locator('#start').waitFor();await page.locator('#pace').selectOption('fast');await page.locator('#start').click();

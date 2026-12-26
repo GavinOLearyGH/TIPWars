@@ -1,0 +1,87 @@
+{
+  "sourceCommit": "17a830e6dd0a9a3bce247bb77b9e5fb48a65bc59",
+  "tipCoreVersion": "0.8.0",
+  "registryVersion": "2.1.0",
+  "registrySchemaVersion": "2.0.0",
+  "dailyTouchVersion": "1.2.0",
+  "compatibleVersions": [
+    "1.0.0",
+    "1.1.0",
+    "1.2.0"
+  ],
+  "activityStatusVersion": "1.2.0",
+  "designSystemVersion": "1.1.0",
+  "files": [
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/daily-touch/1.2.0/adapters.mjs",
+      "upstreamPath": "daily-touch/1.2.0/adapters.mjs",
+      "sha256": "dad277166ab0e58db09de824637004b6c7e228a8119dc7778e1ad150d154190f"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/daily-touch/1.2.0/calendar.mjs",
+      "upstreamPath": "daily-touch/1.2.0/calendar.mjs",
+      "sha256": "4c1adefd370d7de6dd6d46744071dd5742c22e57cd88417a51f35bbdad18578a"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/daily-touch/1.2.0/event.mjs",
+      "upstreamPath": "daily-touch/1.2.0/event.mjs",
+      "sha256": "1dc0e06e21dff021100b72fc1b80b6baddeafec52287330324ce78a8f13a181c"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs",
+      "upstreamPath": "daily-touch/1.2.0/index.mjs",
+      "sha256": "6c0ffb20bc77234baa146690d3fce3831dd2c93d3124b898d5b910f5d5402314"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/daily-touch/1.2.0/schemas/event.schema.json",
+      "upstreamPath": "daily-touch/1.2.0/schemas/event.schema.json",
+      "sha256": "57dbe77d541a7a7ae1e861e54f4656f594cec595706082661673dffc84aed76c"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/daily-touch/1.2.0/store.mjs",
+      "upstreamPath": "daily-touch/1.2.0/store.mjs",
+      "sha256": "50971b6e8ba5939b2a5c33831ba1c6b06e834ebf75c69175c30ae99f9c032b7a"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/daily-touch/1.2.0/summary.mjs",
+      "upstreamPath": "daily-touch/1.2.0/summary.mjs",
+      "sha256": "590143bb2a01ad33ec1e841410cf09150398c41c21300fa30d98ddb1af12e07e"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/daily-touch/1.2.0/version.mjs",
+      "upstreamPath": "daily-touch/1.2.0/version.mjs",
+      "sha256": "2fcd2d699b31035149a21b56779590345c68ca168cfd9dd10a5c51a70a1fc1e9"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/registry/products.json",
+      "upstreamPath": "registry/products.json",
+      "sha256": "94c3c83f487067404b980c958a9ec80569827e25f740b312e35754afb2622e3e"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/registry/products.generated.mjs",
+      "upstreamPath": "registry/products.generated.mjs",
+      "sha256": "93e2c9c149a83e474513582d41596a597eef88ffa702068b8313cf0fd7a194e2"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/registry/products.schema.json",
+      "upstreamPath": "registry/products.schema.json",
+      "sha256": "ffe5ed9d55b03a2b40b2daec42e8850060744cc65bb8d9985fd8d7af8176f209"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/registry/registry.mjs",
+      "upstreamPath": "registry/registry.mjs",
+      "sha256": "0f70982b0328f29a630d7a41255058722b315be2d898813ddda9f9bab4ff117b"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/registry/preview-routing.mjs",
+      "upstreamPath": "registry/preview-routing.mjs",
+      "sha256": "02801ed19d3ae55e4399c1a9fcc2faaf90da5369726c4bd7f0c7273ed7678dde"
+    },
+    {
+      "path": "range-arena/vendor/tipcore-0.8.0/components/product-menu/product-menu.mjs",
+      "upstreamPath": "components/product-menu/product-menu.mjs",
+      "sha256": "6edca774be3a578cb887ce420fb0c74e932ca40f489d5fb39453bd348e64883a"
+    }
+  ],
+  "golfSymbolsVersion": "1.0.0"
+}

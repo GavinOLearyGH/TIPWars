@@ -34,3 +34,6 @@ Fast uses the exact previous Normal flight and rear-wall timings. Normal gives T
 
 ## V0.1C.4 — Arena Showcase
 The hub now presents a full-proportion, square 7×7 illustrative wall, shared vector golf symbols, a perspective tee mat and one short decorative shot/impact sequence. The preview uses fixed synthetic observations and does not create a match, perform storage operations, or register activity. Reduced motion shows the final static board, and smaller viewports scale the complete board without squashing cells. Play 3 and Play 9 remain the only public entry points.
+
+## V0.1D — Ecosystem Readiness & Daily Touch Integration
+Public identity is `tipwars-arena`; the old campaign identity remains private and independently compatible. A newly accepted full human-vs-TIP Play 3 or Play 9 match earns one qualifying activity only after the final engine revision, including the equal-shot reply. No reward UI, saved-match/Resume behaviour or gameplay change. See [adoption and verification](docs/v0.1d-ecosystem-readiness.md).

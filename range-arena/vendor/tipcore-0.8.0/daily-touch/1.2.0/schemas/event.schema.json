@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tipcore:daily-touch:1.2.0:event",
+  "title": "TIPCore Daily Touch event 1.2.0 (including 1.0.0 and 1.1.0 identities)",
+  "description": "Local qualification record, not identity or gameplay evidence. Semantic validator additionally checks real ET date and UTC timestamp, including no future events.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "eventId",
+    "productId",
+    "pillarId",
+    "activityType",
+    "completedAt",
+    "participationDate"
+  ],
+  "properties": {
+    "contractVersion": {
+      "enum": [
+        "1.0.0",
+        "1.1.0",
+        "1.2.0"
+      ]
+    },
+    "eventId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}:[a-f0-9]{64}$"
+    },
+    "productId": {
+      "type": "string",
+      "enum": [
+        "tippuzzle",
+        "tipdots",
+        "tip7",
+        "tiplinks",
+        "tipdaily",
+        "tipwars",
+        "tipcoach",
+        "tip9",
+        "tipwars-arena"
+      ]
+    },
+    "pillarId": {
+      "type": "string",
+      "enum": [
+        "games",
+        "tipos",
+        "golf"
+      ]
+    },
+    "activityType": {
+      "type": "string",
+      "enum": [
+        "daily-puzzle-completed",
+        "hole-completed",
+        "guided-session-completed",
+        "daily-challenge-hole-completed",
+        "campaign-day-completed",
+        "drill-completed",
+        "coaching-journal-entry",
+        "practice-session-completed",
+        "match-completed"
+      ]
+    },
+    "completedAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
+      "format": "date-time"
+    },
+    "participationDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "productId": {
+          "const": "tippuzzle"
+        },
+        "pillarId": {
+          "const": "games"
+        },
+        "activityType": {
+          "const": "daily-puzzle-completed"
+        },
+        "contractVersion": {
+          "const": "1.0.0"
+        },
+        "eventId": {
+          "pattern": "^tippuzzle:[a-f0-9]{64}$"
+        }
+      }
+    },
+    {
+      "properties": {
+        "productId": {
+          "const": "tipdots"
+        },
+        "pillarId": {
+          "const": "games"
+        },
+        "activityType": {
+          "const": "hole-completed"
+        },
+        "contractVersion": {
+          "const": "1.0.0"
+        },
+        "eventId": {
+          "pattern": "^tipdots:[a-f0-9]{64}$"
+        }
+      }
+    },
+    {
+      "properties": {
+        "productId": {
+          "const": "tip7"
+        },
+        "pillarId": {
+          "const": "tipos"
+        },
+        "activityType": {
+          "const": "guided-session-completed"
+        },
+        "contractVersion": {
+          "const": "1.0.0"
+        },
+        "eventId": {
+          "pattern": "^tip7:[a-f0-9]{64}$"
+        }
+      }
+    },
+    {
+      "properties": {
+        "productId": {
+          "const": "tiplinks"
+        },
+        "pillarId": {
+          "const": "golf"
+        },
+        "activityType": {
+          "const": "hole-completed"
+        },
+        "contractVersion": {
+          "const": "1.1.0"
+        },
+        "eventId": {
+          "pattern": "^tiplinks:[a-f0-9]{64}$"
+        }
+      }
+    },
+    {
+      "properties": {
+        "productId": {
+          "const": "tipdaily"
+        },
+        "pillarId": {
+          "const": "golf"
+        },
+        "activityType": {
+          "const": "daily-challenge-hole-completed"
+        },
+        "contractVersion": {
+          "const": "1.1.0"
+        },
+        "eventId": {
+          "pattern": "^tipdaily:[a-f0-9]{64}$"
+        }
+      }
+    },
+    {
+      "properties": {
+        "productId": {
+          "const": "tipwars"
+        },
+        "pillarId": {
+          "const": "games"
+        },
+        "activityType": {
+          "const": "campaign-day-completed"
+        },
+        "contractVersion": {
+          "const": "1.1.0"
+        },
+        "eventId": {
+          "pattern": "^tipwars:[a-f0-9]{64}$"
+        }
+      }
+    },
+    {
+      "properties": {
+        "productId": {
+          "const": "tipcoach"
+        },
+        "pillarId": {
+          "const": "tipos"
+        },
+        "activityType": {
+          "const": "drill-completed"
+        },
+        "contractVersion": {
+          "const": "1.1.0"
+        },
+        "eventId": {
+          "pattern": "^tipcoach:[a-f0-9]{64}$"
+        }
+      }
+    },
+    {
+      "properties": {
+        "productId": {
+          "const": "tipcoach"
+        },
+        "pillarId": {
+          "const": "tipos"
+        },
+        "activityType": {
+          "const": "coaching-journal-entry"
+        },
+        "contractVersion": {
+          "const": "1.1.0"
+        },
+        "eventId": {
+          "pattern": "^tipcoach:[a-f0-9]{64}$"
+        }
+      }
+    },
+    {
+      "properties": {
+        "productId": {
+          "const": "tip9"
+        },
+        "pillarId": {
+          "const": "tipos"
+        },
+        "activityType": {
+          "const": "practice-session-completed"
+        },
+        "contractVersion": {
+          "const": "1.1.0"
+        },
+        "eventId": {
+          "pattern": "^tip9:[a-f0-9]{64}$"
+        }
+      }
+    },
+    {
+      "properties": {
+        "productId": {
+          "const": "tipwars-arena"
+        },
+        "pillarId": {
+          "const": "games"
+        },
+        "activityType": {
+          "const": "match-completed"
+        },
+        "contractVersion": {
+          "const": "1.2.0"
+        },
+        "eventId": {
+          "pattern": "^tipwars-arena:[a-f0-9]{64}$"
+        }
+      }
+    }
+  ]
+}
