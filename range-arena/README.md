@@ -14,3 +14,8 @@ Use `--format=front-nine` or `--format=all`, `--rough=off`, `--clear=off` to exp
 `createMatch({format, seed, first, clues})` returns `view(seat)`, `knowledge(seat)`, `legalShots(seat)`, `shoot({seat,cell,expectedRevision})`. Cell indexes are zero-based row-major. Render only the viewer's own shot records and aggregate opponent progress. Pass only `knowledge('tip')` into `chooseShot` with difficulty and a policy tie-break seed independent of the layout. Await the next revision before accepting another command.
 
 No DOM, persistence, network calls, product registry changes or competition records. V0.1B will implement the Play 3 arena UI, V0.1C the Front Nine UI and mobile validation, V0.1D onboarding and local saves.
+
+## V0.1B — Play 3 arena
+Serve from the repository root with `python3 -m http.server 8000` and open `http://localhost:8000/range-arena/`. This is a standalone buildless prototype; the existing root application is not imported or modified. The private independent review copy contains only this directory's required runtime assets. No persistence, accounts, backend calls, Daily Touch, registry or competition behavior. Front Nine presentation follows in V0.1C.
+
+Run the real browser journey with `node range-arena/scripts/arena-browser.mjs` after installing Playwright and Chromium/WebKit locally. The suite checks four viewport sizes, legal selection, lock, actual animation, replay and abandonment.

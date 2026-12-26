@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium,webkit} from 'playwright';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const mime={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.json':'application/json'};
+const server=createServer(async(req,res)=>{try{let p=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(resolve(root)+sep)&&p!==resolve(root))throw Error('path');if((await stat(p)).isDirectory())p=resolve(p,'index.html');res.setHeader('Content-Type',mime[extname(p)]??'application/octet-stream');res.end(await readFile(p))}catch{res.statusCode=404;res.end()}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const url='http://127.0.0.1:'+server.address().port;
+const engines=process.env.ENGINE==='chromium'?[['chromium',chromium]]:process.env.ENGINE==='webkit'?[['webkit',webkit]]:[['chromium',chromium],['webkit',webkit]];
+try{
+ for(const [name,engine] of engines){
+  const browser=await engine.launch({headless:true,...(name==='chromium'&&process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:name==='webkit'&&process.env.WEBKIT_PATH?{executablePath:process.env.WEBKIT_PATH}:{})});
+  try{
+   for(const [width,height] of [[320,568],[375,812],[390,844],[1024,768]]){
+    const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'});
+    const page=await context.newPage(),errors=[],requests=[];page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>requests.push(r.url()));
+    await page.goto(url);await page.locator('#start').waitFor();
+    assert.equal(await page.locator('.cell').count(),49);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
+    await page.locator('#setup-help').click();assert.ok(await page.locator('#rules').isVisible());await page.locator('#close-rules').click();
+    await page.locator('#difficulty').selectOption(width===390?'tour':'club');await page.locator('#pace').selectOption('fast');await page.locator('#start').click();
+    assert.ok(await page.locator('#setup').isHidden());assert.ok(await page.locator('#hit').isDisabled());
+    assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.cell')].every(x=>x.getBoundingClientRect().width>=32)),'undersized tile');
+    await page.locator('[data-cell="0"]').click();assert.equal(await page.locator('[aria-pressed=true]').count(),1);
+    await page.locator('#hit').click();assert.ok(await page.locator('#hit').isDisabled());
+    await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');
+    assert.equal(await page.locator('#player-shots').textContent(),'1 shot');assert.equal(await page.locator('#tip-shots').textContent(),'1 shot');assert.ok(await page.locator('[data-cell="0"]').isDisabled());
+    assert.equal(await page.locator('.cell[data-kind="hidden"]').count(),48);
+    if(process.env.ARENA_SCREENSHOT&&width===390&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT,fullPage:true});
+    if(width===390){
+     // A complete human-vs-TIP match using visible legal cells only.
+     for(let turn=0;turn<49&&await page.locator('#state-label').textContent()!=='COMPLETE';turn++){
+      const target=page.locator('.cell:not([disabled])').first();await target.click();await page.locator('#hit').click();
+      await page.waitForFunction(()=>['YOUR TURN','FINAL REPLY','COMPLETE'].includes(document.querySelector('#state-label').textContent)&&document.querySelector('#hit').textContent!=='In play…' );
+     }
+     assert.equal(await page.locator('#state-label').textContent(),'COMPLETE');
+     assert.equal(await page.locator('#player-shots').textContent(),await page.locator('#tip-shots').textContent());
+     assert.equal(await page.locator('#hit').textContent(),'Play again');await page.locator('#hit').click();assert.equal(await page.locator('#player-shots').textContent(),'0 shots');
+    }
+    if(width===375){await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#settings-toggle').click();await page.locator('#live-pace').selectOption('normal');await page.locator('#settings-toggle').click();await page.locator('.cell:not([disabled])').first().click();await page.locator('#hit').click();await page.locator('.flight-ball').waitFor({state:'visible'});assert.ok(await page.locator('#hit').isDisabled());await page.locator('.flight-ball').waitFor({state:'detached'});await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');}
+    await page.locator('#settings-toggle').click();await page.locator('#new-match').click();assert.ok(await page.locator('#restart').isVisible());await page.locator('#cancel-new').click();assert.ok(await page.locator('#setup').isHidden());await page.locator('#new-match').click();await page.locator('#confirm-new').click();assert.ok(await page.locator('#setup').isVisible());
+    assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),0);
+    console.log(name,width+'x'+height,'passed');await context.close();
+   }
+  }finally{await browser.close()}
+ }
+}finally{server.close()}
