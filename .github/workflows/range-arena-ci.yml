@@ -21,7 +21,7 @@ jobs:
       - name: Paired opponent simulation
         run: node range-arena/scripts/lab.mjs simulate --count=25
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
