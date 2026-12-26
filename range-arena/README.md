@@ -31,3 +31,6 @@ TIP's committed shots are presented on the rear wall (Your Course), then the are
 
 ## V0.1C.3 — Shot Pace Refinement
 Fast uses the exact previous Normal flight and rear-wall timings. Normal gives TIP more time to line up, and the impact/result remains visible for 1.6 seconds. Reduced motion and all engine behavior are unchanged; Play 9 still defaults to Fast.
+
+## V0.1C.4 — Arena Showcase
+The hub now presents a full-proportion, square 7×7 illustrative wall, shared vector golf symbols, a perspective tee mat and one short decorative shot/impact sequence. The preview uses fixed synthetic observations and does not create a match, perform storage operations, or register activity. Reduced motion shows the final static board, and smaller viewports scale the complete board without squashing cells. Play 3 and Play 9 remain the only public entry points.

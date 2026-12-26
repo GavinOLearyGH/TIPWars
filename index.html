@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="./vendor/tipcore-0.1.3/components/app-header/tip-shell-v1.1.css">
 <link rel="stylesheet" href="./vendor/tipcore-0.1.3/components/product-menu/menu.css">
 <link rel="stylesheet" href="./vendor/tipcore-0.1.4/design/focus.css">
+<link rel="stylesheet" href="./range-arena/vendor/tipcore-0.7.0/golf-symbols/1.0.0/symbols.css">
 <link rel="stylesheet" href="./hub/hub.css">
 <script>
 /* The original campaign handler owns validation of every legacy resume parameter. */
@@ -25,22 +26,20 @@
 <div id="hub-header"></div>
 <main class="hub-main">
   <section class="arena-card" aria-labelledby="arena-title">
-    <div class="arena-preview" aria-hidden="true">
-      <div class="light"></div><div class="mini-wall">
-      <div> </div><div> </div><div> </div><div> </div><div> </div><div> </div><div> </div>
-      <div> </div><div> </div><div class="rough">≋</div><div> </div><div> </div><div> </div><div> </div>
-      <div> </div><div> </div><div class="found">⊤</div><div class="found">≋</div><div class="found">⚑</div><div> </div><div> </div>
-      <div> </div><div> </div><div> </div><div> </div><div> </div><div> </div><div> </div>
-      <div> </div><div class="clear">×</div><div> </div><div> </div><div> </div><div> </div><div> </div>
-      <div> </div><div> </div><div> </div><div> </div><div> </div><div> </div><div> </div>
-      <div> </div><div> </div><div> </div><div> </div><div> </div><div> </div><div> </div>
-      </div><div class="range-floor"><div class="range-mat"><div class="range-ball"></div></div></div>
+    <div class="arena-preview" aria-hidden="true" data-showcase="static">
+      <div class="showcase-stage">
+        <div class="showcase-frame">
+          <div class="light"></div>
+          <div class="mini-wall" id="showcase-wall"></div>
+        </div>
+        <div class="range-floor"><div class="range-mat"><span class="mat-line"></span><div class="range-ball"></div><span class="mat-line"></span></div></div>
+      </div>
     </div>
     <div class="arena-body"><p class="eyebrow">TIPGAMES · PLAY THE GAME</p><h1 id="arena-title">The Range Arena</h1><p>Discover the hidden course. Outthink TIP, one shot at a time.</p>
       <div class="arena-modes" aria-label="Match formats"><a class="primary mode-action" id="arena-entry" href="./range-arena/"><strong>Play 3</strong><span>Par 12 · 9 targets</span></a><a class="primary mode-action" id="front-nine-entry" href="./range-arena/?format=play-9"><strong>Play 9</strong><span>Par 36 · 27 targets</span></a></div>
     </div>
   </section>
-  <p class="hub-version">V0.1C.3 · Playable Preview</p>
+  <p class="hub-version">V0.1C.4 · Playable Preview</p>
 </main>
 <script type="module" src="./hub/hub.mjs"></script>
 </body>
