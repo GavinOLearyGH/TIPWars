@@ -14,7 +14,7 @@ const routeFormat=new URLSearchParams(location.search).get('format');
 const requested=routeFormat==='play-9'?'front-nine':routeFormat;
 let format=Object.hasOwn(FORMATS,requested)?formatFor(requested):FORMATS['play-3'];
 const formatName=()=>format.id==='front-nine'?'Play 9':'Play 3';
-let completionTracker=null;
+let completionTracker=null,completionWrite=null,returnPending=false;
 let match=null,selected=null,busy=false,pace='normal',difficulty='club',policySeed='',lastTip=null,started=false,serial=0,courseView='target',flying=false,warPhase='idle',impact=null;
 const text=(id,value)=>{$(id).textContent=value};
 function labelCell(i){return String.fromCharCode(65+i%format.size)+(1+Math.floor(i/format.size))}
@@ -87,14 +87,17 @@ function render(){
  text('state-label',flying?'SHOT AWAY':warPhase!=='idle'?'TIP SHOT':!v?formatName().toUpperCase():v.phase==='complete'?'COMPLETE':v.phase==='final-reply'?'FINAL REPLY':v.turn==='player'?'YOUR TURN':'TIP TURN');
  text('difficulty-label',difficulty.toUpperCase());updateCard(v);
  $('hit').disabled=!v||busy||defending||v.turn!=='player'||selected===null||!legal.has(selected);
- if(v?.phase==='complete'&&!busy){$('hit').disabled=false;text('hit','Play again')}else text('hit',busy?'In play…':defending?'View only':'Hit shot');
+ const complete=v?.phase==='complete'&&!busy;
+ $('return-clubhouse').hidden=!complete;
+ $('hit').closest('.actions').classList.toggle('match-complete',complete);
+ if(complete){$('hit').disabled=false;text('hit','Play again')}else text('hit',busy?'In play…':defending?'View only':'Hit shot');
  $('new-match').disabled=busy;$('live-pace').disabled=busy;$('settings-toggle').disabled=busy;
 }
 function start(){
  if(busy)return;
  difficulty=$('difficulty').value;pace=$('pace').value;$('live-pace').value=pace;
  try{match=createMatch({format:format.id,seed:randomSeed(),opponentSeed:randomSeed()});policySeed=randomSeed()}catch{feedback('Unable to set up the course','Try starting another match.');return}
- completionTracker=createCompletionTracker();
+ completionTracker=createCompletionTracker();completionWrite=null;
  serial++;selected=null;busy=false;flying=false;warPhase='idle';impact=null;courseView='target';started=true;lastTip=null;$('setup').hidden=true;render();feedback('Your shot','Select a square on the target wall.');cells[0].focus({preventScroll:true});
 }
 function pause(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
@@ -117,7 +120,7 @@ async function fire(){
  try{
   await animateFlight(cell);if(round!==serial)return;
   flying=false;const before=match.view('player');const result=match.shoot({seat:'player',cell,expectedRevision:v.revision});
-  void completionTracker?.accepted(before,match.view('player'),result,{directUserAction:true});selected=null;
+  completionWrite=completionTracker?.accepted(before,match.view('player'),result,{directUserAction:true});selected=null;
   feedback(result.shot.kind==='target'?'Target found!':result.shot.kind==='rough'?'Rough':'Clear',description(result.shot));render();
   if(result.phase==='complete'){busy=false;finish(match.view('player'));return}
   const timing=wallTiming(pace,reduced());
@@ -131,7 +134,7 @@ async function fire(){
    feedback(after.phase==='final-reply'?'TIP’s final reply':'TIP is lining up','Watch your course.');
    await pause(timing.incoming);
    const beforeReply=match.view('player');const outcome=match.shoot({seat:'tip',cell:reply,expectedRevision:after.revision});
-   void completionTracker?.accepted(beforeReply,match.view('player'),outcome);lastTip=outcome.shot;
+   completionWrite=completionTracker?.accepted(beforeReply,match.view('player'),outcome);lastTip=outcome.shot;
    impact=describeImpact(after,match.view('player'),outcome.shot);
    warPhase='impact';render();
    feedback(impact.title,labelCell(lastTip.cell)+' · '+description(lastTip));
@@ -145,7 +148,7 @@ async function fire(){
   else showViewFeedback(current);
  }catch(error){busy=false;flying=false;warPhase='idle';impact=null;courseView='target';render();feedback('Shot interrupted','Select an available target to continue.');console.error(error)}
 }
-function reset(){if(busy)return;match=null;completionTracker=null;selected=null;courseView='target';flying=false;warPhase='idle';impact=null;started=false;lastTip=null;$('setup').hidden=false;$('match-settings').hidden=true;$('settings-toggle').setAttribute('aria-expanded','false');render();feedback('Ready to play','Choose your format and opponent to begin.');$('difficulty').focus({preventScroll:true})}
+function reset(){if(busy)return;match=null;completionTracker=null;completionWrite=null;selected=null;courseView='target';flying=false;warPhase='idle';impact=null;started=false;lastTip=null;$('setup').hidden=false;$('match-settings').hidden=true;$('settings-toggle').setAttribute('aria-expanded','false');render();feedback('Ready to play','Choose your format and opponent to begin.');$('difficulty').focus({preventScroll:true})}
 function showViewFeedback(v){
  if(v.phase==='complete')return;
  if(courseView==='own'){
@@ -176,3 +179,15 @@ defaultPace();buildBoard();render();
 $('match-format').addEventListener('change',()=>{if(match||busy)return;format=formatFor($('match-format').value);selected=null;defaultPace();buildBoard();render()});
 
 $('arena-hub-link').addEventListener('click',e=>{if(busy){e.preventDefault();return}if(match&&match.view('player').phase!=='complete'&&!confirm('Leave this match? Your current match is not saved.'))e.preventDefault()});
+
+// A completed match can return directly to Clubhouse without abandoning its
+// in-flight Daily Touch write. Fail open for navigation if storage stalls.
+$('return-clubhouse').addEventListener('click',async e=>{
+ e.preventDefault();
+ if(returnPending||busy||match?.view('player').phase!=='complete')return;
+ const round=serial,link=e.currentTarget,destination=link.href;
+ returnPending=true;link.setAttribute('aria-busy','true');
+ try{await Promise.race([Promise.resolve(completionWrite).catch(()=>{}),pause(1500)])}
+ finally{returnPending=false;link.removeAttribute('aria-busy')}
+ if(round===serial&&!busy&&match?.view('player').phase==='complete')location.assign(destination);
+});

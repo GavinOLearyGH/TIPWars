@@ -12,6 +12,7 @@ const server=createServer(async(req,res)=>{try{
  let p=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(resolve(root)+sep)&&p!==resolve(root))throw Error('path');if((await stat(p)).isDirectory())p=resolve(p,'index.html');res.setHeader('Content-Type',mime[extname(p)]??'application/octet-stream');res.end(await readFile(p))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
+const clubhouse='https://gavinolearygh.github.io/TIPClubhouse/';
 const engines=process.env.ENGINE==='chromium'?[['chromium',chromium]]:process.env.ENGINE==='webkit'?[['webkit',webkit]]:[['chromium',chromium],['webkit',webkit]];
 try{
  for(const [name,engine] of engines){
@@ -20,9 +21,14 @@ try{
    for(const format of ['play-3','front-nine'])for(const [width,height] of [[320,568],[375,812],[390,844],[1024,768]]){
     const front=format==='front-nine',size=front?9:7,total=size*size;
     const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:width===320?'no-preference':'reduce'});
+    if(front&&width===390)await context.addInitScript(()=>{
+     // Delay the genuine event digest to exercise return while bookkeeping is pending.
+     const digest=SubtleCrypto.prototype.digest;
+     SubtleCrypto.prototype.digest=async function(...args){await new Promise(resolve=>setTimeout(resolve,900));return digest.apply(this,args)};
+    });
     const page=await context.newPage(),errors=[],requests=[];page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>requests.push(r.url()));
     await page.goto(url+(front?'/?format='+ (width===320?'front-nine':'play-9'):''));await page.locator('#start').waitFor();await page.waitForFunction(count=>document.querySelectorAll('.cell').length===count,total);
-    assert.equal(await page.locator('.cell').count(),total);
+    assert.equal(await page.locator('.cell').count(),total);assert.ok(await page.locator('#return-clubhouse').isHidden());
     assert.equal(await page.locator('#match-format').inputValue(),format);
     assert.equal(await page.locator('#pace').inputValue(),front?'fast':'normal');
     assert.equal(await page.locator('.target-total').first().textContent(),front?'/ 27':'/ 9');
@@ -55,7 +61,7 @@ try{
       window.firstImpact={view:board.dataset.view,count:board.querySelectorAll('[data-impact]').length,kind:e.dataset.impact,shot:e.dataset.tipShot,enabled:board.querySelectorAll('.cell:not([disabled])').length,hitDisabled:document.querySelector('#hit').disabled,viewDisabled:document.querySelector('#target-view').disabled,state:document.querySelector('#state-label').textContent,motion:getComputedStyle(e,'::after').animationName,duration:getComputedStyle(e,'::after').animationDuration};observer.disconnect();
      });observer.observe(board,{subtree:true,attributes:true,attributeFilter:['data-impact']});
     });
-    await page.locator('#hit').click();assert.ok(await page.locator('#hit').isDisabled());
+    await page.locator('#hit').click();assert.ok(await page.locator('#hit').isDisabled());assert.ok(await page.locator('#return-clubhouse').isHidden());
     await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');
     const observed=await page.evaluate(()=>window.firstImpact);
     assert.ok(observed,JSON.stringify({errors,feedback:await page.locator('#feedback').textContent()}));
@@ -95,6 +101,12 @@ try{
       await page.waitForFunction(()=>['YOUR TURN','FINAL REPLY','COMPLETE'].includes(document.querySelector('#state-label').textContent)&&document.querySelector('#hit').textContent!=='In play…' );
      }
      assert.equal(await page.locator('#state-label').textContent(),'COMPLETE');
+     const returnLink=page.getByRole('link',{name:'Return to TIPClubhouse'});
+     assert.ok(await returnLink.isVisible());assert.equal(await returnLink.getAttribute('href'),clubhouse);
+     assert.ok(await page.locator('#hit').isEnabled());
+     const actions=await page.locator('.actions').evaluate(el=>{const a=el.querySelector('#hit').getBoundingClientRect(),b=el.querySelector('#return-clubhouse').getBoundingClientRect();return {a:a.height,b:b.height,sideBySide:a.right<=b.left,within:b.right<=innerWidth}});
+     assert.ok(actions.a>=48&&actions.b>=48&&actions.sideBySide&&actions.within);
+     await returnLink.focus();assert.ok(await returnLink.evaluate(el=>el===document.activeElement));
      const evidence=await page.evaluate(()=>window.impactEvidence);
      assert.equal(evidence.length,Number((await page.locator('#tip-shots').textContent()).split(' ')[0])-1);
      assert.ok(evidence.every(e=>e.kind===e.shot&&e.view==='own'));
@@ -103,15 +115,27 @@ try{
      assert.ok(evidence.some(e=>e.flashes>=2));
      console.log(name,format,'impact kinds',Array.from(new Set(evidence.map(e=>e.kind))).join(','),'completed holes',evidence.filter(e=>e.flashes).length);
      assert.equal(await page.locator('#player-shots').textContent(),await page.locator('#tip-shots').textContent());
-     await page.waitForFunction(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');const r=await createIndexedDBStore().read();return r.summary?.today.activityCount===1});
+     if(!front)await page.waitForFunction(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');const r=await createIndexedDBStore().read();return r.summary?.today.activityCount===1});
      const receipt=await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('tipwars-arena.completion.v1.'));return {key,record:JSON.parse(localStorage.getItem(key)),keys:Object.keys(localStorage)}});
      assert.equal(receipt.keys.length,1);assert.equal(receipt.record.format,format);assert.equal(receipt.record.productId,'tipwars-arena');assert.equal(receipt.key,'tipwars-arena.completion.v1.'+receipt.record.matchId);
-     await page.locator('#own-view').click();assert.equal(await page.locator('.cell:not([disabled])').count(),0);assert.equal(await page.locator('#hit').textContent(),'Play again');await page.locator('#hit').click();assert.equal(await page.locator('#player-shots').textContent(),'0 shots');assert.equal(await page.locator('#board').getAttribute('data-view'),'target');
+     await page.locator('#own-view').click();assert.equal(await page.locator('.cell:not([disabled])').count(),0);assert.equal(await page.locator('#hit').textContent(),'Play again');
+     assert.ok(await returnLink.isVisible());
+     if(front){
+      let navigated=false;
+      await page.route(clubhouse,route=>{navigated=true;return route.fulfill({status:302,headers:{location:url+'/clubhouse/'}})});
+      await returnLink.click();await page.waitForURL(url+'/clubhouse/');
+      assert.ok(navigated);await page.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes("You've touched golf today."));
+      assert.equal(await page.locator('#daily-touch-current').textContent(),'1');
+      await page.goto(url+'/?format=play-9');await page.locator('#start').waitFor();await page.locator('#start').click();
+     }else{
+      await page.locator('#hit').click();assert.equal(await page.locator('#player-shots').textContent(),'0 shots');assert.equal(await page.locator('#board').getAttribute('data-view'),'target');
+     }
+     assert.ok(await page.locator('#return-clubhouse').isHidden());
     }
     if(width===375){await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#settings-toggle').click();await page.locator('#live-pace').selectOption('normal');await page.locator('#settings-toggle').click();await page.locator('.cell:not([disabled])').first().click();await page.locator('#hit').click();await page.locator('.flight-ball').waitFor({state:'visible'});assert.ok(await page.locator('#hit').isDisabled());assert.ok(await page.locator('#own-view').isDisabled());await page.locator('.flight-ball').waitFor({state:'detached'});await page.locator('#own-view').click();assert.ok(await page.locator('#hit').isDisabled());await page.locator('.cell[data-impact]').waitFor();assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationName),'rear-impact');assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationDuration),'1.6s');if(process.env.ARENA_SCREENSHOT&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT.replace('.png','-'+format+'-impact.png'),fullPage:true});await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');assert.equal(await page.locator('[data-tip-shot]').count(),2);await page.locator('#target-view').click();}
     await page.locator('#settings-toggle').click();await page.locator('#new-match').click();assert.ok(await page.locator('#restart').isVisible());await page.locator('#cancel-new').click();assert.ok(await page.locator('#setup').isHidden());await page.locator('#new-match').click();await page.locator('#confirm-new').click();assert.ok(await page.locator('#setup').isVisible());
     await page.locator('#match-format').selectOption(front?'play-3':'front-nine');assert.equal(await page.locator('.cell').count(),front?49:81);assert.equal(await page.locator('#pace').inputValue(),front?'normal':'fast');
-    assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),width===390?1:0);
+    assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)||(front&&width===390&&r===clubhouse)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),width===390?1:0);
     if(width===390){await page.reload();await page.locator('#start').waitFor();assert.equal(await page.evaluate(()=>localStorage.length),1);const summary=await page.evaluate(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');return (await createIndexedDBStore().read()).summary});assert.equal(summary.totalActivities,1);
      await page.goto(url+'/clubhouse/');
      await page.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes("You've touched golf today."));

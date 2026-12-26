@@ -55,3 +55,11 @@ main{max-width:580px;margin:auto;padding:12px 12px max(14px,env(safe-area-inset-
  .cell[data-impact]::after{animation:none!important;transform:none;opacity:0}
  .cell[data-impact],.cell[data-hole-flash=true]{outline:2px solid #ffe2a2;outline-offset:-2px}
 }
+
+/* End-of-match choices: result stays visible above two touch-friendly actions. */
+.actions.match-complete{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}
+.actions.match-complete .feedback{grid-column:1/-1}
+.actions.match-complete .shot{min-width:0;width:100%}
+.clubhouse-return{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:var(--text);min-height:48px;line-height:1.2;padding:10px 8px;touch-action:manipulation}
+.clubhouse-return:focus-visible{outline:3px solid #ffdc8b;outline-offset:3px}
+.clubhouse-return[aria-busy=true]{opacity:.7}

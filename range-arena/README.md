@@ -37,3 +37,6 @@ The hub now presents a full-proportion, square 7×7 illustrative wall, shared ve
 
 ## V0.1D — Ecosystem Readiness & Daily Touch Integration
 Public identity is `tipwars-arena`; the old campaign identity remains private and independently compatible. A newly accepted full human-vs-TIP Play 3 or Play 9 match earns one qualifying activity only after the final engine revision, including the equal-shot reply. No reward UI, saved-match/Resume behaviour or gameplay change. See [adoption and verification](docs/v0.1d-ecosystem-readiness.md).
+
+## V0.1D.1 — Return to Clubhouse
+Completed matches show **Play again** and **Return to Clubhouse**. The latter opens the existing Pages launcher in the same tab, with a bounded wait for an already-started Daily Touch write. The action is hidden during play, final reply, animations and new-match setup. Match mechanics, completion eligibility, receipt and ledger storage are unchanged.
