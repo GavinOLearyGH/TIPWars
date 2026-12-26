@@ -191,3 +191,6 @@ $('return-clubhouse').addEventListener('click',async e=>{
  finally{returnPending=false;link.removeAttribute('aria-busy')}
  if(round===serial&&!busy&&match?.view('player').phase==='complete')location.assign(destination);
 });
+
+// The setup control must not accept a click before the module is initialized.
+$('start').disabled=false;

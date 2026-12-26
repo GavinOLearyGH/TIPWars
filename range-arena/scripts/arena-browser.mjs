@@ -121,10 +121,10 @@ try{
      await page.locator('#own-view').click();assert.equal(await page.locator('.cell:not([disabled])').count(),0);assert.equal(await page.locator('#hit').textContent(),'Play again');
      assert.ok(await returnLink.isVisible());
      if(front){
-      let navigated=false;
-      await page.route(clubhouse,route=>{navigated=true;return route.fulfill({status:302,headers:{location:url+'/clubhouse/'}})});
-      await returnLink.click();await page.waitForURL(url+'/clubhouse/');
-      assert.ok(navigated);await page.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes("You've touched golf today."));
+      // The deployed href was asserted above. Use the same-origin reader fixture
+      // rather than a cross-origin redirect, which WebKit cannot route.fulfill.
+      await returnLink.evaluate((link,fixture)=>link.href=fixture,url+'/clubhouse/');
+      await returnLink.click();await page.waitForURL(url+'/clubhouse/');await page.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes("You've touched golf today."));
       assert.equal(await page.locator('#daily-touch-current').textContent(),'1');
       await page.goto(url+'/?format=play-9');await page.locator('#start').waitFor();await page.locator('#start').click();
      }else{
@@ -135,7 +135,7 @@ try{
     if(width===375){await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#settings-toggle').click();await page.locator('#live-pace').selectOption('normal');await page.locator('#settings-toggle').click();await page.locator('.cell:not([disabled])').first().click();await page.locator('#hit').click();await page.locator('.flight-ball').waitFor({state:'visible'});assert.ok(await page.locator('#hit').isDisabled());assert.ok(await page.locator('#own-view').isDisabled());await page.locator('.flight-ball').waitFor({state:'detached'});await page.locator('#own-view').click();assert.ok(await page.locator('#hit').isDisabled());await page.locator('.cell[data-impact]').waitFor();assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationName),'rear-impact');assert.equal(await page.locator('.cell[data-impact]').evaluate(e=>getComputedStyle(e,'::after').animationDuration),'1.6s');if(process.env.ARENA_SCREENSHOT&&name==='chromium')await page.screenshot({path:process.env.ARENA_SCREENSHOT.replace('.png','-'+format+'-impact.png'),fullPage:true});await page.waitForFunction(()=>document.querySelector('#state-label').textContent==='YOUR TURN');assert.equal(await page.locator('[data-tip-shot]').count(),2);await page.locator('#target-view').click();}
     await page.locator('#settings-toggle').click();await page.locator('#new-match').click();assert.ok(await page.locator('#restart').isVisible());await page.locator('#cancel-new').click();assert.ok(await page.locator('#setup').isHidden());await page.locator('#new-match').click();await page.locator('#confirm-new').click();assert.ok(await page.locator('#setup').isVisible());
     await page.locator('#match-format').selectOption(front?'play-3':'front-nine');assert.equal(await page.locator('.cell').count(),front?49:81);assert.equal(await page.locator('#pace').inputValue(),front?'normal':'fast');
-    assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)||(front&&width===390&&r===clubhouse)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),width===390?1:0);
+    assert.deepEqual(errors,[]);assert.ok(requests.every(r=>r.startsWith(url)),'unexpected external requests');assert.equal(await page.evaluate(()=>localStorage.length),width===390?1:0);
     if(width===390){await page.reload();await page.locator('#start').waitFor();assert.equal(await page.evaluate(()=>localStorage.length),1);const summary=await page.evaluate(async()=>{const {createIndexedDBStore}=await import('/vendor/tipcore-0.8.0/daily-touch/1.2.0/index.mjs');return (await createIndexedDBStore().read()).summary});assert.equal(summary.totalActivities,1);
      await page.goto(url+'/clubhouse/');
      await page.waitForFunction(()=>document.getElementById('daily-touch-status').textContent.includes("You've touched golf today."));
