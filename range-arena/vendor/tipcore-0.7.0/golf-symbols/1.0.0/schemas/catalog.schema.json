@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tipcore:golf-symbols:1.0.0",
+  "title": "TIPCore Golf Symbol Library 1.0.0",
+  "description": "Pinned ordered presentation-only symbol definitions; no game rules or player data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "symbols"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0.0"
+    },
+    "symbols": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "fairway"
+            },
+            "glyph": {
+              "const": "≋"
+            },
+            "label": {
+              "const": "Fairway"
+            },
+            "category": {
+              "const": "position"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-position-fg"
+            },
+            "frame": {
+              "const": "solid"
+            },
+            "origin": {
+              "const": "tipdots"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "green"
+            },
+            "glyph": {
+              "const": "⚑"
+            },
+            "label": {
+              "const": "Green"
+            },
+            "category": {
+              "const": "position"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-position-fg"
+            },
+            "frame": {
+              "const": "solid"
+            },
+            "origin": {
+              "const": "tipdots"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "putt"
+            },
+            "glyph": {
+              "const": "●"
+            },
+            "label": {
+              "const": "One Putt"
+            },
+            "category": {
+              "const": "position"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-position-fg"
+            },
+            "frame": {
+              "const": "solid"
+            },
+            "origin": {
+              "const": "tipdots"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "short"
+            },
+            "glyph": {
+              "const": "↗"
+            },
+            "label": {
+              "const": "Short Game"
+            },
+            "category": {
+              "const": "skill"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-skill-fg"
+            },
+            "frame": {
+              "const": "double"
+            },
+            "origin": {
+              "const": "tipdots"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "recovery"
+            },
+            "glyph": {
+              "const": "↪"
+            },
+            "label": {
+              "const": "Recovery"
+            },
+            "category": {
+              "const": "skill"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-skill-fg"
+            },
+            "frame": {
+              "const": "double"
+            },
+            "origin": {
+              "const": "tipdots"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "rough"
+            },
+            "glyph": {
+              "const": "≋"
+            },
+            "label": {
+              "const": "Rough"
+            },
+            "category": {
+              "const": "trouble"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-trouble-fg"
+            },
+            "frame": {
+              "const": "dashed"
+            },
+            "origin": {
+              "const": "tipdots"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "bunker"
+            },
+            "glyph": {
+              "const": "◒"
+            },
+            "label": {
+              "const": "Bunker"
+            },
+            "category": {
+              "const": "trouble"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-trouble-fg"
+            },
+            "frame": {
+              "const": "dashed"
+            },
+            "origin": {
+              "const": "tipdots"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "trees"
+            },
+            "glyph": {
+              "const": "♠"
+            },
+            "label": {
+              "const": "Trees"
+            },
+            "category": {
+              "const": "trouble"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-trouble-fg"
+            },
+            "frame": {
+              "const": "dashed"
+            },
+            "origin": {
+              "const": "tipdots"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "water"
+            },
+            "glyph": {
+              "const": "≈"
+            },
+            "label": {
+              "const": "Water"
+            },
+            "category": {
+              "const": "trouble"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-trouble-fg"
+            },
+            "frame": {
+              "const": "dashed"
+            },
+            "origin": {
+              "const": "tipdots"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "glyph",
+            "label",
+            "category",
+            "themeToken",
+            "frame",
+            "origin"
+          ],
+          "properties": {
+            "id": {
+              "const": "tee"
+            },
+            "glyph": {
+              "const": "⊤"
+            },
+            "label": {
+              "const": "Tee"
+            },
+            "category": {
+              "const": "position"
+            },
+            "themeToken": {
+              "const": "--tip-golf-symbol-position-fg"
+            },
+            "frame": {
+              "const": "solid"
+            },
+            "origin": {
+              "const": "lab-proposal"
+            }
+          }
+        }
+      ],
+      "items": false
+    }
+  }
+}

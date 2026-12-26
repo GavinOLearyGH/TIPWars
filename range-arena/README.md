@@ -1,0 +1,16 @@
+# TIPWars — The Range Arena V0.1A
+An independent, headless tactical golf discovery engine. This is **not** the current TIPWars product or a Pages deployment. See [architecture and transition](docs/v0.1a-range-engine.md).
+
+## Developer commands (Node 20+)
+From repository root:
+- `npm test --prefix range-arena`
+- `node range-arena/scripts/lab.mjs inspect --format=play-3 --seed=example`
+- `node range-arena/scripts/lab.mjs validate --count=1000`
+- `node range-arena/scripts/lab.mjs simulate --count=100 --player=club --tip=tour`
+
+Use `--format=front-nine` or `--format=all`, `--rough=off`, `--clear=off` to explore experimental clues. Inspection is developer-only and must never be imported by the player UI. Simulations pair both starting positions on each layout.
+
+## Public engine boundary
+`createMatch({format, seed, first, clues})` returns `view(seat)`, `knowledge(seat)`, `legalShots(seat)`, `shoot({seat,cell,expectedRevision})`. Cell indexes are zero-based row-major. Render only the viewer's own shot records and aggregate opponent progress. Pass only `knowledge('tip')` into `chooseShot` with difficulty and a policy tie-break seed independent of the layout. Await the next revision before accepting another command.
+
+No DOM, persistence, network calls, product registry changes or competition records. V0.1B will implement the Play 3 arena UI, V0.1C the Front Nine UI and mobile validation, V0.1D onboarding and local saves.

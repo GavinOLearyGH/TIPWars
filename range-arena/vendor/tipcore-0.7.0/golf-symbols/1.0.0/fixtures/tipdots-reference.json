@@ -1,0 +1,61 @@
+{
+  "repository": "GavinOLearyGH/TIPDots",
+  "commit": "2401ae319369eb890ac917bca18cd4479b752a3a",
+  "source": "engine.mjs TYPES",
+  "symbols": [
+    {
+      "id": "fairway",
+      "glyph": "≋",
+      "label": "Fairway",
+      "category": "position"
+    },
+    {
+      "id": "green",
+      "glyph": "⚑",
+      "label": "Green",
+      "category": "position"
+    },
+    {
+      "id": "putt",
+      "glyph": "●",
+      "label": "One Putt",
+      "category": "position"
+    },
+    {
+      "id": "short",
+      "glyph": "↗",
+      "label": "Short Game",
+      "category": "skill"
+    },
+    {
+      "id": "recovery",
+      "glyph": "↪",
+      "label": "Recovery",
+      "category": "skill"
+    },
+    {
+      "id": "rough",
+      "glyph": "≋",
+      "label": "Rough",
+      "category": "trouble"
+    },
+    {
+      "id": "bunker",
+      "glyph": "◒",
+      "label": "Bunker",
+      "category": "trouble"
+    },
+    {
+      "id": "trees",
+      "glyph": "♠",
+      "label": "Trees",
+      "category": "trouble"
+    },
+    {
+      "id": "water",
+      "glyph": "≈",
+      "label": "Water",
+      "category": "trouble"
+    }
+  ]
+}

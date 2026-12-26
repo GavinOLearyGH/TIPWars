@@ -1,0 +1,95 @@
+{
+  "version": "1.0.0",
+  "symbols": [
+    {
+      "id": "fairway",
+      "glyph": "≋",
+      "label": "Fairway",
+      "category": "position",
+      "themeToken": "--tip-golf-symbol-position-fg",
+      "frame": "solid",
+      "origin": "tipdots"
+    },
+    {
+      "id": "green",
+      "glyph": "⚑",
+      "label": "Green",
+      "category": "position",
+      "themeToken": "--tip-golf-symbol-position-fg",
+      "frame": "solid",
+      "origin": "tipdots"
+    },
+    {
+      "id": "putt",
+      "glyph": "●",
+      "label": "One Putt",
+      "category": "position",
+      "themeToken": "--tip-golf-symbol-position-fg",
+      "frame": "solid",
+      "origin": "tipdots"
+    },
+    {
+      "id": "short",
+      "glyph": "↗",
+      "label": "Short Game",
+      "category": "skill",
+      "themeToken": "--tip-golf-symbol-skill-fg",
+      "frame": "double",
+      "origin": "tipdots"
+    },
+    {
+      "id": "recovery",
+      "glyph": "↪",
+      "label": "Recovery",
+      "category": "skill",
+      "themeToken": "--tip-golf-symbol-skill-fg",
+      "frame": "double",
+      "origin": "tipdots"
+    },
+    {
+      "id": "rough",
+      "glyph": "≋",
+      "label": "Rough",
+      "category": "trouble",
+      "themeToken": "--tip-golf-symbol-trouble-fg",
+      "frame": "dashed",
+      "origin": "tipdots"
+    },
+    {
+      "id": "bunker",
+      "glyph": "◒",
+      "label": "Bunker",
+      "category": "trouble",
+      "themeToken": "--tip-golf-symbol-trouble-fg",
+      "frame": "dashed",
+      "origin": "tipdots"
+    },
+    {
+      "id": "trees",
+      "glyph": "♠",
+      "label": "Trees",
+      "category": "trouble",
+      "themeToken": "--tip-golf-symbol-trouble-fg",
+      "frame": "dashed",
+      "origin": "tipdots"
+    },
+    {
+      "id": "water",
+      "glyph": "≈",
+      "label": "Water",
+      "category": "trouble",
+      "themeToken": "--tip-golf-symbol-trouble-fg",
+      "frame": "dashed",
+      "origin": "tipdots"
+    },
+    {
+      "id": "tee",
+      "glyph": "⊤",
+      "label": "Tee",
+      "category": "position",
+      "themeToken": "--tip-golf-symbol-position-fg",
+      "frame": "solid",
+      "origin": "lab-proposal"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+/* TIPCore Golf Symbol Library 1.0.0. Opt-in only, no global styles.
+   The glyph is decorative; the label always conveys the meaning. */
+.tip-golf-symbol {
+  /* Category colours are presentation aliases, not gameplay verdicts. */
+  --tip-golf-symbol-position-fg: var(--tip-success, #08763D);
+  --tip-golf-symbol-skill-fg: var(--tip-warning, #80500D);
+  --tip-golf-symbol-trouble-fg: var(--tip-error, #8A332C);
+  --tip-golf-symbol-surface: var(--tip-surface, #fff);
+  --tip-golf-symbol-label-fg: var(--tip-text, #101713);
+  --tip-golf-symbol-fg: var(--tip-golf-symbol-position-fg);
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: .375em;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding: .25em .45em;
+  border-radius: var(--tip-radius-sm, 4px);
+  border: 3px solid var(--tip-golf-symbol-fg);
+  background: var(--tip-golf-symbol-surface);
+  color: var(--tip-golf-symbol-label-fg);
+  font-family: var(--tip-font-ui, system-ui, sans-serif);
+  font-size: .875rem;
+  line-height: 1.35;
+  vertical-align: middle;
+}
+.tip-golf-symbol[data-golf-category="skill"] { --tip-golf-symbol-fg: var(--tip-golf-symbol-skill-fg); }
+.tip-golf-symbol[data-golf-category="trouble"] { --tip-golf-symbol-fg: var(--tip-golf-symbol-trouble-fg); }
+.tip-golf-symbol[data-golf-frame="solid"] { border-style: solid; }
+.tip-golf-symbol[data-golf-frame="double"] { border-style: double; }
+.tip-golf-symbol[data-golf-frame="dashed"] { border-style: dashed; }
+.tip-golf-symbol__mark {
+  flex: 0 0 auto;
+  inline-size: 1.35em;
+  block-size: 1.35em;
+  color: var(--tip-golf-symbol-fg);
+}
+.tip-golf-symbol__glyph {
+  display: inline-grid;
+  place-items: center;
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
+  font-variant-emoji: text;
+  font-weight: 700;
+  line-height: 1;
+}
+.tip-golf-symbol__label { min-inline-size: 0; overflow-wrap: anywhere; }
+@media (forced-colors: active) {
+  .tip-golf-symbol[data-golf-frame] {
+    --tip-golf-symbol-surface: Canvas;
+    --tip-golf-symbol-label-fg: CanvasText;
+    --tip-golf-symbol-fg: CanvasText;
+  }
+}

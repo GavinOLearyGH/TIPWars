@@ -1,0 +1,22 @@
+name: Range Arena isolated CI
+on:
+  push:
+    branches: ['range-arena/**']
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Range engine tests
+        run: npm test --prefix range-arena
+      - name: Original TIPWars and range engine regression
+        run: npm test
+      - name: Seeded layout validation
+        run: node range-arena/scripts/lab.mjs validate --count=1000
+      - name: Paired opponent simulation
+        run: node range-arena/scripts/lab.mjs simulate --count=25

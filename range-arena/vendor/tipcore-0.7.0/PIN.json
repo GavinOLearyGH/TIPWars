@@ -1,0 +1,48 @@
+{
+  "sourceRepository": "https://github.com/GavinOLearyGH/TIPCore",
+  "sourceCommit": "569e313b644cc4486080ccee0699d2e4a7da4121",
+  "tipCoreVersion": "0.7.0",
+  "golfSymbolVersion": "1.0.0",
+  "designSystemVersion": "1.1.0",
+  "registryVersion": "2.0.0",
+  "activityStatusVersion": "1.2.0",
+  "dailyTouchVersion": "1.1.0",
+  "files": [
+    {
+      "path": "golf-symbols/1.0.0/README.md",
+      "sha256": "f9a327942d1e7feecfc693f37f69c6d10d6323f17045d1254a4befb81efb517b"
+    },
+    {
+      "path": "golf-symbols/1.0.0/catalog.json",
+      "sha256": "e71ee64d48ce469accc5df17db08044089da751a2c38df1712e7a9cd6145cb5b"
+    },
+    {
+      "path": "golf-symbols/1.0.0/catalog.mjs",
+      "sha256": "e03af9c714e23f6a24ca7da9c47df41bff68a5acdaa441c72ec6f9dc97e534fc"
+    },
+    {
+      "path": "golf-symbols/1.0.0/fixtures/protected-v060.json",
+      "sha256": "95b3bdcee40d9dbbcf8970d1c938f5856ae578c3d4680ecc40f2757fdefa517a"
+    },
+    {
+      "path": "golf-symbols/1.0.0/fixtures/tipdots-reference.json",
+      "sha256": "2483bee156d26dea5a73856d07a4539ed6d6ae1bd290ee126c7697ef8ef11e74"
+    },
+    {
+      "path": "golf-symbols/1.0.0/index.mjs",
+      "sha256": "f777742878656f9037cfd5be2e104877d2074d61e9266fe56da4a79056939e6f"
+    },
+    {
+      "path": "golf-symbols/1.0.0/schemas/catalog.schema.json",
+      "sha256": "693dd0d3bcb02fc9a46a1890700fb551985bcf62d6b6fbdedc3fd23649b19067"
+    },
+    {
+      "path": "golf-symbols/1.0.0/symbols.css",
+      "sha256": "87445880d6f4df9ba52c6a59cb9a49c88027b849e5fe059655ec322c5b045b3e"
+    },
+    {
+      "path": "golf-symbols/1.0.0/vectors.mjs",
+      "sha256": "a6e9824c3fc6de4aeef5c377a7205fac2f4a1e25ca972ca139459a3d66745dd0"
+    }
+  ]
+}
